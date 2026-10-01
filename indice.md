@@ -1,6 +1,6 @@
 # Índice de leitura
 
-A numeração apresentada corresponde à ordem de composição. Os arquivos preservam seus identificadores originais `cap00` a `cap30`, e `cap31` acrescenta o laboratório.
+A numeração apresentada corresponde à ordem de composição. Os arquivos preservam seus identificadores históricos; `cap32.md` foi acrescentado posteriormente e aparece editorialmente na Parte III, enquanto `cap31.md` permanece como laboratório complementar.
 
 ## Abertura do livro
 
@@ -131,7 +131,23 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Caso de falha com raiz substituída
     - Exercício de alcance de uma prova
     - Referências e limites
-11. [Escolha CPU e GPU com medidas reproduzíveis](cap10.md)
+11. [Prove invariantes antes de confiar neles com Lean 4](cap32.md)
+    - Leonardo de Moura e a ideia de tornar a prova executável
+    - Proposição, tipo, prova e kernel
+    - Transforme append-only em uma propriedade pequena
+    - Prove que o futuro não aparece em uma consulta ao passado
+    - Replay determinístico precisa de hipóteses explícitas
+    - Prova de Merkle e prova formal respondem a perguntas diferentes
+    - Modele DENY como ausência de efeito
+    - Vincule aprovação a identidade, operação e parâmetros
+    - LABRA-AGU e a proveniência que precisa sobreviver ao raciocínio
+    - Faça a lacuna de refinamento aparecer no diagrama
+    - Organize um projeto Lean ao lado do código
+    - Use automação sem ampliar a base de confiança
+    - Caso de falha com um modelo correto e um sistema errado
+    - Exercício com solução comentada
+    - Fontes e limites
+12. [Escolha CPU e GPU com medidas reproduzíveis](cap10.md)
     - A especialização de máquinas e a medida do trabalho
     - CPU, GPU, SIMD e benchmark
     - Localize o custo da consulta antes de otimizar
@@ -144,7 +160,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Caso de falha em uma comparação desigual
     - Exercício de seleção de investimento
     - Referências e fronteira das conclusões
-12. [Consistência que pode ser explicada e verificada](cap11.md)
+13. [Consistência que pode ser explicada e verificada](cap11.md)
     - Raft e a busca por um consenso compreensível
     - Consistência, réplica e quorum
     - Quando a rede separa as unidades
@@ -157,7 +173,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
 
 ### Parte IV — Recuperação multimodal e a reconstrução do tempo
 
-13. [Consultar o passado com cortes temporais explícitos](cap12.md)
+14. [Consultar o passado com cortes temporais explícitos](cap12.md)
     - Bancos temporais e as duas perguntas sobre o passado
     - Tempo válido, tempo de registro e intervalo
     - O limite que deixa um evento de fora
@@ -168,7 +184,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Exercício com solução comentada
     - Uma linha do tempo para revisar decisões
     - Fontes e limites da implementação
-14. [Projeções que podem ser reconstruídas com segurança](cap13.md)
+15. [Projeções que podem ser reconstruídas com segurança](cap13.md)
     - A ficha de consulta como materialização da história
     - Visão materializada, watermark e cache
     - O contrato de uma projeção
@@ -179,7 +195,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Exercício com solução comentada
     - Ensaiar recuperação antes de precisar dela
     - Fontes e limites da implementação
-15. [Recuperação multimodal sem confundir relevância com verdade](cap14.md)
+16. [Recuperação multimodal sem confundir relevância com verdade](cap14.md)
     - A busca combina tradições de recuperação diferentes
     - BM25, ANN, HNSW e fusão de resultados
     - O que cada canal consegue enxergar
@@ -189,7 +205,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Exercício com solução comentada
     - Construir uma avaliação que encontre erros úteis
     - Fontes e limites da implementação
-16. [Análises sobre o histórico com orçamento de recursos](cap15.md)
+17. [Análises sobre o histórico com orçamento de recursos](cap15.md)
     - Da linha operacional à análise por colunas
     - OLTP, OLAP, batch e IPC
     - O caminho implementado para o SQL
@@ -199,7 +215,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Exercício com solução comentada
     - Do número agregado à pergunta administrativa
     - Fontes e limites da implementação
-17. [Hume e a execução de expressões sobre colunas](cap16.md)
+18. [Hume e a execução de expressões sobre colunas](cap16.md)
     - Hume como referência intelectual e nome de componente
     - AST, IR, JIT e ABI
     - Por que representar uma expressão
@@ -213,7 +229,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
 
 ### Parte V — A borda e a ingestão soberana — Heraclitus-Forge
 
-18. [Da observação na borda ao fato recebido pelo servidor](cap17.md)
+19. [Da observação na borda ao fato recebido pelo servidor](cap17.md)
     - A fronteira entre observar e registrar
     - Edge, envelope, UUID e idempotência
     - Uma linha não chega pronta ao domínio
@@ -224,7 +240,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Exercício com solução comentada
     - Acompanhar as identidades de ponta a ponta
     - Fontes e limites da implementação
-19. [Conectores assinados e a administração da confiança](cap18.md)
+20. [Conectores assinados e a administração da confiança](cap18.md)
     - Diffie e Hellman e a separação entre chaves
     - Assinatura, HMAC, AEAD e nonce
     - O pacote precisa ser identificado
@@ -235,7 +251,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Exercício com solução comentada
     - Organizar uma publicação que possa ser auditada
     - Fontes e limites da implementação
-20. [Normalização de eventos e quarentena de observações desconhecidas](cap19.md)
+21. [Normalização de eventos e quarentena de observações desconhecidas](cap19.md)
     - Da forma recebida ao contrato interno
     - Schema, parser, enum e quarentena
     - Normalizar sem apagar diferenças
@@ -246,7 +262,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Exercício com solução comentada
     - Investigar sem transformar desconhecimento em sucesso
     - Fontes e limites da implementação
-21. [Operar a ingestão como serviço e recuperar seu progresso](cap20.md)
+22. [Operar a ingestão como serviço e recuperar seu progresso](cap20.md)
     - O serviço que precisa lembrar seu próprio progresso
     - Retry, backoff, outbox e CDC
     - Escolher o binário correto
@@ -260,7 +276,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
 
 ### Parte VI — O julgamento pelo fogo — Agent-Atack-Heraclitus 2.0
 
-22. [Testes adversariais com agentes e resultados verificáveis](cap21.md)
+23. [Testes adversariais com agentes e resultados verificáveis](cap21.md)
     - Turing e o cuidado ao avaliar máquinas
     - Agente, oráculo e invariante
     - Por que ampliar a estratégia de testes
@@ -274,7 +290,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Organizar o relatório de engenharia
     - Exercício com solução comentada
     - Fontes e limite da análise
-23. [A Arena e os limites de um laboratório confiável](cap22.md)
+24. [A Arena e os limites de um laboratório confiável](cap22.md)
     - O laboratório como parte da evidência
     - Fixture, seed, sandbox e artefato
     - Começar pelo escopo do experimento
@@ -288,7 +304,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Preservar uma campanha revisável
     - Exercício com solução comentada
     - Fontes e estado observado
-24. [Um catálogo de hipóteses para testar invariantes](cap23.md)
+25. [Um catálogo de hipóteses para testar invariantes](cap23.md)
     - Do nome de um ataque à pergunta verificável
     - Replay attack, TOCTOU e exaustão de recursos
     - Ler uma família como experimento
@@ -306,7 +322,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
 
 ### Parte VII — Governança de IA e cadeia de custódia institucional
 
-25. [Governar chamadas de ferramentas com evidência](cap24.md)
+26. [Governar chamadas de ferramentas com evidência](cap24.md)
     - Da decisão sugerida à ação autorizada
     - Gateway, capability e policy
     - Uma caixa-preta baseada em ações observáveis
@@ -320,7 +336,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Pacotes de evidência e verificação
     - Exercício com solução comentada
     - Fontes
-26. [Do evento ao incidente com o Sentinel](cap25.md)
+27. [Do evento ao incidente com o Sentinel](cap25.md)
     - A detecção que precisa conduzir a uma decisão
     - Telemetria, correlação, incidente e playbook
     - Um plano derivado que não bloqueia a escrita
@@ -334,7 +350,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Autonomia como resultado de evidência
     - Exercício com solução comentada
     - Fontes
-27. [Integridade criptográfica e confiança institucional](cap26.md)
+28. [Integridade criptográfica e confiança institucional](cap26.md)
     - A confiança possui uma história além dos bytes
     - PKI, HSM, TSA e âncora de confiança
     - Separar as perguntas da verificação
@@ -348,7 +364,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Retenção, privacidade e custódia
     - Exercício com solução comentada
     - Fontes
-28. [Um estudo de caso simulado de auditoria pública](cap27.md)
+29. [Um estudo de caso simulado de auditoria pública](cap27.md)
     - O documento como registro de uma responsabilidade
     - Auditoria, accountability e retenção
     - Definir perguntas antes de consultar
@@ -366,7 +382,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
 
 ### Parte VIII — A síntese dialética — O rio e o abismo
 
-29. [Usar uma API CRUD sem perder o histórico](cap28.md)
+30. [Usar uma API CRUD sem perder o histórico](cap28.md)
     - Fielding e a arquitetura da Web
     - CRUD, recurso, HTTP e idempotência
     - Separar comando, evento e estado
@@ -381,7 +397,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Custos e escolhas
     - Exercício com solução comentada
     - Fontes
-30. [Integrar memória cognitiva sem transformar hipótese em fato](cap29.md)
+31. [Integrar memória cognitiva sem transformar hipótese em fato](cap29.md)
     - Interpretação cognitiva e documento preservado
     - Cognição, embedding, hipótese e observação
     - O que deve ser canônico
@@ -396,7 +412,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Um roteiro de integração incremental
     - Exercício com solução comentada
     - Fontes e natureza da proposta
-31. [Qualificar uma plataforma que conserva a história](cap30.md)
+32. [Qualificar uma plataforma que conserva a história](cap30.md)
     - Qualificação como acumulação de perguntas respondidas
     - Critério de aceitação, SLI, SLO, RPO e RTO
     - Escolher o contrato de qualificação
@@ -415,7 +431,7 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
 
 ### Laboratório complementar
 
-32. [Reconstrua uma história e verifique uma prova no laboratório](cap31.md)
+33. [Reconstrua uma história e verifique uma prova no laboratório](cap31.md)
     - Um pequeno programa para tornar as ideias observáveis
     - JSONL, CLI, hash e assertiva
     - Prepare um experimento que outra pessoa consiga repetir
