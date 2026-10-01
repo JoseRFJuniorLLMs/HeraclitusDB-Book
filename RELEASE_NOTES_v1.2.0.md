@@ -27,3 +27,5 @@ A release publica:
 - `SHA256SUMS.txt`.
 
 Os artefatos são reconstruídos automaticamente a partir de `COMPOSICAO-EDITORIAL.json`. O pipeline também recompila os exemplos Lean antes da publicação.
+
+Pipeline de release: Lean, PDF, EPUB e checksums validados antes da publicação.
