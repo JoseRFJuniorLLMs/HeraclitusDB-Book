@@ -2,7 +2,7 @@
 
 Data de referência — 1 out. 2026.
 
-O manuscrito passou de 31 capítulos e 18,371 palavras para 32 capítulos e 77,776 palavras, contadas por separação de espaços nos arquivos `cap*.md`, incluindo exemplos e referências. A menor contagem final é 2,271 palavras. As contagens não incluem o prefácio nem auxiliares editoriais.
+O manuscrito passou de 31 capítulos e 18,371 palavras para 33 unidades de leitura e 81,080 palavras nos arquivos `cap*.md`, incluindo 32 capítulos e um laboratório complementar. A contagem usa separação de espaços e inclui exemplos e referências. A menor contagem final é 2,271 palavras. As contagens não incluem o prefácio nem auxiliares editoriais.
 
 ## O que foi alterado
 
@@ -10,7 +10,7 @@ A dedicatória original e a apresentação do autor foram separadas do prefácio
 
 A divisão nas oito partes proposta pelo autor foi recuperada. O laboratório vem depois do epílogo como complemento. Foram gerados `book.pdf` e `book.epub` integrais, com os elementos de abertura e os 32 diagramas. A composição é independente da diagramação oficial da editora.
 
-Os 31 capítulos originais foram reescritos e ampliados. O novo capítulo de laboratório acrescenta reconstrução histórica, deduplicação, verificação de inclusão e experimentos de adulteração em dados sintéticos. O prefácio foi revisto; biografia e dedicatória foram preservadas. Índice, sumário e descrição do livro foram sincronizados com o conteúdo.
+Os 31 capítulos originais foram reescritos e ampliados. O laboratório acrescenta reconstrução histórica, deduplicação, verificação de inclusão e experimentos de adulteração em dados sintéticos. A v1.2.0 acrescenta ainda `cap32.md`, com 3.304 palavras e 15 seções sobre Lean 4, prova formal, append-only, cortes temporais, replay, enforcement e proveniência, incluindo POCs STF e LABRA-AGU como estudos técnicos explicitamente não institucionais. O prefácio foi revisto; biografia e dedicatória foram preservadas. Índice, sumário e descrição do livro foram sincronizados com o conteúdo.
 
 O texto apresenta um problema antes dos mecanismos, introduz exemplos pequenos, explica falhas e inclui exercícios com respostas comentadas. Os títulos não têm numeração manual nem dois pontos, e a hierarquia fica em até três níveis. Há uma figura PNG por capítulo, com fonte SVG e especificação JSON editável. As referências a código são identificadas conforme o snapshot consultado.
 
@@ -18,7 +18,7 @@ O texto apresenta um problema antes dos mecanismos, introduz exemplos pequenos, 
 
 Os 32 capítulos receberam seções de contexto e vocabulário, inseridas depois do problema inicial e antes dos mecanismos. Os exemplos mostram o efeito das distinções técnicas no processo sintético. As siglas são desenvolvidas e termos estrangeiros recebem explicações em português, com limites do conceito e diferenças entre noções próximas.
 
-As apresentações históricas incluem Heráclito, Friedrich Nietzsche, David Hume, Edgar F. Codd, Leslie Lamport, Jim Gray, Ralph Merkle, Diego Ongaro, John Ousterhout, Richard T. Snodgrass, Stephen Robertson, Hugo Zaragoza, Yury Malkov, Dmitry Yashunin, Graydon Hoare, Whitfield Diffie, Martin Hellman, Alan Turing e Roy Fielding. O texto informa quem são ou foram, qual contribuição é relevante e como ela se relaciona com o capítulo. As analogias filosóficas são distinguidas de autoria de software. Referências históricas ficam junto das passagens.
+As apresentações históricas incluem Heráclito, Friedrich Nietzsche, David Hume, Edgar F. Codd, Leslie Lamport, Jim Gray, Ralph Merkle, Diego Ongaro, John Ousterhout, Richard T. Snodgrass, Stephen Robertson, Hugo Zaragoza, Yury Malkov, Dmitry Yashunin, Graydon Hoare, Whitfield Diffie, Martin Hellman, Alan Turing, Roy Fielding e Leonardo de Moura. O texto informa quem são ou foram, qual contribuição é relevante e como ela se relaciona com o capítulo. As analogias filosóficas são distinguidas de autoria de software. Referências históricas ficam junto das passagens.
 
 O guia auxiliar `guia-de-historia-e-termos.md` permite localizar essas 19 apresentações e 226 termos e expressões indexados a partir dos novos vocabulários. O índice inclui traduções e expansões de siglas, portanto essa contagem não representa 226 conceitos independentes. Foram acrescentadas 8.259 palavras de contexto e explicação aos capítulos nesta etapa.
 
@@ -94,3 +94,4 @@ Não foram executados testes do HeraclitusDB, campanhas de ataque, medições de
 | cap29.md | 2,430 | 14 |
 | cap30.md | 2,520 | 15 |
 | cap31.md | 2,887 | 10 |
+| cap32.md | 3,304 | 15 |
