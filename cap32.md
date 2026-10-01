@@ -91,14 +91,14 @@ O manuscrito adota para a implementação consultada a convenção de corte `AS 
 Representamos a regra:
 
 ```lean
-def visivelAntesDe (corte : Nat) (e : Evento) : Bool :=
+def visivelAntesDe (corte : Nat) (e : Evento) : Prop :=
   e.lsn < corte
 
 theorem futuro_fica_fora
     (corte : Nat) (e : Evento)
     (h : corte ≤ e.lsn) :
-    visivelAntesDe corte e = false := by
-  simp [visivelAntesDe, Nat.not_lt.mpr h]
+    ¬ visivelAntesDe corte e := by
+  exact Nat.not_lt.mpr h
 ```
 
 A afirmação pode ser lida em português: se o LSN do evento é maior ou igual ao corte, ele não é visível nessa consulta. O teorema é pequeno, mas toca uma das propriedades mais importantes de reconstrução temporal do livro.
@@ -257,7 +257,7 @@ A verificação formal é poderosa porque reduz espaço para ambiguidades. Ela n
 
 Lean usa o **Lake** como ferramenta de build e gerenciamento de projetos. Um workspace normalmente possui `lean-toolchain`, um arquivo `lakefile.lean` ou `lakefile.toml` e os módulos `.lean`. Fixar a toolchain é importante para reproduzir a verificação.
 
-Uma organização possível para experimentos formais do HeraclitusDB seria:
+A própria edição v1.2.0 inclui um diretório `formal/` com os exemplos mínimos do capítulo compiláveis pelo CI. Uma organização possível para experimentos formais do HeraclitusDB é:
 
 ```text
 formal/
