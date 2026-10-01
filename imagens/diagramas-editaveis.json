@@ -1,0 +1,1168 @@
+[
+  {
+    "chapter": "00",
+    "title": "História preservada e consulta do processo",
+    "nodes": [
+      "Protocolo com Pessoa A",
+      "Retificação para Pessoa B",
+      "Aprovação da versão analisada",
+      "Decisão do agente",
+      "Projeção atual"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "novo acontecimento"
+      ],
+      [
+        1,
+        2,
+        "versão explícita"
+      ],
+      [
+        2,
+        3,
+        "entradas registradas"
+      ],
+      [
+        3,
+        4,
+        "interpretação"
+      ]
+    ],
+    "caption": "O protocolo e os atos seguintes formam a história preservada, da qual se calcula a consulta do processo."
+  },
+  {
+    "chapter": "01",
+    "title": "Responsabilidades complementares",
+    "nodes": [
+      "Operação do processo",
+      "Transação e invariantes",
+      "Histórico com contexto",
+      "Identidade canônica",
+      "Prova e referência confiável"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "unidade"
+      ],
+      [
+        1,
+        2,
+        "preservação"
+      ],
+      [
+        2,
+        3,
+        "representação"
+      ],
+      [
+        3,
+        4,
+        "verificação"
+      ]
+    ],
+    "caption": "A transação confirma uma operação, o histórico preserva acontecimentos e a prova permite verificar integridade sob uma referência de confiança."
+  },
+  {
+    "chapter": "02",
+    "title": "Memória adaptativa e decisão preservada",
+    "nodes": [
+      "Documentos preservados",
+      "Memória adaptativa",
+      "Proposta do agente",
+      "Política de execução",
+      "Registro de decisão e resultado"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "representação"
+      ],
+      [
+        1,
+        2,
+        "consulta"
+      ],
+      [
+        2,
+        3,
+        "avaliação"
+      ],
+      [
+        3,
+        4,
+        "preservação"
+      ]
+    ],
+    "caption": "Uma memória de consulta produz propostas, enquanto os acontecimentos da decisão e da execução ficam preservados no histórico."
+  },
+  {
+    "chapter": "03",
+    "title": "Retificar sem substituir a origem",
+    "nodes": [
+      "Protocolo com Pessoa A",
+      "Retificação referencia protocolo",
+      "Novo beneficiário Pessoa B",
+      "Regra de projeção",
+      "Estado atual e recorte histórico"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "alvo preservado"
+      ],
+      [
+        1,
+        2,
+        "correção declarada"
+      ],
+      [
+        2,
+        3,
+        "interpretação"
+      ],
+      [
+        3,
+        4,
+        "consulta"
+      ]
+    ],
+    "caption": "A retificação referencia o protocolo preservado e altera a projeção atual sem substituir o registro original."
+  },
+  {
+    "chapter": "04",
+    "title": "Publicação segura de uma geração PACKED",
+    "nodes": [
+      "Geração RAW protegida",
+      "Geração PACKED temporária",
+      "Raiz lógica reconferida",
+      "Objeto e manifesto publicados",
+      "Coleta posterior com invariantes"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "empacotar"
+      ],
+      [
+        1,
+        2,
+        "verificar"
+      ],
+      [
+        2,
+        3,
+        "publicar"
+      ],
+      [
+        3,
+        4,
+        "avaliar coleta"
+      ]
+    ],
+    "caption": "A geração RAW é empacotada, verificada pela raiz lógica e publicada antes de qualquer coleta da cópia anterior."
+  },
+  {
+    "chapter": "05",
+    "title": "Quatro eixos para interpretar o histórico",
+    "nodes": [
+      "Aprovação e retificação",
+      "LSN — ordem de admissão",
+      "HLC — carimbo híbrido",
+      "Pais — dependências declaradas",
+      "Validade — intervalo no domínio"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "posição"
+      ],
+      [
+        0,
+        2,
+        "carimbo"
+      ],
+      [
+        0,
+        3,
+        "relações"
+      ],
+      [
+        0,
+        4,
+        "validade"
+      ]
+    ],
+    "caption": "LSN, HLC, pais e validade respondem a perguntas diferentes sobre a aprovação e a retificação do processo."
+  },
+  {
+    "chapter": "06",
+    "title": "Aplicação de eventos e retomada da projeção",
+    "nodes": [
+      "Histórico canônico",
+      "Eventos até corte exclusivo n",
+      "Regra de projeção versionada",
+      "Estado e progresso coordenados",
+      "Consulta com fronteira explícita"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "selecionar lsn < n"
+      ],
+      [
+        1,
+        2,
+        "aplicar"
+      ],
+      [
+        2,
+        3,
+        "checkpoint"
+      ],
+      [
+        3,
+        4,
+        "publicar"
+      ]
+    ],
+    "caption": "A projeção aplica os eventos até uma fronteira conhecida e salva estado e progresso para retomar a leitura."
+  },
+  {
+    "chapter": "07",
+    "title": "Entradas declaradas da decisão do agente",
+    "nodes": [
+      "Protocolo",
+      "Retificação",
+      "Aprovação",
+      "Decisão do agente"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "referência de origem"
+      ],
+      [
+        0,
+        2,
+        "versão analisada"
+      ],
+      [
+        1,
+        3,
+        "entrada declarada"
+      ],
+      [
+        2,
+        3,
+        "entrada declarada"
+      ]
+    ],
+    "caption": "A decisão do agente referencia a retificação e a aprovação, que mantêm suas próprias relações com o protocolo."
+  },
+  {
+    "chapter": "08",
+    "title": "Diagnóstico antes de qualquer reparo",
+    "nodes": [
+      "Falha de leitura",
+      "Estado do segmento",
+      "Ativo com cauda incompleta",
+      "Selado com corrupção",
+      "Reparo do ativo ou preservação"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "examinar"
+      ],
+      [
+        1,
+        2,
+        "caso ativo"
+      ],
+      [
+        1,
+        3,
+        "caso selado"
+      ],
+      [
+        2,
+        4,
+        "reparo condicionado"
+      ],
+      [
+        3,
+        4,
+        "recusar corte"
+      ]
+    ],
+    "caption": "A recuperação distingue segmento ativo incompleto de segmento selado corrompido para preservar o histórico e a evidência."
+  },
+  {
+    "chapter": "09",
+    "title": "Inclusão da aprovação em uma raiz confiável",
+    "nodes": [
+      "Conteúdo da aprovação",
+      "Identidade canônica e folha",
+      "Irmãos do caminho de inclusão",
+      "Raiz recalculada",
+      "Raiz de referência confiável"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "codificar e calcular"
+      ],
+      [
+        1,
+        2,
+        "percorrer prova"
+      ],
+      [
+        2,
+        3,
+        "combinar conforme contrato"
+      ],
+      [
+        3,
+        4,
+        "comparar"
+      ]
+    ],
+    "caption": "A prova de inclusão da aprovação reúne os irmãos necessários para recalcular a raiz do conjunto preservado."
+  },
+  {
+    "chapter": "10",
+    "title": "Escolha de hardware orientada por medidas",
+    "nodes": [
+      "Consulta representativa",
+      "Latência e qualidade medidas",
+      "Etapa dominante identificada",
+      "Parâmetros, memória, CPU ou GPU",
+      "Nova avaliação da consulta inteira"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "medir"
+      ],
+      [
+        1,
+        2,
+        "diagnosticar"
+      ],
+      [
+        2,
+        3,
+        "escolher intervenção"
+      ],
+      [
+        3,
+        4,
+        "comparar"
+      ]
+    ],
+    "caption": "A medição da consulta identifica o custo dominante antes de escolher parâmetros, organização de memória ou aceleração."
+  },
+  {
+    "chapter": "11",
+    "title": "Confirmar exige maioria",
+    "nodes": [
+      "Cliente",
+      "Maioria 3 nós",
+      "Minoria 2 nós",
+      "Entrada confirmada",
+      "Projeção aplicada"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "pedido"
+      ],
+      [
+        0,
+        2,
+        "sem confirmação"
+      ],
+      [
+        1,
+        3,
+        "quórum"
+      ],
+      [
+        3,
+        4,
+        "aplicação"
+      ]
+    ],
+    "caption": "Uma maioria pode confirmar entradas, enquanto a minoria precisa aguardar a recuperação da comunicação."
+  },
+  {
+    "chapter": "12",
+    "title": "Conhecimento e validade",
+    "nodes": [
+      "Protocolo LSN 100",
+      "Aprovação LSN 102",
+      "Corte 104",
+      "Retificação LSN 104",
+      "Validade anterior"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "registro"
+      ],
+      [
+        1,
+        2,
+        "visível"
+      ],
+      [
+        2,
+        3,
+        "excluída no corte"
+      ],
+      [
+        3,
+        4,
+        "declara validade"
+      ]
+    ],
+    "caption": "O registro da retificação ocorre depois da aprovação, embora sua validade declarada alcance um período anterior."
+  },
+  {
+    "chapter": "13",
+    "title": "Recuperar uma projeção",
+    "nodes": [
+      "Log preservado",
+      "Snapshot validado",
+      "Conteúdo e posição",
+      "Replay da cauda",
+      "Projeção pronta"
+    ],
+    "edges": [
+      [
+        1,
+        2,
+        "restaurar"
+      ],
+      [
+        0,
+        3,
+        "eventos posteriores"
+      ],
+      [
+        2,
+        3,
+        "ponto inicial"
+      ],
+      [
+        3,
+        4,
+        "validar"
+      ]
+    ],
+    "caption": "A projeção recupera conteúdo e posição aplicada juntos, depois reaplica a cauda necessária do log."
+  },
+  {
+    "chapter": "14",
+    "title": "Candidatos não são conclusões",
+    "nodes": [
+      "Pergunta e corte",
+      "Texto BM25",
+      "Vetores HNSW",
+      "Relações",
+      "Fusão de rankings",
+      "Verificar evidência"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "termos"
+      ],
+      [
+        0,
+        2,
+        "semelhança"
+      ],
+      [
+        0,
+        3,
+        "vínculos"
+      ],
+      [
+        1,
+        4,
+        "candidatos"
+      ],
+      [
+        2,
+        4,
+        "candidatos"
+      ],
+      [
+        3,
+        4,
+        "candidatos"
+      ],
+      [
+        4,
+        5,
+        "lista ordenada"
+      ]
+    ],
+    "caption": "Texto, vetores e relações oferecem candidatos que a fusão ordena antes da verificação de evidência."
+  },
+  {
+    "chapter": "15",
+    "title": "Análise com orçamento",
+    "nodes": [
+      "Log e corte",
+      "Budget de linhas/bytes",
+      "Tabela events Arrow",
+      "Plano DataFusion",
+      "Resultado delimitado"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "seleção"
+      ],
+      [
+        1,
+        2,
+        "materializar"
+      ],
+      [
+        2,
+        3,
+        "SQL"
+      ],
+      [
+        3,
+        4,
+        "executar"
+      ]
+    ],
+    "caption": "A sessão analítica materializa um corte do log com limites antes de planejar e executar o SQL."
+  },
+  {
+    "chapter": "16",
+    "title": "Expressão e execução",
+    "nodes": [
+      "Expressão SSA",
+      "Verificador",
+      "Interpretador",
+      "JIT opcional",
+      "Máscara de seleção",
+      "Comparar resultados"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "invariantes"
+      ],
+      [
+        1,
+        2,
+        "referência"
+      ],
+      [
+        1,
+        3,
+        "feature jit"
+      ],
+      [
+        2,
+        4,
+        "avaliar"
+      ],
+      [
+        3,
+        4,
+        "avaliar"
+      ],
+      [
+        4,
+        5,
+        "equivalência"
+      ]
+    ],
+    "caption": "A expressão verificada pode seguir para interpretação ou para um filtro JIT opcional, com comparação de resultados."
+  },
+  {
+    "chapter": "17",
+    "title": "Fronteiras da ingestão",
+    "nodes": [
+      "Observação fonte",
+      "Runner e conector",
+      "Fato de borda",
+      "Ponte validada",
+      "Servidor central",
+      "ACK e checkpoint"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "interpretar"
+      ],
+      [
+        1,
+        2,
+        "persistir"
+      ],
+      [
+        2,
+        3,
+        "exportar"
+      ],
+      [
+        3,
+        4,
+        "append"
+      ],
+      [
+        4,
+        5,
+        "confirmar"
+      ]
+    ],
+    "caption": "O fato passa por interpretação e persistência de borda antes de receber confirmação do servidor central."
+  },
+  {
+    "chapter": "18",
+    "title": "Administrar confiança",
+    "nodes": [
+      "Âncora de confiança",
+      "Pacote HCX",
+      "Verificação assinatura",
+      "Testes de semântica",
+      "Aceite da fonte"
+    ],
+    "edges": [
+      [
+        0,
+        2,
+        "chave esperada"
+      ],
+      [
+        1,
+        2,
+        "bytes"
+      ],
+      [
+        2,
+        3,
+        "autenticado"
+      ],
+      [
+        3,
+        4,
+        "comportamento correto"
+      ]
+    ],
+    "caption": "A habilitação de um conector depende da âncora de confiança, da integridade do pacote e da revisão de suas regras."
+  },
+  {
+    "chapter": "19",
+    "title": "Destinos da observação",
+    "nodes": [
+      "Observação",
+      "Regra reconhece",
+      "Fato normalizado",
+      "Quarentena cifrada",
+      "Revisão e chave",
+      "Nova interpretação"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "analisar"
+      ],
+      [
+        1,
+        2,
+        "sim"
+      ],
+      [
+        1,
+        3,
+        "não"
+      ],
+      [
+        3,
+        4,
+        "acesso autorizado"
+      ],
+      [
+        4,
+        5,
+        "regra revisada"
+      ],
+      [
+        5,
+        2,
+        "novo registro"
+      ]
+    ],
+    "caption": "Observações reconhecidas produzem fatos, enquanto observações desconhecidas seguem para quarentena e revisão."
+  },
+  {
+    "chapter": "20",
+    "title": "Progresso do serviço",
+    "nodes": [
+      "Fonte e offset",
+      "Ingestor serviço",
+      "Borda persistida",
+      "Checkpoint local",
+      "Ponte e ACK central",
+      "Projeção"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "ler"
+      ],
+      [
+        1,
+        2,
+        "persistir"
+      ],
+      [
+        2,
+        3,
+        "avançar depois"
+      ],
+      [
+        2,
+        4,
+        "entregar"
+      ],
+      [
+        4,
+        5,
+        "aplicar"
+      ]
+    ],
+    "caption": "A operação acompanha leitura da fonte, persistência de borda e confirmação central com marcadores distintos."
+  },
+  {
+    "chapter": "21",
+    "title": "Da hipótese à evidência",
+    "nodes": [
+      "Hipótese adversarial",
+      "Fronteira de política",
+      "Execução limitada",
+      "Oráculo independente",
+      "Reprodução e relatório"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ]
+    ],
+    "caption": "Uma hipótese só produz conclusão após autorização, execução limitada e avaliação independente."
+  },
+  {
+    "chapter": "22",
+    "title": "Uma Arena com fronteiras explícitas",
+    "nodes": [
+      "Processo pai confiável",
+      "Arena descartável",
+      "Alvo sintético",
+      "Observações tipadas",
+      "Relatório preservado"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ]
+    ],
+    "caption": "O explorador opera no ambiente descartável; o processo pai limita acesso e conserva observações verificáveis."
+  },
+  {
+    "chapter": "23",
+    "title": "Do catálogo ao contrato exercitado",
+    "nodes": [
+      "Família de ataque",
+      "Hipótese delimitada",
+      "Fixture adequada",
+      "Oráculo independente",
+      "Reprodução",
+      "Resultado limitado"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ],
+      [
+        4,
+        5,
+        ""
+      ]
+    ],
+    "caption": "Uma família orienta a hipótese; fixture, oráculo e reprodução delimitam o resultado."
+  },
+  {
+    "chapter": "24",
+    "title": "Governança de chamadas de ferramenta",
+    "nodes": [
+      "Identidade autenticada",
+      "Chamada canônica",
+      "Política versionada",
+      "Aprovação vinculada",
+      "Efeito e evidência"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ]
+    ],
+    "caption": "O gateway vincula uma chamada canônica a identidade, política, aprovação e resultado observado."
+  },
+  {
+    "chapter": "25",
+    "title": "Do evento à resposta governada",
+    "nodes": [
+      "Evento canônico",
+      "L0–L2 normalização e sinais",
+      "L3 incidente temporal",
+      "L4 investigação assistida",
+      "L5 política determinística",
+      "L6 executor qualificado"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ],
+      [
+        4,
+        5,
+        ""
+      ]
+    ],
+    "caption": "Eventos geram sinais e incidentes; a resposta depende de investigação, política e executor qualificado."
+  },
+  {
+    "chapter": "26",
+    "title": "Verificar um compromisso institucional",
+    "nodes": [
+      "Bytes e compromisso",
+      "Assinatura institucional",
+      "Carimbo externo",
+      "Pacote e proveniência",
+      "Verificação com âncoras"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ]
+    ],
+    "caption": "A confiança no pacote depende dos bytes comprometidos, das identidades verificadas e das âncoras usadas na conferência."
+  },
+  {
+    "chapter": "27",
+    "title": "Auditoria de um processo sintético",
+    "nodes": [
+      "Documentos e versões",
+      "Autorização exata",
+      "Chamada governada",
+      "Efeito externo observado",
+      "Custódia e pacote"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ]
+    ],
+    "caption": "A investigação relaciona documentos, autorização, efeito e custódia sem confundir registro com veracidade material."
+  },
+  {
+    "chapter": "28",
+    "title": "CRUD e histórico preservado",
+    "nodes": [
+      "Comando CRUD",
+      "Validação e pré-condição",
+      "Evento aceito",
+      "Histórico canônico",
+      "Projeção e leitura"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ]
+    ],
+    "caption": "Comandos CRUD passam por validação e geram eventos; as leituras consultam projeções com fronteira conhecida."
+  },
+  {
+    "chapter": "29",
+    "title": "Memória cognitiva com proveniência",
+    "nodes": [
+      "Histórico e watermark",
+      "Consumo idempotente",
+      "Memória cognitiva",
+      "Sugestão e fontes",
+      "Política de efeitos"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ]
+    ],
+    "caption": "A memória consome uma fronteira do histórico e devolve sugestões com proveniência; a política decide efeitos."
+  },
+  {
+    "chapter": "30",
+    "title": "Qualificar afirmações com evidência",
+    "nodes": [
+      "Contrato delimitado",
+      "Fixture adequada",
+      "Observação e oráculo",
+      "Revisão independente",
+      "Critério de aceitação",
+      "Roteiro e lacunas"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        ""
+      ],
+      [
+        1,
+        2,
+        ""
+      ],
+      [
+        2,
+        3,
+        ""
+      ],
+      [
+        3,
+        4,
+        ""
+      ],
+      [
+        4,
+        5,
+        ""
+      ]
+    ],
+    "caption": "A qualificação liga contrato, fixture, observação e revisão; lacunas permanecem explícitas no roteiro."
+  },
+  {
+    "chapter": "31",
+    "title": "Do evento à visão e à prova",
+    "nodes": [
+      "Eventos sintéticos",
+      "Corte exclusivo",
+      "Redutor de estado",
+      "Visão histórica",
+      "Árvore Merkle",
+      "Prova + raiz conhecida"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "seleção"
+      ],
+      [
+        1,
+        2,
+        "prefixo"
+      ],
+      [
+        2,
+        3,
+        "aplicação"
+      ],
+      [
+        0,
+        4,
+        "hashes"
+      ],
+      [
+        4,
+        5,
+        "verificação"
+      ]
+    ],
+    "caption": "Reconstrução e integridade partem dos mesmos eventos, mas respondem perguntas distintas."
+  }
+]

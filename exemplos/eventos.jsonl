@@ -1,0 +1,4 @@
+{"lsn":1,"id":"evt-001","processo":"P-2026-001","ator":"protocolo","tipo":"protocolado","dados":{"beneficiario":"Pessoa A"}}
+{"lsn":2,"id":"evt-002","processo":"P-2026-001","ator":"analista","tipo":"beneficiario_retificado","dados":{"beneficiario":"Pessoa B"}}
+{"lsn":3,"id":"evt-003","processo":"P-2026-001","ator":"responsavel","tipo":"aprovado","dados":{}}
+{"lsn":4,"id":"evt-004","processo":"P-2026-001","ator":"agente-sintetico","tipo":"parecer_agente","dados":{"recomendacao":"Revisar documento de identificação"}}

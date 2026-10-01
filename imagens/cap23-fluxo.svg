@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1620" viewBox="0 0 1500 1620">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#283747"/></marker></defs>
+<text x="750.0" y="60" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="50" font-weight="700" fill="#17202a">Do catálogo ao contrato exercitado</text>
+<rect x="375" y="170" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="241.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Família de ataque</text>
+<rect x="375" y="395" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="466.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Hipótese delimitada</text>
+<rect x="375" y="620" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="691.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Fixture adequada</text>
+<rect x="375" y="845" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="916.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Oráculo independente</text>
+<rect x="375" y="1070" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="1141.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Reprodução</text>
+<rect x="375" y="1295" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="1366.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Resultado limitado</text>
+<polyline points="750,312 750,395" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<polyline points="750,537 750,620" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<polyline points="750,762 750,845" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<polyline points="750,987 750,1070" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<polyline points="750,1212 750,1295" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+</svg>

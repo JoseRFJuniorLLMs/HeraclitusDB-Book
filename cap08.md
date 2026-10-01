@@ -1,113 +1,117 @@
-# Capítulo 8 — Crash-Test — Sobrevivendo a 1.000 Mortes Sem Perder um Byte
+# Recupere falhas sem destruir a evidência
 
-> *"Se o seu banco de dados precisa de uma rotina de encerramento educada para não corromper arquivos, ele não é um sistema de produção: é um castelo de cartas."*
+A retificação de `P-2026-001` está sendo gravada quando o processo do servidor termina abruptamente. Ao reiniciar, a equipe encontra um cabeçalho completo e parte do conteúdo na cauda do segmento ativo. Em outro incidente, um arquivo antigo apresenta um bit alterado no meio. Os dois casos podem produzir falha de verificação, mas não devem receber automaticamente o mesmo tratamento. Recuperar uma cauda incompleta é diferente de cortar um histórico selado.
 
----
+Uma recuperação correta preserva registros confirmados segundo seu contrato, identifica o que ficou incompleto e evita transformar corrupção em uma história aparentemente limpa. O objetivo não é apenas fazer o servidor abrir. É abrir com um estado cuja relação com os dados anteriores possa ser explicada. Se a recuperação elimina registros e recalcula uma raiz sem comunicar o problema, pode apagar tanto dados quanto evidência da falha.
 
-## O puxão de tomada como teste unitário
+Este capítulo usa o código real de recuperação e testes de regressão como fontes. Não apresenta uma campanha de mil interrupções como resultado executado durante a revisão. Também distingue término do processo, reinício do sistema operacional e perda de energia. Esses ensaios alcançam camadas diferentes. Nenhum deles deve ser descrito como equivalente a todos os demais.
 
-Existe um teste informal, brutal e definitivo na engenharia de sistemas de armazenamento: o teste do cabo de força.
 
-Inicie uma carga pesada de 100.000 escritas concorrentes por segundo. Enquanto os discos NVMe piscam furiosamente e as filas de I/O atingem saturação máxima, caminhe até a traseira do servidor e puxe o cabo de alimentação da tomada.
+## Jim Gray e a pergunta sobre falhas
 
-Espere três segundos. Conecte o cabo novamente. Ligue a máquina. Inicie o banco.
+Jim Gray foi um cientista da computação cuja pesquisa teve grande influência em transações e bancos de dados. Recebeu o Prêmio Turing de 1998 por contribuições ligadas a processamento transacional e sua implementação. Seu trabalho ajuda a compreender por que concorrência, confirmação e recuperação devem ser examinadas em conjunto: um resultado útil precisa continuar explicável quando a execução é interrompida. [Referência biográfica — ACM](https://amturing.acm.org/award_winners/gray_3649936.cfm), acesso em 1 out. 2026.
 
-Neste exato instante, o mercado divide-se em dois tipos de tecnologia:
-1. **Os bancos frágeis:** Ficam travados em rotinas intermináveis de *crash recovery*, reportam blocos órfãos, sofrem com páginas de B-Tree parcialmente gravadas (*torn writes*) e exigem comandos manuais de reparo como `fsck`, `pg_resetwal` ou scripts desesperados de restauração de dump.
-2. **Os bancos da verdade imutável:** Verificam o CRC-32C do último registro incompleto da cauda, truncam os bytes parciais não confirmados, abrem o log e retomam a operação em **menos de 50 milissegundos** com zero bytes corrompidos.
+No processo sintético, uma aprovação não pode ser considerada preservada apenas porque passou por uma variável em memória. Precisamos definir quando o sistema a confirma e qual falha essa confirmação suporta. Recuperar o estado após reiniciar um processo e conservar dados após perder uma máquina são experimentos diferentes. A contribuição histórica dessa linha de pesquisa está em transformar tais situações em contratos examináveis.
 
-O HeraclitusDB pertence à segunda categoria.
+## Buffer, flush, sincronização e recuperação
+
+Um **buffer** é uma área temporária usada para reunir ou transportar dados. _Flush_ significa descarregar dados de uma camada de armazenamento temporário para outra; é necessário dizer qual camada. Uma operação de **sincronização** solicita garantias adicionais conforme o sistema operacional e o dispositivo. **Recuperação** é o procedimento que identifica uma parte utilizável do histórico e retoma a execução após uma falha.
+
+Um **prefixo válido** é uma sequência inicial que satisfaz as regras do formato. A última entrada pode estar incompleta mesmo quando as anteriores são legíveis. O recuperador precisa distinguir entrada íntegra, cauda incompleta e corrupção interna. Repetir a gravação ou remover bytes sem essa distinção pode destruir justamente o material necessário para explicar a falha.
+
+## Comece pela fronteira de durabilidade
+
+Uma escrita percorre buffers da aplicação, chamadas de sistema, caches e dispositivo. O processo pode receber confirmação de uma chamada antes de o dispositivo tornar os dados persistentes sob o contrato esperado. A sincronização de arquivo tenta estabelecer uma fronteira mais forte. A eficácia concreta depende de sistema operacional, dispositivo, controladora e configuração. Replicação acrescenta outras fronteiras de reconhecimento.
+
+Por isso, uma campanha de falhas precisa definir o que conta como confirmado. O cliente recebeu sucesso? O arquivo foi sincronizado? A confirmação incluiu replicação? O teste registra essa informação? Sem uma lista das operações reconhecidas antes da interrupção, podemos verificar que o arquivo abre, mas não se todos os registros prometidos sobreviveram. A expectativa precisa anteceder o resultado.
+
+No processo sintético, a conexão pode cair antes de a retificação receber recibo. Depois do reinício, ela pode estar presente ou ausente conforme o ponto da interrupção e o contrato. Para o cliente, o resultado era desconhecido. A retomada deve consultar a identidade da operação ou repetir sob idempotência. Assumir que toda resposta perdida implica ausência cria duplicação; assumir presença cria perda silenciosa de ação.
+
+O teste também precisa separar registro completo e registro confirmado. Um registro pode estar inteiro no arquivo e não ter sido reconhecido ao cliente. Dependendo do contrato, sua presença na recuperação é válida. O ensaio deve avaliar invariantes definidos, não exigir uma coincidência artificial entre o último pedido enviado e o último pedido persistido.
+
+## Distinga tipos de interrupção
+
+Terminar o processo à força interrompe a execução da aplicação, mas mantém o sistema operacional e seus caches. O sistema pode continuar escrevendo dados pendentes depois que o processo morreu. Esse teste é útil para encontrar estados incompletos e falta de coordenação. Não reproduz integralmente uma queda de energia do dispositivo.
+
+Um reinício abrupto do sistema operacional alcança outra camada. Uma interrupção de alimentação pode atingir caches e mecanismos do hardware. Uma controladora com proteção de energia pode preservar dados que outra perderia. Um ambiente virtualizado pode introduzir novas fronteiras. A campanha deve descrever qual camada interrompeu e quais premissas permanecem verdadeiras.
+
+Injeção determinística em pontos do código permite explorar fronteiras específicas. Podemos interromper depois de gravar um cabeçalho, antes da sincronização, depois de publicar um arquivo ou antes do manifesto. Isso ajuda a reproduzir estados. Porém, o simulador não representa automaticamente toda falha física possível. Ele modela um conjunto de interrupções e precisa dizer qual.
+
+O exemplo seguinte é uma matriz didática de ensaios, não um relatório de execução.
 
 ```text
-CENÁRIO DE CRASH DURANTE ESCRITA (KILL -9 / CORTE DE ENERGIA)
-Disco físico:
-[ Registro LSN 4999 | CRC OK | Merkle OK ]
-[ Registro LSN 5000 | CRC OK | Merkle OK ]
-[ Registro LSN 5001 | 0xAA 0x12 0x?? ... ] <- GRAVAÇÃO PARCIAL (Torn Write de 120 bytes)
-                                             ▲
-                                             │
-REINÍCIO DO HERACLITUSDB:
-1. Varredura do final do arquivo `.hrkl`.
-2. Leitura do cabeçalho do registro no offset LSN 5001.
-3. Cálculo do CRC-32C: soma diverge do cabeçalho -> Falha física de cauda detectada.
-4. O ponteiro de escrita recua cirurgicamente para o fim do LSN 5000 (`ftruncate`).
-5. Estado verde confirmado. LSN 5000 é a cabeça do log. Nenhuma corrupção residual.
+ensaio A  processo encerrado antes do sync
+ensaio B  interrupcao depois do arquivo temporario
+ensaio C  interrupcao antes do manifesto publicado
+ensaio D  bit alterado em segmento selado
 ```
 
-## A suíte de 1.000 assassinatos
+Os ensaios têm expectativas diferentes. O primeiro examina cauda e operações reconhecidas. O segundo e o terceiro examinam autoridade de gerações e recuperação de publicação. O quarto examina preservação de evidência diante de corrupção histórica. Misturá-los em uma única contagem de recuperações verdes esconderia o comportamento que realmente interessa.
 
-No pipeline de integração contínua do HeraclitusDB (no diretório `qa/` e `sim/`), implementamos um harness de injeção de falhas baseado em rastreamento ptrace do Linux.
+## Reconheça a cauda do segmento ativo
 
-O simulador executa uma carga contínua de escrita e dispara sinais `SIGKILL` (`kill -9`) em pontos pseudo-aleatórios da execução:
-- Durante a escrita do cabeçalho;
-- No meio do payload de um evento PACKED de 64 KB;
-- Imediatamente após a chamada de sistema `write()` mas antes do `fdatasync()`;
-- Durante o selamento do manifesto `.hrkm`;
-- Durante o split de nós do índice vetorial HNSW em memória.
+No HRKL v6, `repair_active_tail` opera sobre a recuperação de cauda RAW. O código verifica primeiro se há informações de fechamento que indiquem segmento selado. Essa checagem antecede a varredura de registros porque uma corrupção no meio pode impedir que a varredura chegue ao fechamento. Se o arquivo já está selado, tratá-lo como cauda ativa seria perigoso.
 
-O resultado histórico após **1.000 mortes consecutivas**:
-- **0** bytes de corrupção silenciosa;
-- **1.000** recuperações verdes automáticas;
-- Tempo médio de reinício e validação: **32 milissegundos**.
+Quando a condição é legítima para reparo, a varredura identifica o ponto incompleto e a função pode ajustar o tamanho do arquivo, seguido de sincronização. O procedimento preserva o prefixo aceito sob suas regras. Não tenta inventar os bytes faltantes. Contudo, ele não deve ser resumido como qualquer CRC inválido autoriza truncamento. Estado do arquivo, fechamento e catálogo participam da decisão.
 
-## A anatomia da recuperação determinística
+A figura coloca a distinção de estado no início do diagnóstico. Uma cauda ativa e uma corrupção em histórico publicado seguem caminhos diferentes.
 
-A recuperação é implementada no crate `heraclitus-log` no arquivo `recovery.rs`:
+![A recuperação distingue segmento ativo incompleto de segmento selado corrompido para preservar o histórico e a evidência. {w=90%}](imagens/cap08-fluxo.png)
 
-```rust
-// heraclitus-log/src/recovery.rs
-pub fn recover_active_segment(path: &Path) -> Result<RecoveryReport, LogError> {
-    let mut file = OpenOptions::new().read(true).write(true).open(path)?;
-    let file_len = file.metadata()?.len();
-    let mut offset = 0u64;
-    let mut last_valid_lsn = 0u64;
+O caminho de corrupção selada precisa comunicar falha e preservar bytes para análise. Um arquivo que não abre pode representar um resultado mais seguro do que um arquivo truncado que abre sem avisos. Disponibilidade continua importante, mas não deve ser obtida fabricando uma nova história sem explicar a perda. A resposta operacional pode usar cópia verificada ou restaurar uma geração válida conforme procedimento.
 
-    while offset < file_len {
-        let mut header_buf = [0u8; std::mem::size_of::<RecordHeader>()];
-        if offset + (header_buf.len() as u64) > file_len {
-            // Cabeçalho incompleto na cauda: truncar
-            file.set_len(offset)?;
-            break;
-        }
-        file.read_exact_at(&mut header_buf, offset)?;
-        let header: RecordHeader = unsafe { std::ptr::read(header_buf.as_ptr() as *const _) };
-        
-        if header.magic != *b"HRK6" {
-            // Magic inválido: dados corrompidos na cauda
-            file.set_len(offset)?;
-            break;
-        }
+Também há casos ambíguos. Um fechamento completo com identificação esperada, mas checksum inválido, pode resultar de corrupção. A decisão segura examinada no código evita tratá-lo simplesmente como uma cauda ativa. Essa cautela mostra que recuperação não é apenas encontrar o último registro que parece válido. É interpretar o estado de publicação e preservar o que não pode ser classificado com segurança.
 
-        let record_total_size = std::mem::size_of::<RecordHeader>() as u64 + header.payload_len as u64;
-        if offset + record_total_size > file_len {
-            // Payload truncado na cauda: truncar
-            file.set_len(offset)?;
-            break;
-        }
+## Leia testes como evidência de intenção verificável
 
-        // Validação estrita do CRC32C do payload
-        let mut payload_buf = vec![0u8; header.payload_len as usize];
-        file.read_exact_at(&mut payload_buf, offset + std::mem::size_of::<RecordHeader>() as u64)?;
-        
-        let calculated_crc = crc32fast::hash(&payload_buf);
-        if calculated_crc != header.crc32c {
-            // Checksum inválido: truncar cauda corrompida
-            file.set_len(offset)?;
-            break;
-        }
+O teste `bitrot_nao_trunca.rs` documenta uma regressão importante. Uma versão de comportamento reparava segmentos antigos como se fossem ativos, cortava o arquivo no ponto de corrupção e podia recalcular uma raiz sobre os registros sobreviventes. O teste cria vários segmentos, altera um bit em um selado e espera que a abertura seja recusada sem redução do tamanho do arquivo.
 
-        last_valid_lsn = header.lsn;
-        offset += record_total_size;
-    }
+Essa fonte sustenta uma afirmação específica sobre o comportamento esperado e o caso coberto. Não sustenta a conclusão de que nenhuma corrupção possível pode causar perda em qualquer configuração. Um teste é um exemplo executável de um invariante. Sua presença no repositório também não equivale a termos executado a suíte nesta revisão. É importante separar leitura de teste e resultado de teste.
 
-    file.sync_data()?;
-    Ok(RecoveryReport {
-        recovered_lsn: last_valid_lsn,
-        clean_file_length: offset,
-    })
-}
-```
+O mesmo arquivo contém um caso para manter recuperação de cauda ativa. A dupla cobertura é didática. Corrigir o tratamento de segmento selado não deveria quebrar o caso legítimo de interrupção no ativo. O contraste entre as expectativas mostra o requisito com mais precisão do que um slogan de recuperação automática para qualquer falha.
 
-Observe a elegância do princípio *fail-closed*: qualquer anomalia física na cauda do arquivo resulta no truncamento limpo para o último estado transacional 100% íntegro. O banco nunca tenta "adivinhar" bytes faltantes.
+O repositório também possui testes de falha HRKL v6 e exemplos de escritores para injeção. Eles são fontes para organizar uma campanha. Para relatar resultados, seria preciso registrar comando, versão, ambiente, sementes, carga e saídas. Sem isso, números de mil mortes, zero corrupção e dezenas de milissegundos permanecem alegações não verificadas e não serão reproduzidos como fatos.
 
-No próximo capítulo, veremos como o HeraclitusDB utiliza árvores de Merkle para garantir que essa integridade física seja acompanhada por provas matemáticas inegáveis.
+## Preserve o diagnóstico antes do reparo
+
+Quando um segmento selado está corrompido, a equipe precisa proteger o arquivo contra alterações acidentais. Pode copiar a representação sob procedimento controlado, calcular identidades e registrar localização. Precisa guardar mensagens de erro e estado do catálogo. Essas ações permitem comparar o arquivo problemático com cópias ou referências anteriores. O procedimento concreto depende do ambiente e do risco.
+
+Um reparo que altera o único arquivo antes de preservar diagnóstico pode destruir informações sobre a causa. Uma restauração também deve indicar qual geração foi usada e quais registros ficaram indisponíveis. O histórico operacional da recuperação merece eventos próprios. Isso evita que uma consulta futura mostre continuidade aparente enquanto houve um intervalo de indisponibilidade ou substituição de representação.
+
+Para `P-2026-001`, a investigação deve conferir se protocolo, retificação, aprovação e decisão permanecem acessíveis sob suas identidades. Pode encontrar a retificação no segmento ativo reparado. Pode encontrar a aprovação num segmento selado que requer cópia verificada. Pode encontrar a projeção incompleta e reconstruí-la. Cada resultado aponta para um componente diferente e deve ser descrito separadamente.
+
+Uma falha de integridade não informa automaticamente a intenção do causador. Bit alterado pode resultar de mídia, software ou ação deliberada. CRC divergente não demonstra falha física; hash divergente não demonstra fraude. O relatório deve registrar a divergência e as condições observadas, deixando a atribuição de causa para uma análise que reúna evidências suficientes.
+
+## Reabra o serviço com critérios explícitos
+
+Recuperar o log não garante que todos os índices estejam prontos. Uma projeção pode precisar reaplicar eventos. Outra pode abrir de um checkpoint anterior. O serviço deve definir quais consultas podem funcionar enquanto a reconstrução ocorre. Uma tela atual que mostra dados atrasados sem indicação pode induzir o agente a agir com informações incompletas.
+
+Podemos separar estados operacionais. Log aberto e verificado para determinado recorte. Projeção aplicada até uma fronteira. Escrita disponível sob uma política. Consulta vetorial em reconstrução. Essas condições são mais precisas do que uma única luz verde. Uma decisão sensível pode exigir uma combinação específica antes de prosseguir. Outra consulta pode tolerar atraso.
+
+A recuperação também deve verificar continuidade e referências. Se falta uma faixa do histórico, não podemos simplesmente reiniciar a projeção do ponto seguinte e afirmar reconstrução completa. Se um evento pai está numa faixa ausente, a relação fica limitada. Uma cópia de segurança pode preencher a lacuna, mas precisa ser verificada e publicada conforme o contrato. O problema de disponibilidade atravessa todas as camadas.
+
+O tempo de reinício deve ser medido com essas condições bem definidas. Abrir um processo em cinquenta milissegundos não equivale a disponibilizar todos os índices e verificar toda a história. Um benchmark pode medir abertura de catálogo, leitura de fechamento, recuperação do ativo ou reconstrução completa. Os números só são comparáveis quando descrevem a mesma tarefa.
+
+## Caso de falha no reparo de um segmento antigo
+
+Um operador encontra erro de leitura no segmento que contém a aprovação. Para fazer o servidor subir, corta o arquivo no último registro anterior ao erro e recalcula metadados. O processo abre. A projeção mostra o protocolo e a retificação, mas não a aprovação original. O novo conjunto pode ser internamente consistente e ainda representar perda histórica grave.
+
+Essa ação não deve ser apresentada como recuperação transparente. Ela alterou o conjunto preservado e pode eliminar a evidência da divergência. O procedimento adequado começa por preservar o arquivo e recusar adoção silenciosa. Se uma restauração for necessária, precisa identificar origem, integridade e efeito sobre o histórico. Se não houver cópia suficiente, a lacuna deve permanecer explícita.
+
+O caso ilustra por que um teste que verifica apenas abertura do banco é insuficiente. Precisamos comparar registros reconhecidos, identidades e posições esperadas. Também precisamos verificar que falhas históricas não foram convertidas em novas raízes válidas sem aviso. Uma validação forte avalia o que sobreviveu e como o sistema descreveu o que não conseguiu preservar.
+
+Outro erro seria apagar a projeção como resposta a toda corrupção. Se o log está comprometido, reconstruir o índice não corrige a fonte. Se apenas o índice está comprometido, restaurar o log inteiro pode ser desnecessário e arriscado. O diagnóstico deve localizar a camada antes de escolher a intervenção.
+
+## Exercício de expectativas de recuperação
+
+Um ensaio interrompe o processo enquanto grava a retificação no ativo. Outro altera um bit no segmento selado da aprovação. A equipe propõe truncar ambos no primeiro registro inválido e considera sucesso qualquer reinício que permita consultar o processo. Explique por que o critério é insuficiente e proponha expectativas mais precisas.
+
+**Resposta comentada.** O ativo pode conter uma cauda incompleta sob condições que permitem recuperação do prefixo. O selado representa história publicada e não deve ser cortado silenciosamente. O primeiro ensaio deve conferir operações reconhecidas e o comportamento da cauda. O segundo deve exigir detecção, preservação do arquivo e comunicação da falha. A consulta disponível não demonstra que os registros prometidos sobreviveram nem que a evidência foi mantida.
+
+Uma extensão distingue término do processo e perda de energia. A equipe deve registrar qual camada foi interrompida e não extrapolar resultados. Também deve medir disponibilidade das projeções separadamente da abertura do log. O exercício produz requisitos de ensaio; não constitui execução de laboratório nesta revisão.
+
+## Referências de recuperação e regressão
+
+Consulta local em 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. A função examinada está em [crates/heraclitus-log/src/v6/raw.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/raw.rs). A regressão e as expectativas estão em [crates/heraclitus-log/tests/bitrot_nao_trunca.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/tests/bitrot_nao_trunca.rs).
+
+O repositório contém [tests/hrkl_v6_crash.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/tests/hrkl_v6_crash.rs) e [examples/crash_writer_v6.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/examples/crash_writer_v6.rs), que orientam leitura posterior. A revisão não executou esses ensaios nem mediu tempo de reinício. Não afirmamos equivalência entre SIGKILL e perda de energia, nem ausência universal de corrupção.

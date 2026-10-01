@@ -1,104 +1,42 @@
-# HeraclitusDB-Book
+# HeraclitusDB — O banco que não esquece
 
-# HeraclitusDB: O Banco Que Não Esquece
-### A Dialética do Rio Imutável contra o Abismo de Nietzsche
-*Engenharia de Sistemas, Prova Criptográfica e Soberania Forense para a Era da IA*
+Manuscrito ampliado em 32 capítulos, com contexto histórico, apresentações de pessoas importantes, explicações de termos técnicos, diagramas e exercícios comentados. A revisão segue as orientações editoriais fornecidas em `editora-guidelines`.
 
-> *"Não se entra duas vezes no mesmo rio, pois outras são as águas que correm sobre aquele que entra."*  
-> — **Heráclito de Éfeso (Fragmento DK 22 B12)**
+## Livro completo
 
-> *"Postgres armazena estados. NietzscheDB armazena pensamentos. Eu armazeno a realidade indelével."*  
-> — **Manifesto HeraclitusDB**
+As edições integrais estão na [release v1.1.0](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/tag/v1.1.0): [PDF](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/download/v1.1.0/book.pdf) e [EPUB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/download/v1.1.0/book.epub). Incluem dedicatória, autor, prefácio, sumário, oito partes, 31 capítulos e um laboratório complementar, com 32 diagramas. A edição é um manuscrito de trabalho; não representa aprovação ou composição oficial da editora.
 
----
+A divisão temática está em [Estrutura da obra](ESTRUTURA-DA-OBRA.md). Os títulos foram revistos para explicar contratos e limites; o caso AGU/STF é uma simulação, sem atribuição de implantação institucional não demonstrada. Os arquivos Word da release v1.0.0 são da versão anterior.
 
-## Sobre o Livro
+## Organização dos arquivos
 
-Este livro é a continuação direta e o contra-ataque explícito ao **NietzscheDB** (*O Abismo que Te Observa*). Enquanto o primeiro livro explorou a cognição orgânica, o espaço hiperbólico (disco de Poincaré, Klein, Minkowski e Riemann), a Lei de Murray e o **esquecimento termodinâmico ativo**, o **HeraclitusDB** traz o confronto inevitável: **uma mente que esquece sem prova é uma mente alucinada e forensemente inválida**.
+Os capítulos estão em `cap00.md` a `cap31.md`, em ordem de leitura. A pasta `intro` contém o prefácio e as informações editoriais. `imagens` contém PNGs utilizados no texto e suas fontes SVG editáveis. `exemplos` contém o laboratório independente em Python.
 
-Ao longo de 31 capítulos divididos em 8 partes, a obra demonstra a construção real em Rust de um banco de dados imutável, auditável, de alta performance e pronto para ambientes governamentais, judiciais e de infraestrutura crítica.
+A abertura está separada em `intro/00-isbn.md`, `intro/01-dedicatoria.md`, `intro/02-sobre-o-autor.md` e `intro/03-prefacio.md`. A dedicatória original e a biografia foram preservadas integralmente. O arquivo `COMPOSICAO-EDITORIAL.json` explicita a ordem de composição e os arquivos auxiliares. O sumário contém capítulos e seções.
 
-### A Tríade de Repositórios Reais do Ecossistema
+O índice auxiliar está em `indice.md`, e o sumário auxiliar, em `sumario.afc`. Para composição editorial, utilizar os capítulos `cap*.md` e a pasta `intro`. Este README e o índice são auxiliares e não devem integrar a sequência como capítulos adicionais.
 
-1. **[HeraclitusDB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB)**  
-   O núcleo soberano em Rust 2021:
-   - **HRKL v6** (*Heraclitus Record-Keeping Log*): persistência estrita *append-only*, LSN monótono, HLC (*Hybrid Logical Clock*) e raízes Merkle balanceadas com BLAKE3.
-   - Motor multimodal integrado: HNSW vetorial (`heraclitus-index-vector`), grafo temporal (`heraclitus-index-graph`), BM25 textual (`heraclitus-index-text`) e fusão RRF em 2 estágios (`heraclitus-retrieval`).
-   - Consultas temporais `AS OF LSN` e subconjunto Cypher/GQL em `heraclitus-query`.
-   - Analytics em escala lakehouse via Apache DataFusion (`heraclitus-analytics`) e Arrow Flight.
-   - Consenso distribuído *fail-closed* com Raft (`heraclitus-raft`).
-   - Governança de agentes de IA: *Agent Black Box* (`heraclitus-agent`) e *Policy Gateway* MCP (`heraclitus-agent-gateway`).
-   - Camada de conformidade institucional: carimbos RFC 3161 ICP-Brasil, HSM/PKCS#11 (SPEC-0086) e pacotes forenses verificáveis offline (SPEC-0087).
+O arquivo `guia-de-historia-e-termos.md` localiza as apresentações de 19 pessoas e o vocabulário por tema. As explicações estão nos capítulos; o guia é um índice auxiliar e não deve ser tratado como capítulo adicional.
 
-2. **[Heraclitus-Forge](https://github.com/JoseRFJuniorLLMs/Heraclitus-Forge)**  
-   A borda de ingestão resistente a ataques de cadeia de suprimentos:
-   - Runner Rust transformando logs brutos em **Fatos Operacionais** canônicos (`operational-fact/1.0`).
-   - Formato de borda HDB2: blocos `FCT2`, registros `HFB2`, CRC-32C físico e folhas BLAKE3 autenticadas com Ed25519.
-   - Registry assinado com pacotes de conectores `.hcx` verificados pela âncora `publisher.pub`.
-   - Modelo canônico de segurança (SPEC-0071 §4) e quarentena criptografada com XChaCha20-Poly1305 contra *Schema Drift*.
+## Estado da revisão
 
-3. **[Agent-Atack-Heraclitus 2.0](https://github.com/JoseRFJuniorLLMs/Agent-Atack-Heraclitus-2.0)**  
-   O julgamento pelo fogo:
-   - Laboratório autônomo de *Red Team* agêntico com 6 papéis especializados (`Recon`, `Planner`, `Critic`, `Mutator`, `Minimizer` e `Arena Operator`).
-   - Arena em sandbox Bubblewrap com tmpfs descartável e isolamento de rede.
-   - 28 famílias de ataques sistemáticos testando verdade temporal, injeção de falhas no WAL, *split-brain* no Raft, TOCTOU e contorno de auditoria.
-   - Oráculos determinísticos que gravam os vereditos como evidências no próprio log do banco (`heraclitus top`).
+Os capítulos diferenciam exemplos didáticos, implementação verificada no snapshot consultado e propostas. O caso de auditoria pública é uma simulação com dados sintéticos. Não representa implantação em AGU/STF nem endosso governamental.
 
----
+Os arquivos Word legados `indice.docx` e `prefacil.docx`, quando presentes na pasta original, pertencem à versão anterior. O manuscrito desta revisão está nos arquivos Markdown.
 
-## Estrutura da Obra
+## Laboratório reproduzível
 
-- **PARTE I — O ASSASSINATO DO ESTADO (A QUEDA DA FICÇÃO MUTÁVEL)**
-  - Cap 0: O Assassinato do UPDATE
-  - Cap 1: Postgres Mentiu Para Você (E o MongoDB Te Fez de Refém)
-  - Cap 2: O Pecado do Irmão: Onde o NietzscheDB Falhou
-  - Cap 3: O Crime Original: Sobrescrever o Passado
+```bash
+python exemplos/laboratorio.py --corte 3
+python -m unittest discover -s exemplos -p 'test_*.py' -v
+```
 
-- **PARTE II — O RIO COMO SUBSTÂNCIA (ONDE O FLUXO ENCONTRA O LOG)**
-  - Cap 4: Append-Only ou Nada: A Anatomia do HRKL v6
-  - Cap 5: LSN > Tempo > Deus: A Ordem Causal Absoluta
-  - Cap 6: Event Sourcing Não É Padrão Arquitetural — É Ontologia
-  - Cap 7: Causalidade Não É Inferida — É Registrada
+O laboratório utiliza SHA-256 e um formato didático próprio. Não é uma implementação do HRKL nem um verificador de seus segmentos. Suas verificações não equivalem à execução de testes do produto.
 
-- **PARTE III — ENGENHARIA SEM ILUSÃO (A ARMADURA DE RUST)**
-  - Cap 8: Crash-Test: Sobrevivendo a 1.000 Mortes Sem Perder um Byte
-  - Cap 9: Merkle ou Mentira: A Matemática da Desconfiança
-  - Cap 10: Rust Estável de CPU vs. a Tirania da GPU
-  - Cap 11: Consistência Real vs. Consistência de Marketing
+## Repositórios de referência
 
-- **PARTE IV — RECUPERAÇÃO MULTIMODAL E A RECONSTRUÇÃO DO TEMPO**
-  - Cap 12: AS OF LSN: O Tempo Como Operador de Consulta, Não Coluna
-  - Cap 13: Materializações Reconstruíveis: O Papel das Views
-  - Cap 14: O Motor Multimodal: HNSW, Grafo Temporal, BM25 e RRF
-  - Cap 15: Analytics no Lakehouse: Apache DataFusion e Arrow Flight
-  - Cap 16: HUME: A Fronteira da Micro-Execução (SSA e Kernel Nativo)
+HeraclitusDB — https://github.com/JoseRFJuniorLLMs/HeraclitusDB
 
-- **PARTE V — A BORDA E A INGESTÃO SOBERANA (HERACLITUS-FORGE)**
-  - Cap 17: A Fronteira Hostil: Transformando Ruído em Fatos Operacionais
-  - Cap 18: Registry Assinado e Imunidade a Supply Chain Attack
-  - Cap 19: O Modelo Canônico de Segurança e a Quarentena Cifrada
-  - Cap 20: Ingestão de Alta Resiliência: O Serviço do Sistema Operacional
+Agent-Atack-Heraclitus 2.0 — https://github.com/JoseRFJuniorLLMs/Agent-Atack-Heraclitus-2.0
 
-- **PARTE VI — O JULGAMENTO PELO FOGO (AGENT-ATACK-HERACLITUS 2.0)**
-  - Cap 21: Red Teaming Agêntico: Quando LLMs Tentam Assassinar o Banco
-  - Cap 22: A Arena Autônoma: Bubblewrap, Tmpfs e Oráculos Inabaláveis
-  - Cap 23: O Catálogo dos 28 Horrores: Como o HeraclitusDB Resiste a Cada Ataque
-
-- **PARTE VII — GOVERNANÇA DE IA E CADEIA DE CUSTÓDIA INSTITUCIONAL**
-  - Cap 24: A Caixa-Preta da IA: O Agent Gateway e a Governança de Decisões
-  - Cap 25: O Sentinel L0–L6: Detecção, Investigação e Resposta Soberana
-  - Cap 26: Soberania GOV-BR: HSM, ICP-Brasil, RFC 3161 e o Fim da Alucinação Jurídica
-  - Cap 27: O Caso Real: AGU e STF Contra a Fraude Sistêmica
-
-- **PARTE VIII — A SÍNTESE DIALÉTICA: O RIO E O ABISMO**
-  - Cap 28: O Fim do CRUD (Uma API de 1970 Tentando Sobreviver em 2030)
-  - Cap 29: A Reconciliação dos Irmãos: HeraclitusDB + NietzscheDB
-  - Cap 30: O Banco Que Nunca Esquece (Epílogo Ontológico)
-
----
-
-## Arquivos no Repositório
-
-- `indice.md`: Sumário detalhado com teses, confrontos com o NietzscheDB e fundamentação técnica de cada capítulo.
-- `indice.docx`: Versão diagramada em Word para editoração.
-- `prefacil.docx`: Rascunho inicial do prefácio.
+Snapshots locais consultados em 1 out. 2026; referências de código e limitações estão nos capítulos. A prévia HTML da entrega facilita leitura, mas a composição oficial da editora não foi executada.

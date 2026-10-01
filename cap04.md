@@ -1,85 +1,108 @@
-# Capítulo 4 — Append-Only ou Nada — A Anatomia do HRKL v6
+# Conheça o HRKL v6 sem confundir história e arquivo
 
-> *"O rio não volta para trás. A água que passou não move mais o moinho — mas esculpiu para sempre o cânion por onde fluiu."*
+O histórico de `P-2026-001` cresce. Protocolo, retificação, aprovação e decisão do agente já não cabem numa explicação baseada apenas em objetos de memória. Precisamos gravá-los, reabri-los depois de uma falha e organizar consultas sem mudar seu significado. Ao mesmo tempo, queremos reduzir espaço e melhorar leitura de segmentos antigos. Como comprimir a história sem invalidar a identidade dos acontecimentos?
 
----
+Essa pergunta expõe uma distinção fundamental do HRKL v6. Preservar a sequência lógica não exige conservar eternamente a primeira representação física. Dois arquivos podem codificar os mesmos registros e ter bytes diferentes. Um pode usar a disposição RAW. Outro pode usar blocos PACKED. O sistema precisa verificar a equivalência lógica antes de substituir uma geração física por outra. A equivalência não pode ser presumida porque ambos os arquivos foram produzidos pelo mesmo programa.
 
-## O coração da besta — O crate `heraclitus-log`
+O código consultado organiza essa separação em módulos próprios. O registro canônico define identidade lógica. A raiz lógica resume uma sequência de registros. A codificação física organiza bytes. O manifesto descreve gerações e estados. Estruturas auxiliares aceleram a leitura. Neste capítulo, seguiremos essas fronteiras em vez de apresentar um cabeçalho fictício como representação de disco.
 
-O **HRKL** (*Heraclitus Record-Keeping Log*) é o motor de persistência canônica do HeraclitusDB. Ele reside no crate `heraclitus-log` e representa o leito físico do rio por onde todos os dados transitam.
 
-Diferente de bancos de dados baseados em árvores B+ (como Postgres e InnoDB/MySQL) ou árvores LSM mutáveis com compactação destrutiva (como RocksDB e Cassandra), o HRKL v6 foi desenhado especificamente para escrita sequencial estrita com garantias físicas de imutabilidade.
+## Do significado do ato à representação em bytes
+
+Uma informação precisa adquirir uma representação concreta para ser gravada ou transmitida. A descrição protocolo recebido pode ser entendida por uma pessoa, mas um leitor de arquivos precisa conhecer tamanhos, campos, ordem e regras de validação. Esse é o problema que motiva os formatos de registro. A evolução de um formato também exige preservar uma maneira de reconhecer versões antigas e decidir quais leitores podem interpretá-las.
+
+O HRKL deve ser lido nessa tradição de contratos entre escritores e leitores. Seu nome e sua versão identificam um formato do projeto, não uma categoria universal de armazenamento. Entender uma versão exige consultar seu contrato e sua implementação, em vez de deduzir campos apenas pelo título.
+
+## Serialização, cabeçalho e checksum
+
+**Serializar** é converter uma estrutura de dados em uma sequência definida de bytes. **Desserializar** é interpretar essa sequência e reconstruir uma estrutura. Um **cabeçalho** contém informações necessárias para reconhecer ou interpretar o registro. A **carga útil**, também chamada _payload_, contém o conteúdo principal. Um **segmento** agrupa registros conforme o formato físico. Um **offset**, ou deslocamento, identifica uma posição em bytes; ele não é automaticamente a posição lógica de um episódio.
+
+Um **checksum**, ou soma de verificação, é um valor calculado para detectar diferenças conforme um algoritmo. **CRC** significa verificação de redundância cíclica, uma família de verificações voltada à detecção de erros. Um hash criptográfico responde a exigências adicionais, como resistência à construção de colisões. Nenhum desses valores, isoladamente, estabelece a intenção de quem escreveu o conteúdo. Primeiro precisamos saber quais bytes entram no cálculo e qual referência o leitor aceita.
+
+## Acompanhe a escrita do segmento ativo
+
+Um log divide seu histórico em segmentos para controlar tamanho, publicação e ciclo de vida. O segmento ativo recebe registros. Um segmento selado encerra uma sequência e tem informações de fechamento verificáveis. Essa organização permite trabalhar com conjuntos limitados de dados. Também permite distinguir uma cauda incompleta de um arquivo histórico já publicado. Essa distinção será decisiva na recuperação após falhas.
+
+No modo RAW v6, o código documenta um cabeçalho de registro com vinte e quatro bytes de sobrecarga. Ele contém tamanho do conteúdo, CRC-32C, LSN e HLC. Depois vem o conteúdo persistido. A escrita usa operações explícitas de codificação em little-endian. Não depende de copiar a memória de uma estrutura Rust para o arquivo. Isso evita que preenchimento e detalhes da arquitetura sejam confundidos com contrato de disco.
+
+O esquema seguinte resume o formato descrito em `v6/raw.rs`. É uma representação didática do formato, não um comando de escrita nem uma definição Rust para uso direto.
 
 ```text
-ARQUITETURA DE DISCO DO HRKL v6
-Diretório de Dados:
-├── 00000000000000000001.hrkl   <- Segmento Selado 1 (LSN 0 a 99.999) [WORM / Imutável]
-├── 00000000000000000001.hrkm   <- Manifesto Merkle BLAKE3 do Segmento 1
-├── 00000000000000000001.hrki   <- Índice Lateral de Deslocamentos (Offset Index)
-├── 00000000000000100000.hrkl   <- Segmento Ativo (LSN 100.000 em diante) [Append-Only]
-└── catalog.manifest             <- Estado do Cluster e Raízes Globais Ancoradas
+payload_len    u32
+record_crc32c  u32
+lsn            u64
+hlc            u64
+payload        bytes
 ```
 
-## Modos RAW vs. PACKED — Otimizando a física do hardware
+O CRC cobre campos definidos e conteúdo, sem incluir seu próprio campo. Essa cobertura importa. Se apenas o conteúdo fosse protegido, uma alteração do tamanho ou da posição poderia escapar daquela verificação específica. Entretanto, CRC continua sendo um mecanismo de detecção de inconsistência, não autenticação. Um adversário que modifica bytes pode também recalcular um CRC. Para integridade verificável sob ameaça adversarial, precisamos de identidade criptográfica e referência confiável.
 
-O HRKL v6 opera em dois modos distintos de gravação física, configuráveis conforme a criticidade e o throughput do ambiente:
+O arquivo também possui `FileHeaderV6`, com sessenta e quatro bytes, e informações de fechamento. O cabeçalho identifica versão, disposição física, codec canônico, segmento, primeiro LSN, época do escritor e namespace de armazenamento. Esses campos ajudam a impedir interpretações incompatíveis e transplantes silenciosos entre bases. Um leitor deve validar o contrato antes de tratar bytes como registros.
 
-### Modo RAW (Audit-First / Forensic)
-No modo RAW, cada evento é gravado diretamente no disco alinhado a páginas físicas de 4.096 bytes (4 KB), acompanhado de sua soma de verificação física CRC-32C e hash criptográfico BLAKE3 individual.
+## Separe identidade lógica e digest físico
 
-É o modo ideal para ambientes de alta regulação judiciária e militar. Um corte súbito de energia que aconteça no exato momento da escrita compromete, no máximo, a página física corrente. Todas as páginas anteriores permanecem matematicamente intactas e verificáveis byte a byte.
+Um digest físico identifica os bytes de um objeto. Se a compressão mudar, o digest deve mudar. A raiz lógica identifica a sequência canônica de registros, independentemente da divisão em blocos físicos. Se RAW e PACKED contêm os mesmos registros sob o mesmo contrato, a raiz lógica deve permanecer igual. São propriedades simultâneas e complementares.
 
-### Modo PACKED (High-Throughput / Edge SOC)
-No modo PACKED, eventos de pequeno porte (como telemetria de sensores de segurança, pings de firewall e logs de acesso web) são comprimidos em blocos de alta densidade utilizando o algoritmo Zstandard (Zstd) em bloco antes de receberem o envelope criptográfico.
+Para `P-2026-001`, o protocolo preservado e a retificação continuam sendo os mesmos acontecimentos depois do empacotamento. O arquivo que os contém pode ocupar menos espaço e organizar leitura de outra forma. A prova de equivalência não se baseia em tamanho parecido ou quantidade igual de registros. Ela recalcula identidades canônicas e compara a raiz lógica. Conteúdo, ordem e contagem participam do contrato.
 
-O cabeçalho do bloco PACKED carrega a contagem de registros, o menor LSN e o maior LSN contidos no lote. Isso permite que consultas analíticas pulem blocos inteiros de eventos durante varreduras de leitura (*block skipping*), alcançando taxas de ingestão superiores a 500.000 eventos por segundo em uma única máquina commodity.
+A figura apresenta o percurso da geração RAW até uma geração PACKED verificada. A publicação acontece depois da conferência da equivalência, e a remoção da geração anterior é uma etapa separada.
 
-## A estrutura binária de um registro HRKL v6
+![A geração RAW é empacotada, verificada pela raiz lógica e publicada antes de qualquer coleta da cópia anterior. {w=90%}](imagens/cap04-fluxo.png)
 
-Cada registro no arquivo `.hrkl` segue uma disciplina binária milimetricamente calculada para evitar corrupção por desalinhamento:
+Na figura, comprimir não significa descartar acontecimentos repetidos ou irrelevantes. Uma transformação que elimina registros muda o conjunto canônico e não pode ser chamada de nova representação equivalente. Ela pode ser uma projeção analítica ou um resumo, com identidade própria. Essa diferença evita que uma otimização física seja usada para justificar perda semântica de história.
 
-```rust
-// heraclitus-log/src/record.rs
-#[repr(C, packed)]
-pub struct RecordHeader {
-    /// Número mágico de identificação do formato ('H', 'R', 'K', '6')
-    pub magic: [u8; 4],
-    /// Checksum físico CRC-32C do cabeçalho e payload
-    pub crc32c: u32,
-    /// LSN monótono absoluto
-    pub lsn: u64,
-    /// Timestamp HLC físico (microssegundos)
-    pub physical_time_micros: u64,
-    /// Contador lógico HLC
-    pub logical_counter: u32,
-    /// Tamanho da carga útil comprimida/bruta em bytes
-    pub payload_len: u32,
-    /// Flags de modo (bit 0: RAW/PACKED, bit 1: Cifrado, bit 2: Legal Hold)
-    pub flags: u16,
-    /// Hash BLAKE3 do registro anterior na cadeia (blockchain interna)
-    pub prev_hash: [u8; 32],
-}
-```
+Também devemos distinguir a árvore interna do algoritmo BLAKE3 da árvore de registros construída pelo sistema. O algoritmo calcula um hash de bytes. A árvore lógica organiza hashes de registros com regras de domínio, ordem e contagem. Usar BLAKE3 não gera automaticamente a política correta de equivalência entre arquivos. Essa política é responsabilidade dos codecs e das estruturas do HRKL.
 
-### Por que CRC-32C e BLAKE3 juntos?
+## Entenda o empacotamento como uma transação de publicação
 
-Uma dúvida frequente de engenheiros juniores é: *"Se já usamos o hash criptográfico BLAKE3, por que gastar ciclos de CPU calculando também o CRC-32C?"*
+O módulo `v6/packer.rs` descreve uma sequência de passos. Primeiro protege a geração de origem contra coleta. Depois escreve uma geração temporária, verifica registros, grava blocos e informações de fechamento e sincroniza o objeto. Em seguida, reconfere a raiz lógica. Só então publica a geração final, registra recibo e atualiza o manifesto. A geração RAW permanece autoridade até a fronteira de publicação apropriada.
 
-A resposta reside na separação entre **falhas físicas de hardware** e **adulteração maliciosa deliberada**:
+Essa ordem responde a uma falha concreta. Se a máquina parar enquanto o arquivo PACKED está pela metade, o sistema ainda tem a origem. Se parar depois de escrever o destino, mas antes de publicar o manifesto, o destino pode ser órfão ou candidato à recuperação conforme o estado registrado. O catálogo determina qual geração está publicada; a existência de um arquivo com nome plausível não deve ser suficiente para adotá-lo como autoridade.
 
-1. **CRC-32C (Camada Física):** É executado diretamente por instruções de hardware da CPU (instruções SSE 4.2 / ARMv8 CRC). Ele detecta com custo computacional quase nulo se um bit virou no disco rígido devido a degradação magnética, falha de controladora SATA/NVMe ou mau contato no barramento PCIe (*bit rot*).
-2. **BLAKE3 (Camada Criptográfica):** É uma função de hash criptográfica moderna baseada em árvores Merkle internas, mais rápida que SHA-256 e SHA-3, imune a ataques de extensão de comprimento e desenhada para paralelismo massivo em SIMD. O BLAKE3 garante que nenhum agente externo adulterou intencionalmente o registro.
+O código separa `pack_segment` de `pack_and_commit`. A primeira operação produz resultado e recibo sem concluir todas as alterações de catálogo. A segunda fecha a transação de publicação no manifesto. Essa divisão importa para leitores do código. Chamar uma função que produz um arquivo não equivale a tornar essa geração a representação oficial do histórico. A aplicação precisa respeitar a fronteira completa.
 
-Se o CRC-32C falha na leitura, o banco acusa falha física de armazenamento (*I/O Hardware Error*). Se o CRC-32C bate mas o BLAKE3 diverge, o banco acusa **violação deliberada de custódia** (*Security Tampering Alert*). Essa distinção é vital para laudos periciais.
+O empacotador trabalha sobre conteúdo persistido e recebe uma capacidade de calcular identidade canônica. Não deve reinterpretar semanticamente cada documento administrativo. Isso mantém a transformação física separada de regras de negócio. A retificação de Pessoa B continua sendo retificação porque seu conteúdo e contrato foram preservados, não porque o empacotador decidiu o beneficiário correto.
 
-## Segmentos selados e manifestos HRKM
+## Use estruturas auxiliares sem promovê-las a autoridade
 
-Quando um segmento atinge o tamanho configurado (por exemplo, 1 GB ou 100.000 eventos), ele entra no processo de **selamento**:
+Um arquivo auxiliar pode conter informações para pular blocos que não interessam à consulta. O módulo HRKI trata estruturas de poda, como mapas de zona, filtros e informações por categoria. Elas melhoram o acesso. Entretanto, a ausência de um registro numa estrutura derivada não prova sua ausência no log. Um auxiliar incompleto ou incompatível deve ser reconstruído ou tratado conforme sua política de validação.
 
-1. Nenhuma nova escrita é permitida naquele arquivo;
-2. As permissões de sistema de arquivos são alteradas para somente leitura (`chmod 0400` / Windows Read-Only ACL);
-3. O crate constrói a árvore de Merkle completa de todos os registros do segmento;
-4. A raiz de Merkle do segmento, juntamente com o menor LSN, o maior LSN e o hash do segmento anterior, é gravada no arquivo de manifesto `.hrkm`;
-5. Se configurado, o manifesto recebe uma assinatura digital institucional Ed25519 e um carimbo do tempo RFC 3161 emitido por Autoridade Certificadora ICP-Brasil.
+Suponha que a busca por `P-2026-001` usa um índice de atributos. Um erro na projeção deixa de indexar a retificação. A consulta rápida retorna somente Pessoa A. O histórico canônico ainda contém Pessoa B. O diagnóstico deve distinguir falha de índice e perda de registro. Essa distinção orienta o reparo e evita restaurar o banco inteiro quando o problema está numa estrutura reconstruível.
 
-A partir desse instante, aquele segmento de dados torna-se **WORM** (*Write Once, Read Many*). Ele pode ser copiado para um bucket S3, armazenado em fita magnética ou transferido para um data lake analítico: qualquer pessoa no planeta poderá verificar a integridade daquela fatia de história sem precisar consultar o servidor do banco de dados original.
+Reconstruível também não significa que possa ser removida sem impacto. Uma varredura pode custar tempo e saturar armazenamento. Planejar reconstrução inclui capacidade, progresso, limite de concorrência e critérios de troca. O sistema pode continuar aceitando escrita enquanto uma projeção se recupera, mas a consulta precisa comunicar seu atraso. A arquitetura do log cria a possibilidade de reconstrução; a operação determina como usá-la.
+
+As informações físicas também precisam de validação. Um diretório de blocos incorreto pode levar o leitor ao deslocamento errado. Não basta confiar no auxiliar porque o arquivo principal possui uma raiz. O nível de verificação escolhido deve conferir as estruturas pertinentes. Verificação localizada e verificação completa respondem a necessidades diferentes e precisam ser nomeadas claramente.
+
+## Planeje coleta de gerações com invariantes
+
+Manter RAW e PACKED indefinidamente duplicaria armazenamento. O coletor de gerações pode remover cópias superadas, mas não deve remover a última geração verificada capaz de reconstruir os registros do segmento. Esse é o invariante central descrito em `v6/gc.rs`. Proteções adicionais incluem leitores ativos, período de espera, políticas de réplica e retenções especiais. A decisão produz candidatos e razões de bloqueio.
+
+Um leitor pode estar usando a geração antiga enquanto uma nova foi publicada. Remover o arquivo nesse momento criaria falha de consulta. Um mecanismo de proteção, chamado _pin_, registra que a geração está em uso. A coleta considera essa proteção. A chave inclui segmento e geração, pois um leitor da geração nova não precisa impedir a remoção de uma cópia antiga diferente.
+
+O coletor também possui uma verificação separada do plano contra o manifesto. Essa redundância é útil porque um erro na seleção de candidatos não deveria passar sem uma segunda checagem do invariante. Não chamaremos isso de garantia absoluta contra toda perda. O mecanismo atua sob premissas sobre catálogo, armazenamento e execução. Ainda precisamos de cópias de segurança e tratamento de falhas externas.
+
+Uma eliminação semântica é outro problema. Tornar um documento sem efeito ou deixar de exibi-lo não exige apagar seu registro canônico. Pode ser representado por um novo evento. Já apagar uma geração física equivalente não muda a história lógica. O projeto separa esses dois sentidos da palavra remover, e o leitor deve manter essa separação ao interpretar políticas de retenção.
+
+## Caso de falha na publicação do arquivo comprimido
+
+O segmento que contém o protocolo e a retificação é empacotado. Um defeito faz o destino omitir um registro. O arquivo pode ter estrutura sintaticamente válida e ainda representar outra sequência. Se o sistema comparasse apenas CRCs locais ou quantidade de blocos, talvez publicasse o destino incorreto. A verificação da raiz lógica deve detectar que a sequência deixou de corresponder à origem.
+
+Quando há divergência, o destino não deve substituir a autoridade. A investigação precisa preservar informações do erro e a origem válida. Publicar o arquivo e depois tentar reconstruir o evento ausente inverteria a ordem de segurança. O caso mostra por que validação deve acontecer antes do ponto em que a nova geração se torna referência para leitores e coleta.
+
+Outro risco é interpretar permissões somente de leitura como WORM físico. Uma aplicação pode recusar alterações e o sistema operacional pode restringi-las. Um administrador privilegiado ainda pode modificar permissões ou remover arquivos conforme o ambiente. WORM, ou escrever uma vez e ler muitas, exige avaliar o mecanismo real de retenção. `chmod` e atributos de arquivo não demonstram proteção física contra todos os adversários.
+
+Se bytes antigos forem alterados, uma verificação contra raiz confiável pode detectar divergência. Isso não impede o ataque nem recupera o arquivo sozinha. O sistema precisa de monitoramento, cópias e procedimento de resposta. Integridade detectável e disponibilidade são compromissos diferentes. Um arquivo perfeitamente identificado, mas indisponível, ainda impede reconstruir `P-2026-001`.
+
+## Exercício sobre duas identidades
+
+Um segmento RAW possui quatro acontecimentos do processo. Depois do empacotamento, o digest físico muda, mas a raiz lógica e a contagem permanecem iguais. Uma equipe considera a mudança de digest evidência de adulteração. Outra considera qualquer arquivo com raiz igual seguro para publicação. Avalie as duas conclusões e identifique as verificações necessárias.
+
+**Resposta comentada.** A mudança de digest físico é esperada quando a representação muda. Ela não indica, sozinha, adulteração. A raiz lógica igual sustenta equivalência sob o codec e o procedimento de verificação corretos, mas não substitui validação do objeto, do manifesto e da publicação. Precisamos conferir origem, destino, versão, namespace e estado das gerações. A comparação deve usar a raiz recalculada a partir do destino, não apenas um valor copiado de um cabeçalho.
+
+Uma extensão pergunta se a geração RAW pode ser apagada imediatamente. A resposta depende das condições de coleta. A geração PACKED precisa estar publicada e verificada, leitores antigos precisam ser considerados e o invariante da última cópia capaz de reconstrução deve continuar verdadeiro. Essa análise transforma compactação de uma simples operação de arquivo em um protocolo de ciclo de vida.
+
+## Referências de implementação
+
+Consulta local em 1 de outubro de 2026, commit `e354a99c0651438981722600ddb5a0801a5c530d`. Os formatos examinados estão em [v6/raw.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/raw.rs) e [v6/header.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/header.rs). O protocolo de publicação está em [v6/packer.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/packer.rs).
+
+A política de coleta está em [v6/gc.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/gc.rs), e o mapa das fronteiras está em [v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/mod.rs). A revisão não executou packing nem ensaios de falha. Não atribuímos taxas de ingestão, alinhamento obrigatório de quatro quilobytes ou proteção WORM física ao formato com base apenas nesses arquivos.

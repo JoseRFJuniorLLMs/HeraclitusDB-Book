@@ -1,0 +1,92 @@
+{
+  "parts": [
+    {
+      "number": "I",
+      "title": "O assassinato do estado",
+      "subtitle": "A queda da ficção mutável",
+      "chapters": [
+        "cap00.md",
+        "cap01.md",
+        "cap02.md",
+        "cap03.md"
+      ]
+    },
+    {
+      "number": "II",
+      "title": "O rio como substância",
+      "subtitle": "Onde o fluxo encontra o log",
+      "chapters": [
+        "cap04.md",
+        "cap05.md",
+        "cap06.md",
+        "cap07.md"
+      ]
+    },
+    {
+      "number": "III",
+      "title": "Engenharia sem ilusão",
+      "subtitle": "A armadura de Rust",
+      "chapters": [
+        "cap08.md",
+        "cap09.md",
+        "cap10.md",
+        "cap11.md"
+      ]
+    },
+    {
+      "number": "IV",
+      "title": "Recuperação multimodal e a reconstrução do tempo",
+      "subtitle": "",
+      "chapters": [
+        "cap12.md",
+        "cap13.md",
+        "cap14.md",
+        "cap15.md",
+        "cap16.md"
+      ]
+    },
+    {
+      "number": "V",
+      "title": "A borda e a ingestão soberana",
+      "subtitle": "Heraclitus-Forge",
+      "chapters": [
+        "cap17.md",
+        "cap18.md",
+        "cap19.md",
+        "cap20.md"
+      ]
+    },
+    {
+      "number": "VI",
+      "title": "O julgamento pelo fogo",
+      "subtitle": "Agent-Atack-Heraclitus 2.0",
+      "chapters": [
+        "cap21.md",
+        "cap22.md",
+        "cap23.md"
+      ]
+    },
+    {
+      "number": "VII",
+      "title": "Governança de IA e cadeia de custódia institucional",
+      "subtitle": "",
+      "chapters": [
+        "cap24.md",
+        "cap25.md",
+        "cap26.md",
+        "cap27.md"
+      ]
+    },
+    {
+      "number": "VIII",
+      "title": "A síntese dialética",
+      "subtitle": "O rio e o abismo",
+      "chapters": [
+        "cap28.md",
+        "cap29.md",
+        "cap30.md"
+      ]
+    }
+  ],
+  "supplement": "cap31.md"
+}

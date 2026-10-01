@@ -1,10 +1,9 @@
-# ISBN
+# Informações editoriais
 
-Impresso:
+Autor — Jose R F Junior.
 
-Digital:
+Título — HeraclitusDB — O banco que não esquece.
 
-![{w=90%}](imagens/ficha.jpg)
+Manuscrito em revisão, organizado conforme as orientações fornecidas da Casa do Código. A editora atribuirá os dados catalográficos e os ISBNs na etapa editorial correspondente.
 
-> Caso você deseje submeter alguma errata ou sugestão, acesse
-http://erratas.casadocodigo.com.br.
+Esta edição de trabalho utiliza exemplos sintéticos. Referências a órgãos públicos não indicam endosso ou implantação institucional. Os exemplos didáticos e a implementação do produto têm contratos distintos, identificados no texto.

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1620" viewBox="0 0 1500 1620">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#283747"/></marker></defs>
+<text x="750.0" y="60" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="50" font-weight="700" fill="#17202a">Candidatos não são conclusões</text>
+<rect x="375" y="170" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="241.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Pergunta e corte</text>
+<rect x="375" y="395" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="466.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Texto BM25</text>
+<rect x="375" y="620" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="691.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Vetores HNSW</text>
+<rect x="375" y="845" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="916.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Relações</text>
+<rect x="375" y="1070" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="1141.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Fusão de rankings</text>
+<rect x="375" y="1295" width="750" height="142" rx="20" fill="#f4f6f7" stroke="#283747" stroke-width="4"/>
+<text x="750.0" y="1366.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="47" font-weight="400" fill="#17202a">Verificar evidência</text>
+<polyline points="750,312 750,395" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<text x="1000" y="353.5" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="35" font-weight="400" fill="#17202a">termos</text>
+<polyline points="375,241.0 300,241.0 300,691.0 375,691.0" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<text x="195" y="466.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="35" font-weight="400" fill="#17202a">semelhança</text>
+<polyline points="1125,241.0 1200,241.0 1200,916.0 1125,916.0" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<text x="1305" y="578.5" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="35" font-weight="400" fill="#17202a">vínculos</text>
+<polyline points="375,466.0 215,466.0 215,1141.0 375,1141.0" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<text x="110" y="803.5" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="35" font-weight="400" fill="#17202a">candidatos</text>
+<polyline points="1125,691.0 1285,691.0 1285,1141.0 1125,1141.0" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<text x="1390" y="916.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="35" font-weight="400" fill="#17202a">candidatos</text>
+<polyline points="750,987 750,1070" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<text x="1000" y="1028.5" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="35" font-weight="400" fill="#17202a">candidatos</text>
+<polyline points="750,1212 750,1295" fill="none" stroke="#283747" stroke-width="5" marker-end="url(#seta)"/>
+<text x="1000" y="1253.5" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="35" font-weight="400" fill="#17202a">lista ordenada</text>
+</svg>

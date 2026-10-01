@@ -1,40 +1,504 @@
 <div class="chapter referenceable">
 <h1 class="referenceableTitle">Introdução</h1>
 </div>
-
 <div class="toc">
 <h1>Sumário</h1>
 <ul class="toc-chapter">
-<li>0 O Assassinato do UPDATE — Por que sobrescrever dados destrói a história</li>
-<li>1 Postgres Mentiu Para Você — E o MongoDB Te Fez de Refém</li>
-<li>2 O Pecado do Irmão — Onde o NietzscheDB Falhou</li>
-<li>3 O Crime Original — Sobrescrever o Passado</li>
-<li>4 Append-Only ou Nada — A Anatomia do HRKL v6</li>
-<li>5 LSN > Tempo > Deus — A Ordem Causal Absoluta</li>
-<li>6 Event Sourcing Não É Padrão Arquitetural — É Ontologia</li>
-<li>7 Causalidade Não É Inferida — É Registrada</li>
-<li>8 Crash-Test — Sobrevivendo a 1.000 Mortes Sem Perder um Byte</li>
-<li>9 Merkle ou Mentira — A Matemática da Desconfiança</li>
-<li>10 Rust Estável de CPU vs. a Tirania da GPU</li>
-<li>11 Consistência Real vs. Consistência de Marketing</li>
-<li>12 AS OF LSN — O Tempo Como Operador de Consulta, Não Coluna</li>
-<li>13 Materializações Reconstruíveis — O Papel das Views</li>
-<li>14 O Motor Multimodal — HNSW, Grafo Temporal, BM25 e RRF</li>
-<li>15 Analytics no Lakehouse — Apache DataFusion e Arrow Flight</li>
-<li>16 HUME — A Fronteira da Micro-Execução</li>
-<li>17 A Fronteira Hostil — Transformando Ruído em Fatos Operacionais</li>
-<li>18 Registry Assinado e Imunidade a Supply Chain Attack</li>
-<li>19 O Modelo Canônico de Segurança e a Quarentena Cifrada</li>
-<li>20 Ingestão de Alta Resiliência — O Serviço do Sistema Operacional</li>
-<li>21 Red Teaming Agêntico — Quando LLMs Tentam Assassinar o Banco</li>
-<li>22 A Arena Autônoma — Bubblewrap, Tmpfs e Oráculos Inabaláveis</li>
-<li>23 O Catálogo dos 28 Horrores — Como o HeraclitusDB Resiste a Cada Ataque</li>
-<li>24 A Caixa-Preta da IA — O Agent Gateway e a Governança de Decisões</li>
-<li>25 O Sentinel L0–L6 — Detecção, Investigação e Resposta Soberana</li>
-<li>26 Soberania GOV-BR — HSM, ICP-Brasil, RFC 3161 e o Fim da Alucinação Jurídica</li>
-<li>27 O Caso Real — AGU e STF Contra a Fraude Sistêmica</li>
-<li>28 O Fim do CRUD — Uma API de 1970 Tentando Sobreviver em 2030</li>
-<li>29 A Reconciliação dos Irmãos — HeraclitusDB + NietzscheDB</li>
-<li>30 O Banco Que Nunca Esquece — Epílogo Ontológico</li>
+<li class="toc-part"><strong>Parte I — O assassinato do estado — A queda da ficção mutável</strong></li>
+<li>1 Preserve a história antes de calcular o estado
+<ul class="toc-section">
+<li>1.1 Heráclito e a pergunta sobre permanência</li>
+<li>1.2 Um vocabulário para acompanhar a história</li>
+<li>1.3 Entenda o que a tela atual deixa de mostrar</li>
+<li>1.4 Transforme mudanças em acontecimentos identificáveis</li>
+<li>1.5 Separe o registro preservado das consultas</li>
+<li>1.6 Defina o que significa confirmar uma escrita</li>
+<li>1.7 Evite transformar preservação em promessa absoluta</li>
+<li>1.8 Analise uma falha antes de escolher uma solução</li>
+<li>1.9 Exercite a diferença entre valor e história</li>
+<li>1.10 Referências e limites da leitura</li>
+</ul>
+</li>
+<li>2 Compare bancos pelo contrato que precisam cumprir
+<ul class="toc-section">
+<li>2.1 Codd e a separação entre dados e armazenamento</li>
+<li>2.2 Entenda as palavras usadas na comparação</li>
+<li>2.3 Comece pela transação que não pode ficar pela metade</li>
+<li>2.4 Diferencie MVCC de uma política de retenção histórica</li>
+<li>2.5 Examine documentos flexíveis com regras explícitas</li>
+<li>2.6 Posicione o log canônico entre essas responsabilidades</li>
+<li>2.7 Construa uma comparação que não esconda custos</li>
+<li>2.8 Investigação de uma falha de dupla escrita</li>
+<li>2.9 Exercício de seleção de arquitetura</li>
+<li>2.10 Referências e escopo verificável</li>
+</ul>
+</li>
+<li>3 Integre memória adaptativa e preservação histórica
+<ul class="toc-section">
+<li>3.1 Nietzsche e os limites da metáfora de memória</li>
+<li>3.2 Memória adaptativa e representação vetorial</li>
+<li>3.3 Identifique o que pode mudar sem perder o passado</li>
+<li>3.4 Use a geometria como modelo de consulta</li>
+<li>3.5 Construa uma fronteira entre proposta e registro</li>
+<li>3.6 Avalie NietzscheDB sem repetir alegações não demonstradas</li>
+<li>3.7 Planeje evolução de esquemas e representações</li>
+<li>3.8 Caso de falha na atualização da memória do agente</li>
+<li>3.9 Exercício de classificação de informações</li>
+<li>3.10 Referências e fronteira de verificação</li>
+</ul>
+</li>
+<li>4 Corrija informações sem apagar o que foi registrado
+<ul class="toc-section">
+<li>4.1 A correção como parte da memória administrativa</li>
+<li>4.2 Retificação, supersessão e proveniência</li>
+<li>4.3 Modele a retificação como um acontecimento próprio</li>
+<li>4.4 Diferencie ocorrência, observação e admissão</li>
+<li>4.5 Preserve a semântica junto aos bytes</li>
+<li>4.6 Evite promessas de irrefutabilidade e autoria automática</li>
+<li>4.7 Trate documentos externos como parte da reconstrução</li>
+<li>4.8 Caso de falha na retificação concorrente</li>
+<li>4.9 Exercício de duas perguntas temporais</li>
+<li>4.10 Referências e limites</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Parte II — O rio como substância — Onde o fluxo encontra o log</strong></li>
+<li>5 Conheça o HRKL v6 sem confundir história e arquivo
+<ul class="toc-section">
+<li>5.1 Do significado do ato à representação em bytes</li>
+<li>5.2 Serialização, cabeçalho e checksum</li>
+<li>5.3 Acompanhe a escrita do segmento ativo</li>
+<li>5.4 Separe identidade lógica e digest físico</li>
+<li>5.5 Entenda o empacotamento como uma transação de publicação</li>
+<li>5.6 Use estruturas auxiliares sem promovê-las a autoridade</li>
+<li>5.7 Planeje coleta de gerações com invariantes</li>
+<li>5.8 Caso de falha na publicação do arquivo comprimido</li>
+<li>5.9 Exercício sobre duas identidades</li>
+<li>5.10 Referências de implementação</li>
+</ul>
+</li>
+<li>6 Ordene registros sem inventar causalidade global
+<ul class="toc-section">
+<li>6.1 Lamport e a ordem que não depende de relógios perfeitos</li>
+<li>6.2 LSN, HLC e a fronteira de cada número</li>
+<li>6.3 Use o LSN para indicar posição no histórico</li>
+<li>6.4 Trate o relógio de parede como informação com origem</li>
+<li>6.5 Leia o HLC realmente implementado</li>
+<li>6.6 Relacione ordem, dependência e validade</li>
+<li>6.7 Defina convenções para cortes e retomadas</li>
+<li>6.8 Caso de falha por horário adiantado</li>
+<li>6.9 Exercício de interpretação de uma sequência</li>
+<li>6.10 Referências e unidades adotadas</li>
+</ul>
+</li>
+<li>7 Reconstrua o estado com eventos e projeções
+<ul class="toc-section">
+<li>7.1 A reconstrução como execução de uma interpretação</li>
+<li>7.2 Replay, reducer e determinismo</li>
+<li>7.3 Defina a regra que transforma história em estado</li>
+<li>7.4 Evite chamar o resultado derivado de única verdade</li>
+<li>7.5 Controle repetição com identidade estável</li>
+<li>7.6 Coordenar estado e posição de leitura</li>
+<li>7.7 Separe reconstrução de efeitos externos</li>
+<li>7.8 Evolua eventos antigos sem alterar sua origem</li>
+<li>7.9 Caso de falha em uma projeção com contador</li>
+<li>7.10 Exercício de idempotência e reconstrução</li>
+<li>7.11 Referências e limites de implementação</li>
+</ul>
+</li>
+<li>8 Registre dependências sem confundir declaração e causa
+<ul class="toc-section">
+<li>8.1 Hume e o cuidado ao falar em causa</li>
+<li>8.2 Arestas, DAG e dependência declarada</li>
+<li>8.3 Diferencie proximidade, similaridade e dependência</li>
+<li>8.4 Defina a direção das relações</li>
+<li>8.5 Percorra o grafo com limites conhecidos</li>
+<li>8.6 Valide referências sem inventar mecanismos</li>
+<li>8.7 Registre a fronteira real de leitura do agente</li>
+<li>8.8 Analise completude como um requisito próprio</li>
+<li>8.9 Caso de falha com um pai ausente</li>
+<li>8.10 Exercício de conclusões proporcionais</li>
+<li>8.11 Referências e limites da leitura</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Parte III — Engenharia sem ilusão — A armadura de Rust</strong></li>
+<li>9 Recupere falhas sem destruir a evidência
+<ul class="toc-section">
+<li>9.1 Jim Gray e a pergunta sobre falhas</li>
+<li>9.2 Buffer, flush, sincronização e recuperação</li>
+<li>9.3 Comece pela fronteira de durabilidade</li>
+<li>9.4 Distinga tipos de interrupção</li>
+<li>9.5 Reconheça a cauda do segmento ativo</li>
+<li>9.6 Leia testes como evidência de intenção verificável</li>
+<li>9.7 Preserve o diagnóstico antes do reparo</li>
+<li>9.8 Reabra o serviço com critérios explícitos</li>
+<li>9.9 Caso de falha no reparo de um segmento antigo</li>
+<li>9.10 Exercício de expectativas de recuperação</li>
+<li>9.11 Referências de recuperação e regressão</li>
+</ul>
+</li>
+<li>10 Verifique inclusão com uma raiz de confiança
+<ul class="toc-section">
+<li>10.1 Ralph Merkle e compromissos com muitos registros</li>
+<li>10.2 Folha, raiz, colisão e prova de inclusão</li>
+<li>10.3 Comece pela identidade de um registro</li>
+<li>10.4 Construa a árvore com regras explícitas</li>
+<li>10.5 Entenda o caminho de inclusão</li>
+<li>10.6 Preserve a raiz fora da fronteira que deseja questionar</li>
+<li>10.7 Verifique localmente com entradas bem definidas</li>
+<li>10.8 Use resultados negativos com precisão</li>
+<li>10.9 Caso de falha com raiz substituída</li>
+<li>10.10 Exercício de alcance de uma prova</li>
+<li>10.11 Referências e limites</li>
+</ul>
+</li>
+<li>11 Escolha CPU e GPU com medidas reproduzíveis
+<ul class="toc-section">
+<li>11.1 A especialização de máquinas e a medida do trabalho</li>
+<li>11.2 CPU, GPU, SIMD e benchmark</li>
+<li>11.3 Localize o custo da consulta antes de otimizar</li>
+<li>11.4 Compreenda a troca entre recall e custo</li>
+<li>11.5 Examine organização de memória e reutilização</li>
+<li>11.6 Entenda o papel de vetorização na CPU</li>
+<li>11.7 Considere a GPU com seu custo completo</li>
+<li>11.8 Monte um benchmark que possa ser repetido</li>
+<li>11.9 Preserve identidade e contexto em todos os caminhos</li>
+<li>11.10 Caso de falha em uma comparação desigual</li>
+<li>11.11 Exercício de seleção de investimento</li>
+<li>11.12 Referências e fronteira das conclusões</li>
+</ul>
+</li>
+<li>12 Consistência que pode ser explicada e verificada
+<ul class="toc-section">
+<li>12.1 Raft e a busca por um consenso compreensível</li>
+<li>12.2 Consistência, réplica e quorum</li>
+<li>12.3 Quando a rede separa as unidades</li>
+<li>12.4 O que o Raft coordena</li>
+<li>12.5 Confirmar não é disponibilizar em toda projeção</li>
+<li>12.6 Recuperação e composição do grupo</li>
+<li>12.7 Exercício com solução comentada</li>
+<li>12.8 Transformar o contrato em observação operacional</li>
+<li>12.9 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Parte IV — Recuperação multimodal e a reconstrução do tempo</strong></li>
+<li>13 Consultar o passado com cortes temporais explícitos
+<ul class="toc-section">
+<li>13.1 Bancos temporais e as duas perguntas sobre o passado</li>
+<li>13.2 Tempo válido, tempo de registro e intervalo</li>
+<li>13.3 O limite que deixa um evento de fora</li>
+<li>13.4 Conhecimento e validade seguem eixos diferentes</li>
+<li>13.5 Como uma consulta histórica encontra dados</li>
+<li>13.6 O que precisa acompanhar uma resposta</li>
+<li>13.7 Uma comparação que não depende de slogans</li>
+<li>13.8 Exercício com solução comentada</li>
+<li>13.9 Uma linha do tempo para revisar decisões</li>
+<li>13.10 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li>14 Projeções que podem ser reconstruídas com segurança
+<ul class="toc-section">
+<li>14.1 A ficha de consulta como materialização da história</li>
+<li>14.2 Visão materializada, watermark e cache</li>
+<li>14.3 O contrato de uma projeção</li>
+<li>14.4 O marcador acompanha o conteúdo</li>
+<li>14.5 Reconstruir exige procedimento</li>
+<li>14.6 Ler a própria escrita</li>
+<li>14.7 Evoluir a regra sem apagar a história</li>
+<li>14.8 Exercício com solução comentada</li>
+<li>14.9 Ensaiar recuperação antes de precisar dela</li>
+<li>14.10 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li>15 Recuperação multimodal sem confundir relevância com verdade
+<ul class="toc-section">
+<li>15.1 A busca combina tradições de recuperação diferentes</li>
+<li>15.2 BM25, ANN, HNSW e fusão de resultados</li>
+<li>15.3 O que cada canal consegue enxergar</li>
+<li>15.4 Fundir posições de ranking</li>
+<li>15.5 Recuperar no corte correto</li>
+<li>15.6 Qualidade e custo precisam ser observados</li>
+<li>15.7 Exercício com solução comentada</li>
+<li>15.8 Construir uma avaliação que encontre erros úteis</li>
+<li>15.9 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li>16 Análises sobre o histórico com orçamento de recursos
+<ul class="toc-section">
+<li>16.1 Da linha operacional à análise por colunas</li>
+<li>16.2 OLTP, OLAP, batch e IPC</li>
+<li>16.3 O caminho implementado para o SQL</li>
+<li>16.4 O orçamento não pode ficar implícito</li>
+<li>16.5 Separar lógica analítica e cadeia de custódia</li>
+<li>16.6 O alcance do Arrow Flight</li>
+<li>16.7 Exercício com solução comentada</li>
+<li>16.8 Do número agregado à pergunta administrativa</li>
+<li>16.9 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li>17 Hume e a execução de expressões sobre colunas
+<ul class="toc-section">
+<li>17.1 Hume como referência intelectual e nome de componente</li>
+<li>17.2 AST, IR, JIT e ABI</li>
+<li>17.3 Por que representar uma expressão</li>
+<li>17.4 Verificação antes da velocidade</li>
+<li>17.5 O JIT que aparece no código</li>
+<li>17.6 Colunas, máscaras e memória</li>
+<li>17.7 Medir sem atribuir ganhos ao componente errado</li>
+<li>17.8 Exercício com solução comentada</li>
+<li>17.9 Ler um componente experimental com critérios concretos</li>
+<li>17.10 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Parte V — A borda e a ingestão soberana — Heraclitus-Forge</strong></li>
+<li>18 Da observação na borda ao fato recebido pelo servidor
+<ul class="toc-section">
+<li>18.1 A fronteira entre observar e registrar</li>
+<li>18.2 Edge, envelope, UUID e idempotência</li>
+<li>18.3 Uma linha não chega pronta ao domínio</li>
+<li>18.4 A história de borda</li>
+<li>18.5 O contrato da ponte</li>
+<li>18.6 Identidade do produtor e identidade do titular</li>
+<li>18.7 Uma entrada controlada</li>
+<li>18.8 Exercício com solução comentada</li>
+<li>18.9 Acompanhar as identidades de ponta a ponta</li>
+<li>18.10 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li>19 Conectores assinados e a administração da confiança
+<ul class="toc-section">
+<li>19.1 Diffie e Hellman e a separação entre chaves</li>
+<li>19.2 Assinatura, HMAC, AEAD e nonce</li>
+<li>19.3 O pacote precisa ser identificado</li>
+<li>19.4 Verificar antes de executar</li>
+<li>19.5 A chave pública merece um procedimento</li>
+<li>19.6 Versão do conector faz parte da evidência</li>
+<li>19.7 Dependências e distribuição continuam relevantes</li>
+<li>19.8 Exercício com solução comentada</li>
+<li>19.9 Organizar uma publicação que possa ser auditada</li>
+<li>19.10 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li>20 Normalização de eventos e quarentena de observações desconhecidas
+<ul class="toc-section">
+<li>20.1 Da forma recebida ao contrato interno</li>
+<li>20.2 Schema, parser, enum e quarentena</li>
+<li>20.3 Normalizar sem apagar diferenças</li>
+<li>20.4 O desvio de formato</li>
+<li>20.5 Cifrar e autenticar o conteúdo</li>
+<li>20.6 A chave tem um ciclo de vida</li>
+<li>20.7 Reprocessar com identidade estável</li>
+<li>20.8 Exercício com solução comentada</li>
+<li>20.9 Investigar sem transformar desconhecimento em sucesso</li>
+<li>20.10 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li>21 Operar a ingestão como serviço e recuperar seu progresso
+<ul class="toc-section">
+<li>21.1 O serviço que precisa lembrar seu próprio progresso</li>
+<li>21.2 Retry, backoff, outbox e CDC</li>
+<li>21.3 Escolher o binário correto</li>
+<li>21.4 Conta e permissões de serviço</li>
+<li>21.5 O checkpoint segue a persistência</li>
+<li>21.6 Rotação e truncamento da fonte</li>
+<li>21.7 Instalação e recuperação precisam de registro</li>
+<li>21.8 Exercício com solução comentada</li>
+<li>21.9 Um roteiro de operação para a fonte sintética</li>
+<li>21.10 Fontes e limites da implementação</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Parte VI — O julgamento pelo fogo — Agent-Atack-Heraclitus 2.0</strong></li>
+<li>22 Testes adversariais com agentes e resultados verificáveis
+<ul class="toc-section">
+<li>22.1 Turing e o cuidado ao avaliar máquinas</li>
+<li>22.2 Agente, oráculo e invariante</li>
+<li>22.3 Por que ampliar a estratégia de testes</li>
+<li>22.4 Separar hipótese, autorização e execução</li>
+<li>22.5 O percurso de uma hipótese</li>
+<li>22.6 Formular um contrato observável</li>
+<li>22.7 Interpretar os cinco resultados</li>
+<li>22.8 Reprodução e independência</li>
+<li>22.9 Limitar o que o agente conhece</li>
+<li>22.10 Minimizar sem apagar a causa</li>
+<li>22.11 Organizar o relatório de engenharia</li>
+<li>22.12 Exercício com solução comentada</li>
+<li>22.13 Fontes e limite da análise</li>
+</ul>
+</li>
+<li>23 A Arena e os limites de um laboratório confiável
+<ul class="toc-section">
+<li>23.1 O laboratório como parte da evidência</li>
+<li>23.2 Fixture, seed, sandbox e artefato</li>
+<li>23.3 Começar pelo escopo do experimento</li>
+<li>23.4 Entender o papel do Bubblewrap</li>
+<li>23.5 Onde ficam dados e observações</li>
+<li>23.6 Rede isolada e relays limitados</li>
+<li>23.7 Shell criativo e executor confiável</li>
+<li>23.8 As etapas de uma rodada</li>
+<li>23.9 Do candidato ao veredito</li>
+<li>23.10 A prova de ausência de efeito</li>
+<li>23.11 Preservar uma campanha revisável</li>
+<li>23.12 Exercício com solução comentada</li>
+<li>23.13 Fontes e estado observado</li>
+</ul>
+</li>
+<li>24 Um catálogo de hipóteses para testar invariantes
+<ul class="toc-section">
+<li>24.1 Do nome de um ataque à pergunta verificável</li>
+<li>24.2 Replay attack, TOCTOU e exaustão de recursos</li>
+<li>24.3 Ler uma família como experimento</li>
+<li>24.4 Verdade temporal</li>
+<li>24.5 Durabilidade</li>
+<li>24.6 Consenso e falhas distribuídas</li>
+<li>24.7 Autorização e isolamento</li>
+<li>24.8 Agentes e memória</li>
+<li>24.9 Protocolos e parsing</li>
+<li>24.10 Recursos</li>
+<li>24.11 Semântica e evidência</li>
+<li>24.12 Planejar cobertura sem inventar resultados</li>
+<li>24.13 Exercício com solução comentada</li>
+<li>24.14 Fontes</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Parte VII — Governança de IA e cadeia de custódia institucional</strong></li>
+<li>25 Governar chamadas de ferramentas com evidência
+<ul class="toc-section">
+<li>25.1 Da decisão sugerida à ação autorizada</li>
+<li>25.2 Gateway, capability e policy</li>
+<li>25.3 Uma caixa-preta baseada em ações observáveis</li>
+<li>25.4 Os três modos do gateway</li>
+<li>25.5 A fronteira do proxy</li>
+<li>25.6 Identidade que não depende de um nome informado</li>
+<li>25.7 Aprovar argumentos exatos</li>
+<li>25.8 Impedir o caminho por fora</li>
+<li>25.9 Redação de segredos e minimização</li>
+<li>25.10 Quando o resultado é desconhecido</li>
+<li>25.11 Pacotes de evidência e verificação</li>
+<li>25.12 Exercício com solução comentada</li>
+<li>25.13 Fontes</li>
+</ul>
+</li>
+<li>26 Do evento ao incidente com o Sentinel
+<ul class="toc-section">
+<li>26.1 A detecção que precisa conduzir a uma decisão</li>
+<li>26.2 Telemetria, correlação, incidente e playbook</li>
+<li>26.3 Um plano derivado que não bloqueia a escrita</li>
+<li>26.4 L0 e a normalização com proveniência</li>
+<li>26.5 L1 e regras com significado limitado</li>
+<li>26.6 L2 e comportamento fora do baseline</li>
+<li>26.7 L3 e correlação temporal</li>
+<li>26.8 L4 e investigação assistida</li>
+<li>26.9 L5 e decisões determinísticas</li>
+<li>26.10 L6 e executores que precisam ser qualificados</li>
+<li>26.11 Autonomia como resultado de evidência</li>
+<li>26.12 Exercício com solução comentada</li>
+<li>26.13 Fontes</li>
+</ul>
+</li>
+<li>27 Integridade criptográfica e confiança institucional
+<ul class="toc-section">
+<li>27.1 A confiança possui uma história além dos bytes</li>
+<li>27.2 PKI, HSM, TSA e âncora de confiança</li>
+<li>27.3 Separar as perguntas da verificação</li>
+<li>27.4 Chaves em software e chaves em hardware</li>
+<li>27.5 Um fluxo de compromisso verificável</li>
+<li>27.6 O que um carimbo RFC 3161 oferece</li>
+<li>27.7 O cliente seguro e sua configuração</li>
+<li>27.8 Âncoras de confiança e ICP-Brasil</li>
+<li>27.9 Revogação e interpretação temporal</li>
+<li>27.10 Soberania e controle de egresso</li>
+<li>27.11 Retenção, privacidade e custódia</li>
+<li>27.12 Exercício com solução comentada</li>
+<li>27.13 Fontes</li>
+</ul>
+</li>
+<li>28 Um estudo de caso simulado de auditoria pública
+<ul class="toc-section">
+<li>28.1 O documento como registro de uma responsabilidade</li>
+<li>28.2 Auditoria, accountability e retenção</li>
+<li>28.3 Definir perguntas antes de consultar</li>
+<li>28.4 Reconstruir a linha do tempo</li>
+<li>28.5 A tentativa de alterar o beneficiário</li>
+<li>28.6 Ações privilegiadas sobre a evidência</li>
+<li>28.7 Onde termina a fundação existente</li>
+<li>28.8 Um protocolo desejado para o piloto</li>
+<li>28.9 Quatro janelas de falha</li>
+<li>28.10 Preservação e acesso durante a investigação</li>
+<li>28.11 Construir um pacote para revisão independente</li>
+<li>28.12 Medir o piloto com denominadores claros</li>
+<li>28.13 Exercício com solução comentada</li>
+<li>28.14 Fontes</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Parte VIII — A síntese dialética — O rio e o abismo</strong></li>
+<li>29 Usar uma API CRUD sem perder o histórico
+<ul class="toc-section">
+<li>29.1 Fielding e a arquitetura da Web</li>
+<li>29.2 CRUD, recurso, HTTP e idempotência</li>
+<li>29.3 Separar comando, evento e estado</li>
+<li>29.4 Traduzir Create</li>
+<li>29.5 Traduzir Read</li>
+<li>29.6 Traduzir Update</li>
+<li>29.7 Traduzir Delete</li>
+<li>29.8 O caminho entre interface e histórico</li>
+<li>29.9 Idempotência e efeitos externos</li>
+<li>29.10 Migração de uma aplicação existente</li>
+<li>29.11 Evolução de schema e projeções</li>
+<li>29.12 Custos e escolhas</li>
+<li>29.13 Exercício com solução comentada</li>
+<li>29.14 Fontes</li>
+</ul>
+</li>
+<li>30 Integrar memória cognitiva sem transformar hipótese em fato
+<ul class="toc-section">
+<li>30.1 Interpretação cognitiva e documento preservado</li>
+<li>30.2 Cognição, embedding, hipótese e observação</li>
+<li>30.3 O que deve ser canônico</li>
+<li>30.4 Três classes de derivação</li>
+<li>30.5 Um contrato de consumo do histórico</li>
+<li>30.6 Proveniência de cada sugestão</li>
+<li>30.7 Busca aproximada e avaliação</li>
+<li>30.8 Determinismo, seeds e artefatos</li>
+<li>30.9 Aprendizagem e mudança governada</li>
+<li>30.10 Isolamento entre tenants e agentes</li>
+<li>30.11 Recuperação e operação degradada</li>
+<li>30.12 Um roteiro de integração incremental</li>
+<li>30.13 Exercício com solução comentada</li>
+<li>30.14 Fontes e natureza da proposta</li>
+</ul>
+</li>
+<li>31 Qualificar uma plataforma que conserva a história
+<ul class="toc-section">
+<li>31.1 Qualificação como acumulação de perguntas respondidas</li>
+<li>31.2 Critério de aceitação, SLI, SLO, RPO e RTO</li>
+<li>31.3 Escolher o contrato de qualificação</li>
+<li>31.4 Uma cadeia de evidências para cada afirmação</li>
+<li>31.5 Durabilidade que pode ser observada</li>
+<li>31.6 Projeções e reconstrução</li>
+<li>31.7 Consenso e continuidade</li>
+<li>31.8 Backup e restore como parte do produto</li>
+<li>31.9 Segurança da administração e do gateway</li>
+<li>31.10 Detecção e resposta com limites</li>
+<li>31.11 Confiança institucional e privacidade</li>
+<li>31.12 Um laboratório pequeno antes do piloto</li>
+<li>31.13 Critérios de aceitação e operação</li>
+<li>31.14 Exercício com solução comentada</li>
+<li>31.15 Fontes e próximos passos</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Laboratório complementar</strong></li>
+<li>32 Reconstrua uma história e verifique uma prova no laboratório
+<ul class="toc-section">
+<li>32.1 Um pequeno programa para tornar as ideias observáveis</li>
+<li>32.2 JSONL, CLI, hash e assertiva</li>
+<li>32.3 Prepare um experimento que outra pessoa consiga repetir</li>
+<li>32.4 Leia eventos antes de interpretar o estado</li>
+<li>32.5 Aplique um corte e acompanhe cada transição</li>
+<li>32.6 Trate repetição sem aceitar contradição</li>
+<li>32.7 Separe uma mudança nos bytes de uma mudança na confiança</li>
+<li>32.8 Execute testes que possam derrubar uma hipótese</li>
+<li>32.9 Resolva três investigações sobre a mesma história</li>
+<li>32.10 Fontes e continuidade do estudo</li>
+</ul>
+</li>
 </ul>
 </div>

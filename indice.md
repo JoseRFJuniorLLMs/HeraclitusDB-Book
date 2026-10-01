@@ -1,226 +1,428 @@
-# HERACLITUSDB: O BANCO QUE NÃO ESQUECE
-## A Dialética do Rio Imutável contra o Abismo de Nietzsche
-### Sumário Geral da Obra — Engenharia, Filosofia e Soberania Forense
+# Índice de leitura
 
-> *"Não se entra duas vezes no mesmo rio, pois outras são as águas que correm sobre aquele que entra."*  
-> — **Heráclito de Éfeso (Fragmento DK 22 B12)**
+A numeração apresentada corresponde à ordem de composição. Os arquivos preservam seus identificadores originais `cap00` a `cap30`, e `cap31` acrescenta o laboratório.
 
-> *"Postgres armazena estados. NietzscheDB armazena pensamentos. Eu armazeno a realidade indelével."*  
-> — **Manifesto HeraclitusDB**
+## Abertura do livro
 
----
+[Informações editoriais](intro/00-isbn.md) · [Dedicatória](intro/01-dedicatoria.md) · [Sobre o autor](intro/02-sobre-o-autor.md) · [Prefácio](intro/03-prefacio.md)
 
-### LINHA EDITORIAL E PROPÓSITO DA OBRA
+## Capítulos e seções
 
-Este livro é a continuação direta e o contra-ataque explícito ao **NietzscheDB** (*O Abismo que Te Observa*). Enquanto o irmão primogênito buscou a cognição orgânica, o perspectivismo hiperbólico, o sono reparador e o esquecimento termodinâmico ativo, o **HeraclitusDB** nasce como o choque de realidade necessário: **uma mente sem memória fidedigna não é inteligente — é apenas alucinada e forensemente inválida**.
 
-O livro documenta a engenharia real, o código de produção em Rust e a tríade de repositórios que formam o ecossistema:
-1. **HeraclitusDB**: O motor central soberano, append-only canônico (HRKL v6), Merkle trees em BLAKE3, conformidade RFC 3161/HSM e gateway de governança de agentes.
-2. **Heraclitus-Forge**: A borda de ingestão resistente a ataques de cadeia de suprimentos, conectores assinados (`.hcx`), registros canônicos `HFB2` e quarentena cifrada.
-3. **Agent-Atack-Heraclitus 2.0**: O julgamento pelo fogo — o laboratório autônomo de *red team* com 6 agentes LLM em sandbox Bubblewrap executando 28 famílias de ataques contra o banco para comprovar seus invariantes matemáticos.
+### Parte I — O assassinato do estado — A queda da ficção mutável
 
----
+1. [Preserve a história antes de calcular o estado](cap00.md)
+    - Heráclito e a pergunta sobre permanência
+    - Um vocabulário para acompanhar a história
+    - Entenda o que a tela atual deixa de mostrar
+    - Transforme mudanças em acontecimentos identificáveis
+    - Separe o registro preservado das consultas
+    - Defina o que significa confirmar uma escrita
+    - Evite transformar preservação em promessa absoluta
+    - Analise uma falha antes de escolher uma solução
+    - Exercite a diferença entre valor e história
+    - Referências e limites da leitura
+2. [Compare bancos pelo contrato que precisam cumprir](cap01.md)
+    - Codd e a separação entre dados e armazenamento
+    - Entenda as palavras usadas na comparação
+    - Comece pela transação que não pode ficar pela metade
+    - Diferencie MVCC de uma política de retenção histórica
+    - Examine documentos flexíveis com regras explícitas
+    - Posicione o log canônico entre essas responsabilidades
+    - Construa uma comparação que não esconda custos
+    - Investigação de uma falha de dupla escrita
+    - Exercício de seleção de arquitetura
+    - Referências e escopo verificável
+3. [Integre memória adaptativa e preservação histórica](cap02.md)
+    - Nietzsche e os limites da metáfora de memória
+    - Memória adaptativa e representação vetorial
+    - Identifique o que pode mudar sem perder o passado
+    - Use a geometria como modelo de consulta
+    - Construa uma fronteira entre proposta e registro
+    - Avalie NietzscheDB sem repetir alegações não demonstradas
+    - Planeje evolução de esquemas e representações
+    - Caso de falha na atualização da memória do agente
+    - Exercício de classificação de informações
+    - Referências e fronteira de verificação
+4. [Corrija informações sem apagar o que foi registrado](cap03.md)
+    - A correção como parte da memória administrativa
+    - Retificação, supersessão e proveniência
+    - Modele a retificação como um acontecimento próprio
+    - Diferencie ocorrência, observação e admissão
+    - Preserve a semântica junto aos bytes
+    - Evite promessas de irrefutabilidade e autoria automática
+    - Trate documentos externos como parte da reconstrução
+    - Caso de falha na retificação concorrente
+    - Exercício de duas perguntas temporais
+    - Referências e limites
 
-## SUMÁRIO ANALÍTICO COMPLETO
+### Parte II — O rio como substância — Onde o fluxo encontra o log
 
-### PARTE I — O ASSASSINATO DO ESTADO (A QUEDA DA FICÇÃO MUTÁVEL)
+5. [Conheça o HRKL v6 sem confundir história e arquivo](cap04.md)
+    - Do significado do ato à representação em bytes
+    - Serialização, cabeçalho e checksum
+    - Acompanhe a escrita do segmento ativo
+    - Separe identidade lógica e digest físico
+    - Entenda o empacotamento como uma transação de publicação
+    - Use estruturas auxiliares sem promovê-las a autoridade
+    - Planeje coleta de gerações com invariantes
+    - Caso de falha na publicação do arquivo comprimido
+    - Exercício sobre duas identidades
+    - Referências de implementação
+6. [Ordene registros sem inventar causalidade global](cap05.md)
+    - Lamport e a ordem que não depende de relógios perfeitos
+    - LSN, HLC e a fronteira de cada número
+    - Use o LSN para indicar posição no histórico
+    - Trate o relógio de parede como informação com origem
+    - Leia o HLC realmente implementado
+    - Relacione ordem, dependência e validade
+    - Defina convenções para cortes e retomadas
+    - Caso de falha por horário adiantado
+    - Exercício de interpretação de uma sequência
+    - Referências e unidades adotadas
+7. [Reconstrua o estado com eventos e projeções](cap06.md)
+    - A reconstrução como execução de uma interpretação
+    - Replay, reducer e determinismo
+    - Defina a regra que transforma história em estado
+    - Evite chamar o resultado derivado de única verdade
+    - Controle repetição com identidade estável
+    - Coordenar estado e posição de leitura
+    - Separe reconstrução de efeitos externos
+    - Evolua eventos antigos sem alterar sua origem
+    - Caso de falha em uma projeção com contador
+    - Exercício de idempotência e reconstrução
+    - Referências e limites de implementação
+8. [Registre dependências sem confundir declaração e causa](cap07.md)
+    - Hume e o cuidado ao falar em causa
+    - Arestas, DAG e dependência declarada
+    - Diferencie proximidade, similaridade e dependência
+    - Defina a direção das relações
+    - Percorra o grafo com limites conhecidos
+    - Valide referências sem inventar mecanismos
+    - Registre a fronteira real de leitura do agente
+    - Analise completude como um requisito próprio
+    - Caso de falha com um pai ausente
+    - Exercício de conclusões proporcionais
+    - Referências e limites da leitura
 
-- **Capítulo 0 — O Assassinato do UPDATE**
-  - *Tese:* Você não atualiza dados. Você destrói a história — e chama isso de engenharia de software.
-  - *Confronto:* Por que o paradigma relacional de 1970 nasceu com um vício ontológico: confundir a foto de agora com a realidade dos acontecimentos.
-  - *Engenharia:* In-place overwrite vs. Log-structured persistence. A morte do CRUD como operador físico de armazenamento.
+### Parte III — Engenharia sem ilusão — A armadura de Rust
 
-- **Capítulo 1 — Postgres Mentiu Para Você (E o MongoDB Te Fez de Refém)**
-  - *Tese:* ACID não garante a verdade; garante apenas a consistência transacional de uma mentira sobrescrita.
-  - *Confronto:* O MVCC do PostgreSQL como um cemitério temporário e o `VACUUM` como o incinerador de evidências forenses. O MongoDB e a ilusão epistemológica do JSON desordenado sem proveniência.
-  - *Engenharia:* Anatomia do Write-Ahead Logging (WAL) tradicional vs. o Log Canônico Soberano. O custo oculto de manter índices secundários que mentem sobre o tempo.
+9. [Recupere falhas sem destruir a evidência](cap08.md)
+    - Jim Gray e a pergunta sobre falhas
+    - Buffer, flush, sincronização e recuperação
+    - Comece pela fronteira de durabilidade
+    - Distinga tipos de interrupção
+    - Reconheça a cauda do segmento ativo
+    - Leia testes como evidência de intenção verificável
+    - Preserve o diagnóstico antes do reparo
+    - Reabra o serviço com critérios explícitos
+    - Caso de falha no reparo de um segmento antigo
+    - Exercício de expectativas de recuperação
+    - Referências de recuperação e regressão
+10. [Verifique inclusão com uma raiz de confiança](cap09.md)
+    - Ralph Merkle e compromissos com muitos registros
+    - Folha, raiz, colisão e prova de inclusão
+    - Comece pela identidade de um registro
+    - Construa a árvore com regras explícitas
+    - Entenda o caminho de inclusão
+    - Preserve a raiz fora da fronteira que deseja questionar
+    - Verifique localmente com entradas bem definidas
+    - Use resultados negativos com precisão
+    - Caso de falha com raiz substituída
+    - Exercício de alcance de uma prova
+    - Referências e limites
+11. [Escolha CPU e GPU com medidas reproduzíveis](cap10.md)
+    - A especialização de máquinas e a medida do trabalho
+    - CPU, GPU, SIMD e benchmark
+    - Localize o custo da consulta antes de otimizar
+    - Compreenda a troca entre recall e custo
+    - Examine organização de memória e reutilização
+    - Entenda o papel de vetorização na CPU
+    - Considere a GPU com seu custo completo
+    - Monte um benchmark que possa ser repetido
+    - Preserve identidade e contexto em todos os caminhos
+    - Caso de falha em uma comparação desigual
+    - Exercício de seleção de investimento
+    - Referências e fronteira das conclusões
+12. [Consistência que pode ser explicada e verificada](cap11.md)
+    - Raft e a busca por um consenso compreensível
+    - Consistência, réplica e quorum
+    - Quando a rede separa as unidades
+    - O que o Raft coordena
+    - Confirmar não é disponibilizar em toda projeção
+    - Recuperação e composição do grupo
+    - Exercício com solução comentada
+    - Transformar o contrato em observação operacional
+    - Fontes e limites da implementação
 
-- **Capítulo 2 — O Pecado do Irmão: Onde o NietzscheDB Falhou**
-  - *Tese:* O NietzscheDB aprendeu a pensar, sonhar e filosofar... mas esqueceu de lembrar.
-  - *Confronto:* A crítica visceral ao Livro 1. As 32 arestas corrompidas na inicialização por migrações V0–V2; os 27 daemons que alteram o grafo durante a noite sem deixar testemunhas; o preço inaceitável de tratar memória como brinquedo biológico mutável.
-  - *Engenharia:* Mutabilidade no lugar vs. Imutabilidade por append. Por que um agente de segurança ou tribunal de justiça jamais aceitará um banco cuja energia das conexões se dissipa no ar.
+### Parte IV — Recuperação multimodal e a reconstrução do tempo
 
-- **Capítulo 3 — O Crime Original: Sobrescrever o Passado**
-  - *Tese:* Todo UPDATE é obstrução de justiça em potencial. Todo banco de dados tradicional é forensemente inadmissível.
-  - *Confronto:* A transição da filosofia da substância (Parmênides) para a filosofia do devir e do registro indelével (Heráclito).
-  - *Engenharia:* Princípios da cadeia de custódia de dados. Como transformar cada mutação de negócio em um Fato Aditivo com autoria, autorização e contexto temporal absoluto.
+13. [Consultar o passado com cortes temporais explícitos](cap12.md)
+    - Bancos temporais e as duas perguntas sobre o passado
+    - Tempo válido, tempo de registro e intervalo
+    - O limite que deixa um evento de fora
+    - Conhecimento e validade seguem eixos diferentes
+    - Como uma consulta histórica encontra dados
+    - O que precisa acompanhar uma resposta
+    - Uma comparação que não depende de slogans
+    - Exercício com solução comentada
+    - Uma linha do tempo para revisar decisões
+    - Fontes e limites da implementação
+14. [Projeções que podem ser reconstruídas com segurança](cap13.md)
+    - A ficha de consulta como materialização da história
+    - Visão materializada, watermark e cache
+    - O contrato de uma projeção
+    - O marcador acompanha o conteúdo
+    - Reconstruir exige procedimento
+    - Ler a própria escrita
+    - Evoluir a regra sem apagar a história
+    - Exercício com solução comentada
+    - Ensaiar recuperação antes de precisar dela
+    - Fontes e limites da implementação
+15. [Recuperação multimodal sem confundir relevância com verdade](cap14.md)
+    - A busca combina tradições de recuperação diferentes
+    - BM25, ANN, HNSW e fusão de resultados
+    - O que cada canal consegue enxergar
+    - Fundir posições de ranking
+    - Recuperar no corte correto
+    - Qualidade e custo precisam ser observados
+    - Exercício com solução comentada
+    - Construir uma avaliação que encontre erros úteis
+    - Fontes e limites da implementação
+16. [Análises sobre o histórico com orçamento de recursos](cap15.md)
+    - Da linha operacional à análise por colunas
+    - OLTP, OLAP, batch e IPC
+    - O caminho implementado para o SQL
+    - O orçamento não pode ficar implícito
+    - Separar lógica analítica e cadeia de custódia
+    - O alcance do Arrow Flight
+    - Exercício com solução comentada
+    - Do número agregado à pergunta administrativa
+    - Fontes e limites da implementação
+17. [Hume e a execução de expressões sobre colunas](cap16.md)
+    - Hume como referência intelectual e nome de componente
+    - AST, IR, JIT e ABI
+    - Por que representar uma expressão
+    - Verificação antes da velocidade
+    - O JIT que aparece no código
+    - Colunas, máscaras e memória
+    - Medir sem atribuir ganhos ao componente errado
+    - Exercício com solução comentada
+    - Ler um componente experimental com critérios concretos
+    - Fontes e limites da implementação
 
----
+### Parte V — A borda e a ingestão soberana — Heraclitus-Forge
 
-### PARTE II — O RIO COMO SUBSTÂNCIA (ONDE O FLUXO ENCONTRA O LOG)
+18. [Da observação na borda ao fato recebido pelo servidor](cap17.md)
+    - A fronteira entre observar e registrar
+    - Edge, envelope, UUID e idempotência
+    - Uma linha não chega pronta ao domínio
+    - A história de borda
+    - O contrato da ponte
+    - Identidade do produtor e identidade do titular
+    - Uma entrada controlada
+    - Exercício com solução comentada
+    - Acompanhar as identidades de ponta a ponta
+    - Fontes e limites da implementação
+19. [Conectores assinados e a administração da confiança](cap18.md)
+    - Diffie e Hellman e a separação entre chaves
+    - Assinatura, HMAC, AEAD e nonce
+    - O pacote precisa ser identificado
+    - Verificar antes de executar
+    - A chave pública merece um procedimento
+    - Versão do conector faz parte da evidência
+    - Dependências e distribuição continuam relevantes
+    - Exercício com solução comentada
+    - Organizar uma publicação que possa ser auditada
+    - Fontes e limites da implementação
+20. [Normalização de eventos e quarentena de observações desconhecidas](cap19.md)
+    - Da forma recebida ao contrato interno
+    - Schema, parser, enum e quarentena
+    - Normalizar sem apagar diferenças
+    - O desvio de formato
+    - Cifrar e autenticar o conteúdo
+    - A chave tem um ciclo de vida
+    - Reprocessar com identidade estável
+    - Exercício com solução comentada
+    - Investigar sem transformar desconhecimento em sucesso
+    - Fontes e limites da implementação
+21. [Operar a ingestão como serviço e recuperar seu progresso](cap20.md)
+    - O serviço que precisa lembrar seu próprio progresso
+    - Retry, backoff, outbox e CDC
+    - Escolher o binário correto
+    - Conta e permissões de serviço
+    - O checkpoint segue a persistência
+    - Rotação e truncamento da fonte
+    - Instalação e recuperação precisam de registro
+    - Exercício com solução comentada
+    - Um roteiro de operação para a fonte sintética
+    - Fontes e limites da implementação
 
-- **Capítulo 4 — Append-Only ou Nada: A Anatomia do HRKL v6**
-  - *Tese:* Se não é log, não é realidade. É cache com ego.
-  - *Confronto:* O rio de Heráclito materializado como estrutura física de armazenamento no crate `heraclitus-log`.
-  - *Engenharia:* O motor HRKL (Heraclitus Record-Keeping Log) v6: modos RAW e PACKED, segmentos selados e imutáveis, manifestos HRKM, índices laterais HRKI, soma de verificação física CRC-32C e alinhamento otimizado de páginas de memória.
+### Parte VI — O julgamento pelo fogo — Agent-Atack-Heraclitus 2.0
 
-- **Capítulo 5 — LSN > Tempo > Deus: A Ordem Causal Absoluta**
-  - *Tese:* O relógio de parede mente. O LSN nunca titubeia.
-  - *Confronto:* O NietzscheDB utilizava timestamps enviados pelo cliente como atributos decorativos; o HeraclitusDB impõe a física da ordem sequencial.
-  - *Engenharia:* O Log Sequence Number (LSN) como índice escalar monótono estrito. O Hybrid Logical Clock (HLC) reconciliando causalidade distribuída de Lamport com o tempo de parede físico em microssegundos.
+22. [Testes adversariais com agentes e resultados verificáveis](cap21.md)
+    - Turing e o cuidado ao avaliar máquinas
+    - Agente, oráculo e invariante
+    - Por que ampliar a estratégia de testes
+    - Separar hipótese, autorização e execução
+    - O percurso de uma hipótese
+    - Formular um contrato observável
+    - Interpretar os cinco resultados
+    - Reprodução e independência
+    - Limitar o que o agente conhece
+    - Minimizar sem apagar a causa
+    - Organizar o relatório de engenharia
+    - Exercício com solução comentada
+    - Fontes e limite da análise
+23. [A Arena e os limites de um laboratório confiável](cap22.md)
+    - O laboratório como parte da evidência
+    - Fixture, seed, sandbox e artefato
+    - Começar pelo escopo do experimento
+    - Entender o papel do Bubblewrap
+    - Onde ficam dados e observações
+    - Rede isolada e relays limitados
+    - Shell criativo e executor confiável
+    - As etapas de uma rodada
+    - Do candidato ao veredito
+    - A prova de ausência de efeito
+    - Preservar uma campanha revisável
+    - Exercício com solução comentada
+    - Fontes e estado observado
+24. [Um catálogo de hipóteses para testar invariantes](cap23.md)
+    - Do nome de um ataque à pergunta verificável
+    - Replay attack, TOCTOU e exaustão de recursos
+    - Ler uma família como experimento
+    - Verdade temporal
+    - Durabilidade
+    - Consenso e falhas distribuídas
+    - Autorização e isolamento
+    - Agentes e memória
+    - Protocolos e parsing
+    - Recursos
+    - Semântica e evidência
+    - Planejar cobertura sem inventar resultados
+    - Exercício com solução comentada
+    - Fontes
 
-- **Capítulo 6 — Event Sourcing Não É Padrão Arquitetural — É Ontologia**
-  - *Tese:* Você não modela sistemas de software. Você modela os acontecimentos do universo.
-  - *Confronto:* A superação de tabelas de entidades estáticas e a reconciliação com o devir contínuo.
-  - *Engenharia:* Envelopes canônicos de eventos, serialização determinística, derivação pura de estado e contratos de idempotência estrita baseados em `source_id + LSN + fact_id`.
+### Parte VII — Governança de IA e cadeia de custódia institucional
 
-- **Capítulo 7 — Causalidade Não É Inferida — É Registrada**
-  - *Tese:* `parents: Vec<EventId>`, ou você não possui um sistema: possui apenas um monte de opiniões desconexas.
-  - *Confronto:* No NietzscheDB a causalidade era uma suposição estatística baseada em coativação e arestas hebbianas; no HeraclitusDB ela é vinculada no instante da escrita.
-  - *Engenharia:* Grafos Causalmente Direcionados (DAG), rastreamento criptográfico de linhagem (lineage), detecção determinística de anomalias de causa e efeito.
+25. [Governar chamadas de ferramentas com evidência](cap24.md)
+    - Da decisão sugerida à ação autorizada
+    - Gateway, capability e policy
+    - Uma caixa-preta baseada em ações observáveis
+    - Os três modos do gateway
+    - A fronteira do proxy
+    - Identidade que não depende de um nome informado
+    - Aprovar argumentos exatos
+    - Impedir o caminho por fora
+    - Redação de segredos e minimização
+    - Quando o resultado é desconhecido
+    - Pacotes de evidência e verificação
+    - Exercício com solução comentada
+    - Fontes
+26. [Do evento ao incidente com o Sentinel](cap25.md)
+    - A detecção que precisa conduzir a uma decisão
+    - Telemetria, correlação, incidente e playbook
+    - Um plano derivado que não bloqueia a escrita
+    - L0 e a normalização com proveniência
+    - L1 e regras com significado limitado
+    - L2 e comportamento fora do baseline
+    - L3 e correlação temporal
+    - L4 e investigação assistida
+    - L5 e decisões determinísticas
+    - L6 e executores que precisam ser qualificados
+    - Autonomia como resultado de evidência
+    - Exercício com solução comentada
+    - Fontes
+27. [Integridade criptográfica e confiança institucional](cap26.md)
+    - A confiança possui uma história além dos bytes
+    - PKI, HSM, TSA e âncora de confiança
+    - Separar as perguntas da verificação
+    - Chaves em software e chaves em hardware
+    - Um fluxo de compromisso verificável
+    - O que um carimbo RFC 3161 oferece
+    - O cliente seguro e sua configuração
+    - Âncoras de confiança e ICP-Brasil
+    - Revogação e interpretação temporal
+    - Soberania e controle de egresso
+    - Retenção, privacidade e custódia
+    - Exercício com solução comentada
+    - Fontes
+28. [Um estudo de caso simulado de auditoria pública](cap27.md)
+    - O documento como registro de uma responsabilidade
+    - Auditoria, accountability e retenção
+    - Definir perguntas antes de consultar
+    - Reconstruir a linha do tempo
+    - A tentativa de alterar o beneficiário
+    - Ações privilegiadas sobre a evidência
+    - Onde termina a fundação existente
+    - Um protocolo desejado para o piloto
+    - Quatro janelas de falha
+    - Preservação e acesso durante a investigação
+    - Construir um pacote para revisão independente
+    - Medir o piloto com denominadores claros
+    - Exercício com solução comentada
+    - Fontes
 
----
+### Parte VIII — A síntese dialética — O rio e o abismo
 
-### PARTE III — ENGENHARIA SEM ILUSÃO (A ARMADURA DE RUST)
+29. [Usar uma API CRUD sem perder o histórico](cap28.md)
+    - Fielding e a arquitetura da Web
+    - CRUD, recurso, HTTP e idempotência
+    - Separar comando, evento e estado
+    - Traduzir Create
+    - Traduzir Read
+    - Traduzir Update
+    - Traduzir Delete
+    - O caminho entre interface e histórico
+    - Idempotência e efeitos externos
+    - Migração de uma aplicação existente
+    - Evolução de schema e projeções
+    - Custos e escolhas
+    - Exercício com solução comentada
+    - Fontes
+30. [Integrar memória cognitiva sem transformar hipótese em fato](cap29.md)
+    - Interpretação cognitiva e documento preservado
+    - Cognição, embedding, hipótese e observação
+    - O que deve ser canônico
+    - Três classes de derivação
+    - Um contrato de consumo do histórico
+    - Proveniência de cada sugestão
+    - Busca aproximada e avaliação
+    - Determinismo, seeds e artefatos
+    - Aprendizagem e mudança governada
+    - Isolamento entre tenants e agentes
+    - Recuperação e operação degradada
+    - Um roteiro de integração incremental
+    - Exercício com solução comentada
+    - Fontes e natureza da proposta
+31. [Qualificar uma plataforma que conserva a história](cap30.md)
+    - Qualificação como acumulação de perguntas respondidas
+    - Critério de aceitação, SLI, SLO, RPO e RTO
+    - Escolher o contrato de qualificação
+    - Uma cadeia de evidências para cada afirmação
+    - Durabilidade que pode ser observada
+    - Projeções e reconstrução
+    - Consenso e continuidade
+    - Backup e restore como parte do produto
+    - Segurança da administração e do gateway
+    - Detecção e resposta com limites
+    - Confiança institucional e privacidade
+    - Um laboratório pequeno antes do piloto
+    - Critérios de aceitação e operação
+    - Exercício com solução comentada
+    - Fontes e próximos passos
 
-- **Capítulo 8 — Crash-Test: Sobrevivendo a 1.000 Mortes Sem Perder um Byte**
-  - *Tese:* Se o seu banco não sobrevive a um corte súbito de energia durante um pico de escrita, ele é um brinquedo acadêmico.
-  - *Confronto:* A fragilidade empírica do armazenamento mutável frente à robustez comprovada do log selado.
-  - *Engenharia:* Suíte de injeção de falhas contínuas, simulação de `kill -9` no meio de fsync, truncamento cirúrgico de caudas não confirmadas e garantia matemática de fail-closed.
+### Laboratório complementar
 
-- **Capítulo 9 — Merkle ou Mentira: A Matemática da Desconfiança**
-  - *Tese:* Sem prova criptográfica independente, você não faz engenharia — exerce fé cega em bits de silício.
-  - *Confronto:* Como o crate `heraclitus-crypto` elimina a necessidade de confiar no próprio administrador do banco.
-  - *Engenharia:* Árvores Merkle em árvore balanceada utilizando hashes BLAKE3 de alta performance. Provas de inclusão auditáveis (Audit Paths), separação de domínios criptográficos e recibos matemáticos portáteis.
-
-- **Capítulo 10 — Rust Estável de CPU vs. a Tirania da GPU**
-  - *Tese:* Sem nightly. Sem CUDA. Sem desculpas. Desempenho soberano em qualquer servidor público de baixo custo.
-  - *Confronto:* O NietzscheDB amarrou seu brilho ao ecossistema proprietário NVIDIA (cuVS, CUDA 12.x, Rust nightly); o HeraclitusDB opera com Rust 2021 estável atingindo recall@10 de 0,996 em CPU commodity.
-  - *Engenharia:* Otimização por SIMD portátil, memtables concorrentes sem lock (`heraclitus-memtable`), zero-cost abstractions e garantia de compilabilidade em infraestruturas soberanas e air-gapped.
-
-- **Capítulo 11 — Consistência Real vs. Consistência de Marketing**
-  - *Tese:* "Eventual consistency" é apenas o termo elegante do marketing para dizer: "a gente ainda não sabe o que aconteceu".
-  - *Confronto:* A destruição das promessas vazias do teorema CAP flexibilizado por conveniência.
-  - *Engenharia:* Consenso distribuído via `openraft` (`heraclitus-raft`), transporte sobre gRPC e TCP seguro, snapshots canônicos e o rigor do fail-closed sob partição de rede.
-
----
-
-### PARTE IV — RECUPERAÇÃO MULTIMODAL E A RECONSTRUÇÃO DO TEMPO
-
-- **Capítulo 12 — AS OF LSN: O Tempo Como Operador de Consulta, Não Coluna**
-  - *Tese:* Pergunta: "Qual era exatamente o estado do sistema quando o contrato foi assinado?" Resposta: cirúrgica e irrefutável.
-  - *Confronto:* O sofrimento de tentar fazer *point-in-time recovery* em bancos tradicionais vs. a elegância nativa da consulta temporal.
-  - *Engenharia:* O crate `heraclitus-query`, planejamento de consultas Cypher/GQL temporal, execução de queries temporais `AS OF LSN` e `AS OF TIMESTAMP` navegando diretamente os índices históricos.
-
-- **Capítulo 13 — Materializações Reconstruíveis: O Papel das Views**
-  - *Tese:* O estado atual não é o banco de dados — é uma miragem passageira e descartável calculada sob demanda.
-  - *Confronto:* Como o crate `heraclitus-views` desacopla a representação da verdade de sua persistência.
-  - *Engenharia:* Projeções determinísticas, controle fino de watermarks, rebuild instantâneo de tabelas e grafos a partir do LSN 0 e semântica de leitura imediata *read-your-own-writes*.
-
-- **Capítulo 14 — O Motor Multimodal: HNSW, Grafo Temporal, BM25 e RRF**
-  - *Tese:* Vetores, grafos e textos não são bancos de dados separados: são lentes de leitura de uma mesma história imutável.
-  - *Confronto:* Por que ter 4 bancos de dados em microserviços destrói a coerência temporal do sistema.
-  - *Engenharia:* Os crates `heraclitus-index-vector` (HNSW), `heraclitus-index-graph` (relações temporais), `heraclitus-index-text` (BM25) e a fusão de busca em 2 estágios com Reciprocal Rank Fusion (RRF) em `heraclitus-retrieval`.
-
-- **Capítulo 15 — Analytics no Lakehouse: Apache DataFusion e Arrow Flight**
-  - *Tese:* Analise petabytes de auditoria sem comprometer um único microssegundo da ingestão de missão crítica.
-  - *Confronto:* Eliminação de pipelines frágeis de ETL entre o banco operacional e o data lake.
-  - *Engenharia:* Consultas SQL analíticas via Apache DataFusion (`heraclitus-analytics`), interoperabilidade aberta com Parquet, Apache Iceberg e Delta Lake, e streaming massivo de dados via Arrow Flight (SPEC-0090).
-
-- **Capítulo 16 — HUME: A Fronteira da Micro-Execução (SSA e Kernel Nativo)**
-  - *Tese:* Quando o plano de consulta compila diretamente para a física dos registradores da CPU.
-  - *Confronto:* Superando interpretadores clássicos de consultas analíticas.
-  - *Engenharia:* O motor experimental HUME (Heraclitus Unified Micro-Execution Engine): representação intermediária baseada em SSA em `hume-ir` e primitivas de vetorização física em `hume-kernel`.
-
----
-
-### PARTE V — A BORDA E A INGESTÃO SOBERANA (HERACLITUS-FORGE)
-
-- **Capítulo 17 — A Fronteira Hostil: Transformando Ruído em Fatos Operacionais**
-  - *Tese:* O log bruto da infraestrutura é sujo, incoerente e perigoso. O Forge o batiza na borda antes que ele toque a rede central.
-  - *Confronto:* Por que agentes coletores comuns (Fluentd, Logstash) são cegos para integridade criptográfica.
-  - *Engenharia:* Arquitetura do Heraclitus-Forge 2.0: Runner Rust de alto rendimento, formato de borda HDB2 com blocos `FCT2`, registros canônicos `HFB2`, CRC-32C na camada física e folhas BLAKE3 autenticadas com Ed25519.
-
-- **Capítulo 18 — Registry Assinado e Imunidade a Supply Chain Attack**
-  - *Tese:* Nenhum conector executa código ou analisa dados sem uma certidão criptográfica de nascimento assinada pela autoridade técnica.
-  - *Confronto:* O perigo mortal de extensões e plugins de bancos que executam sem verificação de assinatura.
-  - *Engenharia:* O formato de conector `.hcx`, chave pública de publicação `publisher.pub`, utilitário `forge_sign.py`, rejeição estrita de links simbólicos e travamento determinístico de inventário executável via `tools/forge_inventory.py`.
-
-- **Capítulo 19 — O Modelo Canônico de Segurança e a Quarentena Cifrada**
-  - *Tese:* Uma tentativa de invasão deve ter exatamente a mesma semântica ontológica no Linux, no Windows, no Apache e no Postgres.
-  - *Confronto:* O pesadelo da Torre de Babel dos logs de segurança que inviabiliza correlações rápidas em SOCs.
-  - *Engenharia:* O crate `heraclitus-security-schema` e a SPEC-0071 §4 (`heraclitus-security-event/1.0`), contratos Protobuf `security_event.proto`, mapeamentos imutáveis e quarentena criptografada com XChaCha20-Poly1305 para tratamento de Schema Drift sem vazamento de dados pessoais.
-
-- **Capítulo 20 — Ingestão de Alta Resiliência: O Serviço do Sistema Operacional**
-  - *Tese:* Um coletor de segurança que para quando o servidor reinicia não é uma ferramenta de segurança: é uma negligência forense.
-  - *Confronto:* A diferença entre um script utilitário de terminal e um serviço nativo do sistema operacional com privilégio mínimo.
-  - *Engenharia:* Integração com o Service Control Manager (SCM) do Windows sob conta virtual `NT SERVICE\HeraclitusForgeIngest`, unit files de systemd no Linux, acompanhamento de rotação de arquivos e semântica de entrega *at-least-once*.
-
----
-
-### PARTE VI — O JULGAMENTO PELO FOGO (AGENT-ATACK-HERACLITUS 2.0)
-
-- **Capítulo 21 — Red Teaming Agêntico: Quando LLMs Tentam Assassinar o Banco**
-  - *Tese:* Nunca confie em sua própria arquitetura até que um enxame autônomo de agentes de IA tenha tentado destruí-la a noite inteira.
-  - *Confronto:* A obsolescência dos testes unitários manuais frente à capacidade de agentes adversariais de encontrar falhas de estado e concorrência.
-  - *Engenharia:* A arquitetura do Agent-Atack-Heraclitus 2.0: separação funcional de 6 papéis estritos (`Recon`, `Planner`, `Critic`, `Mutator`, `Minimizer` e `Arena Operator`), planos tipados `AttackPlan` e proibição total de eval/shell não inspecionado no daemon.
-
-- **Capítulo 22 — A Arena Autônoma: Bubblewrap, Tmpfs e Oráculos Inabaláveis**
-  - *Tese:* Dê Bash livre aos agentes de inteligência artificial, mas retire deles a capacidade de fingir que foram bem-sucedidos.
-  - *Confronto:* A armadilha de deixar a própria IA julgar o resultado de seus ataques (alucinação defensiva).
-  - *Engenharia:* Isolamento com Bubblewrap no Linux, clone efêmero do HeraclitusDB em `tmpfs`, relays de rede por socket estrito e oráculos determinísticos baseados em contratos que exigem 3 reproduções consecutivas para validar o status de `VULNERÁVEL`.
-
-- **Capítulo 23 — O Catálogo dos 28 Horrores: Como o HeraclitusDB Resiste a Cada Ataque**
-  - *Tese:* 28 famílias de ataques sistemáticos: do split-brain no Raft à violação de verdade temporal.
-  - *Confronto:* A vitória prática dos invariantes matemáticos sobre ataques de força bruta, colisão de LSN, desvios de auditoria e corrupção de memória.
-  - *Engenharia:* Demonstração prática da suíte: ataques de TOCTOU, manipulação de clock skew, bypass de parser diferencial e a gravação de todos os vereditos diretamente no log append-only do banco, inspecionáveis via comando `heraclitus top`.
-
----
-
-### PARTE VII — GOVERNANÇA DE IA E CADEIA DE CUSTÓDIA INSTITUCIONAL
-
-- **Capítulo 24 — A Caixa-Preta da IA: O Agent Gateway e a Governança de Decisões**
-  - *Tese:* O mundo não precisa de agentes de IA que pareçam inteligentes; precisa de agentes cujas decisões possam ser auditadas e barradas por código determinístico.
-  - *Confronto:* O NietzscheDB deu agência cega aos seus modelos cognitivos; o HeraclitusDB estabelece uma alfândega inegociável na frente de cada chamada de ferramenta.
-  - *Engenharia:* Os crates `heraclitus-agent` e `heraclitus-agent-gateway`: proxy Model Context Protocol (MCP), modos *observe*, *shadow* e *enforce*, aprovação humana (human-in-the-loop), proteção contra replay de prompts e geração de *evidence bundles* verificáveis offline.
-
-- **Capítulo 25 — O Sentinel L0–L6: Detecção, Investigação e Resposta Soberana**
-  - *Tese:* De um evento disperso em um servidor de borda a uma árvore de incidentes correlacionada no grafo temporal.
-  - *Confronto:* A ineficiência dos SIEMs tradicionais que afogam analistas em alertas falsos sem proveniência.
-  - *Engenharia:* A escada de maturidade do Sentinel: L0 (normalização), L1 (regras Sigma), L2 (baseline comportamental), L3 (correlação temporal em grafo), L4 (investigação assistida), L5 (política) e L6 (resposta governada), integrados ao crate de gestão de casos `heraclitus-case` e ao repositório de playbooks `heraclitus-content`.
-
-- **Capítulo 26 — Soberania GOV-BR: HSM, ICP-Brasil, RFC 3161 e o Fim da Alucinação Jurídica**
-  - *Tese:* Conformidade regulatória não é um selo de PowerPoint colado na parede. É um recibo criptográfico que sustenta uma acusação ou defesa em tribunal.
-  - *Confronto:* A ilusão corporativa de que "estar na nuvem de terceiros" garante conformidade com a soberania nacional.
-  - *Engenharia:* O roadmap normativo GOV-BR: integração HSM/PKCS#11 por tenant (SPEC-0086), carimbos do tempo RFC 3161 com validação CMS/X.509 de Autoridades Certificadoras ICP-Brasil (`heraclitus-compliance`), pacote de evidência forense portável (SPEC-0087), Legal Hold reforçado e armazenamento WORM (SPEC-0091).
-
-- **Capítulo 27 — O Caso Real: AGU e STF Contra a Fraude Sistêmica**
-  - *Tese:* Esquemas de corrupção e fraudes processuais bilionárias não se combatem com relatórios de banco de dados comuns: combatem-se com histórias que nenhum operador consegue reescrever.
-  - *Confronto:* O caso prático de proteção de ativos do Estado na Advocacia-Geral da União (AGU) e Supremo Tribunal Federal (STF).
-  - *Engenharia:* Implementação real dos scripts forenses (`stf_server.py`, `firewall_orchestrated.py`, `run_stf_agent.py`): reconstrução de linhas do tempo inalteráveis, detecção de adulteração retroativa de processos judiciais e blindagem contra conluio de administradores privilegiados via Durable Intent (SPEC-0089).
-
----
-
-### PARTE VIII — A SÍNTESE DIALÉTICA: O RIO E O ABISMO
-
-- **Capítulo 28 — O Fim do CRUD (Uma API de 1970 Tentando Sobreviver em 2030)**
-  - *Tese:* Create, Read, Update, Delete: quatro letras que anestesiaram a engenharia de software mundial por cinquenta anos.
-  - *Confronto:* A demonstração matemática de que a computação moderna não aceita mais a destruição de informação como premissa de arquitetura.
-  - *Engenharia:* A substituição do modelo CRUD por APIs de Intenção Declarada, Append Criptográfico e Materialização Contínua Reativa.
-
-- **Capítulo 29 — A Reconciliação dos Irmãos: HeraclitusDB + NietzscheDB**
-  - *Tese:* O log do HeraclitusDB é o leito do rio imutável; o grafo hiperbólico do NietzscheDB é a correnteza que sonha. Separados, são incompletos. Unidos, são a mente definitiva da IA.
-  - *Confronto:* A resolução final da guerra iniciada no Capítulo 19 do Livro 1. O NietzscheDB não morre — ele é elevado (*Aufhebung*) e libertado do fardo de ter que fingir durabilidade.
-  - *Engenharia:* A arquitetura do Stack Definitivo: o HRKL atua como a única fonte canônica de verdade física (L0 persistente); o grafo multi-manifold do NietzscheDB (disco de Poincaré, Minkowski, ciclos de sono) atua como a mais sofisticada *View Materializada Cognitiva* (L1 em RAM/GPU), reconstruível a qualquer segundo por replay determinístico a partir do LSN 0.
-
-- **Capítulo 30 — O Banco Que Nunca Esquece (Epílogo Ontológico)**
-  - *Tese:* O passado não pode ser reescrito. O futuro não precisa ser adivinhado. A realidade se registra no fluxo contínuo — e o fogo de Heráclito permanece aceso.
-  - *Confronto:* A declaração final da era da confiança algorítmica verificável.
-  - *Filosofia & Prática:* Manifesto pelo fim do esquecimento acidental e a consagração da soberania de dados para os próximos cinquenta anos de computação.
-
----
-
-### GUIA DE LEITURA POR PERFIL PROFISSIONAL
-
-1. **Para Engenheiros de Banco de Dados e Sistemas Distribuídos:**
-   - Foco nos Capítulos 0, 1, 4, 5, 8, 9, 10, 11, 15 e 28.
-   - Domínio da física do log, ausência de locks, consenso Raft e performance em CPU pura com Rust.
-2. **Para Engenheiros de Inteligência Artificial e Agentes Autônomos:**
-   - Foco nos Capítulos 2, 6, 7, 12, 14, 21, 22, 24 e 29.
-   - Compreensão da governança de MCP, auditoria de decisões de LLMs e a fusão de memória canônica com geometria cognitiva.
-3. **Para Especialistas em Segurança da Informação, SOC e Red Team:**
-   - Foco nos Capítulos 8, 9, 17, 18, 19, 20, 21, 22, 23 e 25.
-   - Aplicação de pipelines assinados de ingestão, arquitetura do Sentinel L0-L6 e a arena autônoma de ataques agênticos.
-4. **Para Auditores, Peritos Forenses, Juízes e Gestores Públicos (GOV-BR):**
-   - Foco nos Capítulos 0, 3, 9, 12, 13, 24, 26, 27 e 30.
-   - Entendimento irrefutável de cadeia de custódia, provas judiciais verificáveis, conformidade com a LGPD e soberania nacional de dados.
+32. [Reconstrua uma história e verifique uma prova no laboratório](cap31.md)
+    - Um pequeno programa para tornar as ideias observáveis
+    - JSONL, CLI, hash e assertiva
+    - Prepare um experimento que outra pessoa consiga repetir
+    - Leia eventos antes de interpretar o estado
+    - Aplique um corte e acompanhe cada transição
+    - Trate repetição sem aceitar contradição
+    - Separe uma mudança nos bytes de uma mudança na confiança
+    - Execute testes que possam derrubar uma hipótese
+    - Resolva três investigações sobre a mesma história
+    - Fontes e continuidade do estudo
