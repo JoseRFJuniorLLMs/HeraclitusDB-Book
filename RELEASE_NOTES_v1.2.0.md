@@ -29,3 +29,5 @@ A release publica:
 Os artefatos são reconstruídos automaticamente a partir de `COMPOSICAO-EDITORIAL.json`. O pipeline também recompila os exemplos Lean antes da publicação.
 
 Pipeline de release: Lean, PDF, EPUB e checksums validados antes da publicação.
+
+Workflow de publicação corrigido e redisparado com validação Lean obrigatória.
