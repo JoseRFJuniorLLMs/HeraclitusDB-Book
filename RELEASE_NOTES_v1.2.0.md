@@ -31,3 +31,5 @@ Os artefatos são reconstruídos automaticamente a partir de `COMPOSICAO-EDITORI
 Pipeline de release: Lean, PDF, EPUB e checksums validados antes da publicação.
 
 Workflow de publicação corrigido e redisparado com validação Lean obrigatória.
+
+Módulo raiz Lean adicionado para validar a biblioteca formal da edição.
