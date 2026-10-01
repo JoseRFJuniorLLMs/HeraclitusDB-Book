@@ -1,6 +1,6 @@
 # Estrutura da obra
 
-A divisão nas oito partes recupera a organização proposta pelo autor. A sequência temática dos capítulos 0 a 30 foi conservada. Os títulos da revisão priorizam a explicação e evitam apresentar como comprovadas garantias ou implantações sem evidência. O laboratório é um complemento após o epílogo.
+A divisão nas oito partes recupera a organização proposta pelo autor. A sequência temática original foi conservada e recebeu um novo capítulo sobre Lean 4 e verificação formal na Parte III. Os títulos da revisão priorizam a explicação e evitam apresentar como comprovadas garantias ou implantações sem evidência. O laboratório permanece como complemento após o epílogo.
 
 ## Parte I — O assassinato do estado — A queda da ficção mutável
 
@@ -20,6 +20,7 @@ A divisão nas oito partes recupera a organização proposta pelo autor. A sequ�
 
 - [Recupere falhas sem destruir a evidência](cap08.md)
 - [Verifique inclusão com uma raiz de confiança](cap09.md)
+- [Prove invariantes antes de confiar neles com Lean 4](cap32.md)
 - [Escolha CPU e GPU com medidas reproduzíveis](cap10.md)
 - [Consistência que pode ser explicada e verificada](cap11.md)
 
@@ -63,4 +64,4 @@ A divisão nas oito partes recupera a organização proposta pelo autor. A sequ�
 
 ## Alterações de títulos e alcance
 
-O capítulo sobre ordenação distingue posição no log, horário e causalidade, em vez de prometer uma ordem causal absoluta. O capítulo sobre testes descreve critérios e limites, sem prometer perda zero sob qualquer falha. O estudo AGU/STF é explicitamente simulado, pois as fontes consultadas não demonstraram implantação real. A integração com HSM e ICP-Brasil é examinada como mecanismo e requisito; não é apresentada como conformidade institucional automaticamente obtida.
+O capítulo sobre ordenação distingue posição no log, horário e causalidade, em vez de prometer uma ordem causal absoluta. O capítulo sobre testes descreve critérios e limites, sem prometer perda zero sob qualquer falha. O estudo AGU/STF é explicitamente simulado. Os repositórios STF e LABRA-AGU são tratados como POCs/projetos técnicos relacionados, não como prova de implantação, homologação ou endosso institucional. A integração com HSM e ICP-Brasil é examinada como mecanismo e requisito; não é apresentada como conformidade institucional automaticamente obtida.
