@@ -16,6 +16,7 @@
     "cap07.md",
     "cap08.md",
     "cap09.md",
+    "cap32.md",
     "cap10.md",
     "cap11.md",
     "cap12.md",
@@ -48,7 +49,7 @@
     "ESTRUTURA-DA-OBRA.md",
     "partes.json"
   ],
-  "note": "O sumário deve ser produzido sem numeração manual nos títulos dos capítulos. As figuras PNG ficam em imagens. Os arquivos DOCX antigos não integram esta revisão.",
+  "note": "A ordem editorial é definida por este arquivo; cap32.md é o capítulo de Lean 4 e aparece na Parte III, após cap09.md. O sumário não usa numeração manual nos títulos. As figuras ficam em imagens. Os arquivos DOCX antigos não integram esta revisão.",
   "parts": [
     {
       "number": "I",
@@ -79,6 +80,7 @@
       "chapters": [
         "cap08.md",
         "cap09.md",
+        "cap32.md",
         "cap10.md",
         "cap11.md"
       ]
