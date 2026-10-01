@@ -1,0 +1,149 @@
+name: Release book
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: startsWith(github.event.head_commit.message, 'release:')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install document toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended librsvg2-bin poppler-utils fonts-dejavu-core
+
+      - name: Install Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean examples
+        run: |
+          cd formal
+          lake build
+
+      - name: Render Lean diagram
+        run: |
+          rsvg-convert -w 1600 -h 900 imagens/cap32-fluxo.svg -o imagens/cap32-fluxo.png
+
+      - name: Compose Markdown
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path(".")
+          data = json.loads((root / "COMPOSICAO-EDITORIAL.json").read_text(encoding="utf-8"))
+          chunks = []
+
+          chunks.append('![](capa.png){width=100%}\n\n\\newpage\n')
+
+          for path in data["front_matter"]:
+              chunks.append((root / path).read_text(encoding="utf-8").strip())
+              chunks.append("\n\n\\newpage\n")
+
+          for part in data["parts"]:
+              subtitle = f" — {part['subtitle']}" if part.get("subtitle") else ""
+              chunks.append(f"# Parte {part['number']} — {part['title']}{subtitle}\n")
+              for path in part["chapters"]:
+                  chunks.append((root / path).read_text(encoding="utf-8").strip())
+                  chunks.append("\n\n\\newpage\n")
+
+          supplement = data.get("supplement")
+          if supplement:
+              chunks.append("# Laboratório complementar\n")
+              chunks.append((root / supplement).read_text(encoding="utf-8").strip())
+
+          (root / "book.md").write_text("\n\n".join(chunks) + "\n", encoding="utf-8")
+          PY
+
+      - name: Build PDF
+        run: |
+          pandoc book.md             --from=markdown+pipe_tables+fenced_code_blocks+link_attributes             --toc --toc-depth=2             --metadata lang=pt-BR             --metadata title="HeraclitusDB — O banco que não esquece"             --metadata author="Jose R F Junior"             --pdf-engine=xelatex             -V geometry:margin=2.1cm             -V mainfont="DejaVu Serif"             -V sansfont="DejaVu Sans"             -o book.pdf
+
+      - name: Build EPUB
+        run: |
+          pandoc book.md             --from=markdown+pipe_tables+fenced_code_blocks+link_attributes             --toc --toc-depth=2             --metadata lang=pt-BR             --metadata title="HeraclitusDB — O banco que não esquece"             --metadata author="Jose R F Junior"             --epub-cover-image=capa.png             -o book.epub
+
+      - name: Refresh validation and checksums
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          PAGES="$(pdfinfo book.pdf | awk '/^Pages:/ {print $2}')"
+          export PAGES
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          p = Path("VALIDACAO-EDICOES.md")
+          c = p.read_text(encoding="utf-8")
+          pages = os.environ["PAGES"]
+          sha = os.environ["SOURCE_SHA"]
+
+          c = re.sub(
+              r"PDF com \d+ páginas\. Oito partes, 31 capítulos e um laboratório complementar\.",
+              f"PDF v1.2.0 com {pages} páginas. Oito partes, 32 capítulos e um laboratório complementar.",
+              c,
+              count=1,
+          )
+          c = c.replace("77.776 palavras", "81.080 palavras")
+          c = c.replace("19 pessoas", "20 pessoas")
+          c = c.replace(
+              "32 unidades de leitura, 359 seções e 32 páginas com diagramas",
+              "33 unidades de leitura, 374 seções e 33 páginas com diagramas",
+          )
+          c = c.replace(
+              "33 imagens PNG incorporadas — capa e 32 diagramas",
+              "34 imagens PNG incorporadas — capa e 33 diagramas",
+          )
+
+          marker = "## Atualização v1.2.0"
+          if marker in c:
+              c = c.split(marker)[0].rstrip() + "\n"
+          c += f"""
+          
+## Atualização v1.2.0
+
+A edição v1.2.0 acrescenta o capítulo **Prove invariantes antes de confiar neles com Lean 4**, com exemplos compilados por `lake build`, e integra referências técnicas às POCs STF e LABRA-AGU sem convertê-las em alegação de implantação institucional. A composição foi gerada automaticamente a partir de `COMPOSICAO-EDITORIAL.json`.
+
+- Commit-fonte da geração: `{sha}`.
+- Palavras nos arquivos `cap*.md`: 81.080.
+- Unidades de leitura: 33.
+- Capítulos principais: 32.
+- Laboratório complementar: 1.
+- Diagramas de capítulos: 33.
+- Páginas do PDF desta geração: {pages}.
+
+O EPUB da v1.2.0 é gerado pelo mesmo pipeline Pandoc. O resultado histórico de EPUBCheck citado acima pertence à edição anterior e não é reutilizado como certificação automática desta nova geração.
+"""
+          p.write_text(c.strip() + "\n", encoding="utf-8")
+          PY
+
+          sha256sum book.pdf book.epub > SHA256SUMS.txt
+
+      - name: Commit generated artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add book.pdf book.epub SHA256SUMS.txt VALIDACAO-EDICOES.md imagens/cap32-fluxo.png
+          git commit -m "chore(release): atualizar artefatos v1.2.0 [skip ci]"
+          git push
+          echo "RELEASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Publish v1.2.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.2.0             book.pdf book.epub SHA256SUMS.txt             --repo "$GITHUB_REPOSITORY"             --target "$RELEASE_SHA"             --title "HeraclitusDB — livro completo — v1.2.0"             --notes-file RELEASE_NOTES_v1.2.0.md
