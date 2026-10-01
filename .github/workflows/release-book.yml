@@ -1,8 +1,9 @@
-name: Release book
+name: Release book v1.2.0
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -19,9 +20,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install document toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended librsvg2-bin poppler-utils fonts-dejavu-core
+        run: sudo apt-get update && sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended librsvg2-bin poppler-utils fonts-dejavu-core
 
       - name: Install Lean
         run: |
@@ -29,13 +28,10 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Verify Lean examples
-        run: |
-          cd formal
-          lake build
+        run: cd formal && lake build
 
       - name: Render Lean diagram
-        run: |
-          rsvg-convert -w 1600 -h 900 imagens/cap32-fluxo.svg -o imagens/cap32-fluxo.png
+        run: rsvg-convert -w 1600 -h 900 imagens/cap32-fluxo.svg -o imagens/cap32-fluxo.png
 
       - name: Compose Markdown
         run: |
@@ -45,9 +41,7 @@ jobs:
 
           root = Path(".")
           data = json.loads((root / "COMPOSICAO-EDITORIAL.json").read_text(encoding="utf-8"))
-          chunks = []
-
-          chunks.append('![](capa.png){width=100%}\n\n\\newpage\n')
+          chunks = ['![](capa.png){width=100%}\n\n\\newpage\n']
 
           for path in data["front_matter"]:
               chunks.append((root / path).read_text(encoding="utf-8").strip())
@@ -69,16 +63,14 @@ jobs:
           PY
 
       - name: Build PDF
-        run: |
-          pandoc book.md             --from=markdown+pipe_tables+fenced_code_blocks+link_attributes             --toc --toc-depth=2             --metadata lang=pt-BR             --metadata title="HeraclitusDB — O banco que não esquece"             --metadata author="Jose R F Junior"             --pdf-engine=xelatex             -V geometry:margin=2.1cm             -V mainfont="DejaVu Serif"             -V sansfont="DejaVu Sans"             -o book.pdf
+        run: pandoc book.md --from=markdown+pipe_tables+fenced_code_blocks+link_attributes --toc --toc-depth=2 --metadata lang=pt-BR --metadata title="HeraclitusDB — O banco que não esquece" --metadata author="Jose R F Junior" --pdf-engine=xelatex -V geometry:margin=2.1cm -V mainfont="DejaVu Serif" -V sansfont="DejaVu Sans" -o book.pdf
 
       - name: Build EPUB
-        run: |
-          pandoc book.md             --from=markdown+pipe_tables+fenced_code_blocks+link_attributes             --toc --toc-depth=2             --metadata lang=pt-BR             --metadata title="HeraclitusDB — O banco que não esquece"             --metadata author="Jose R F Junior"             --epub-cover-image=capa.png             -o book.epub
+        run: pandoc book.md --from=markdown+pipe_tables+fenced_code_blocks+link_attributes --toc --toc-depth=2 --metadata lang=pt-BR --metadata title="HeraclitusDB — O banco que não esquece" --metadata author="Jose R F Junior" --epub-cover-image=capa.png -o book.epub
 
       - name: Refresh validation and checksums
         env:
-          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_SHA: "${{ github.sha }}"
         run: |
           PAGES="$(pdfinfo book.pdf | awk '/^Pages:/ {print $2}')"
           export PAGES
@@ -93,7 +85,7 @@ jobs:
           sha = os.environ["SOURCE_SHA"]
 
           c = re.sub(
-              r"PDF com \d+ páginas\. Oito partes, 31 capítulos e um laboratório complementar\.",
+              r"PDF(?: v1\.2\.0)? com \d+ páginas\. Oito partes, (?:31|32) capítulos e um laboratório complementar\.",
               f"PDF v1.2.0 com {pages} páginas. Oito partes, 32 capítulos e um laboratório complementar.",
               c,
               count=1,
@@ -111,26 +103,26 @@ jobs:
 
           marker = "## Atualização v1.2.0"
           if marker in c:
-              c = c.split(marker)[0].rstrip() + "\n"
-          c += f"""
-          
-## Atualização v1.2.0
+              c = c.split(marker)[0].rstrip()
 
-A edição v1.2.0 acrescenta o capítulo **Prove invariantes antes de confiar neles com Lean 4**, com exemplos compilados por `lake build`, e integra referências técnicas às POCs STF e LABRA-AGU sem convertê-las em alegação de implantação institucional. A composição foi gerada automaticamente a partir de `COMPOSICAO-EDITORIAL.json`.
-
-- Commit-fonte da geração: `{sha}`.
-- Palavras nos arquivos `cap*.md`: 81.080.
-- Unidades de leitura: 33.
-- Capítulos principais: 32.
-- Laboratório complementar: 1.
-- Diagramas de capítulos: 33.
-- Páginas do PDF desta geração: {pages}.
-
-O EPUB da v1.2.0 é gerado pelo mesmo pipeline Pandoc. O resultado histórico de EPUBCheck citado acima pertence à edição anterior e não é reutilizado como certificação automática desta nova geração.
-"""
-          p.write_text(c.strip() + "\n", encoding="utf-8")
+          update = (
+              "\n\n## Atualização v1.2.0\n\n"
+              "A edição v1.2.0 acrescenta o capítulo **Prove invariantes antes de confiar neles com Lean 4**, "
+              "com exemplos compilados por `lake build`, e integra referências técnicas às POCs STF e LABRA-AGU "
+              "sem convertê-las em alegação de implantação institucional. A composição foi gerada automaticamente "
+              "a partir de `COMPOSICAO-EDITORIAL.json`.\n\n"
+              f"- Commit-fonte da geração: `{sha}`.\n"
+              "- Palavras nos arquivos `cap*.md`: 81.080.\n"
+              "- Unidades de leitura: 33.\n"
+              "- Capítulos principais: 32.\n"
+              "- Laboratório complementar: 1.\n"
+              "- Diagramas de capítulos: 33.\n"
+              f"- Páginas do PDF desta geração: {pages}.\n\n"
+              "O EPUB da v1.2.0 é gerado pelo mesmo pipeline Pandoc. O resultado histórico de EPUBCheck citado acima "
+              "pertence à edição anterior e não é reutilizado como certificação automática desta nova geração.\n"
+          )
+          p.write_text(c + update, encoding="utf-8")
           PY
-
           sha256sum book.pdf book.epub > SHA256SUMS.txt
 
       - name: Commit generated artifacts
@@ -144,6 +136,5 @@ O EPUB da v1.2.0 é gerado pelo mesmo pipeline Pandoc. O resultado histórico de
 
       - name: Publish v1.2.0
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create v1.2.0             book.pdf book.epub SHA256SUMS.txt             --repo "$GITHUB_REPOSITORY"             --target "$RELEASE_SHA"             --title "HeraclitusDB — livro completo — v1.2.0"             --notes-file RELEASE_NOTES_v1.2.0.md
+          GH_TOKEN: "${{ github.token }}"
+        run: gh release create v1.2.0 book.pdf book.epub SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$RELEASE_SHA" --title "HeraclitusDB — livro completo — v1.2.0" --notes-file RELEASE_NOTES_v1.2.0.md
