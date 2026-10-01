@@ -13,6 +13,7 @@ Este arquivo é um índice auxiliar de estudo. As explicações completas e as r
 | David Hume | Filósofo e historiador; experiência, indução e inferência causal | [Texto e referências](cap07.md) |
 | Jim Gray | Cientista da computação; processamento transacional e recuperação | [Texto e referências](cap08.md) |
 | Ralph Merkle | Pesquisador de criptografia; autenticação e árvores de hashes | [Texto e referências](cap09.md) |
+| Leonardo de Moura | Cientista da computação; criador do Lean e pesquisador de raciocínio automatizado | [Texto e referências](cap32.md) |
 | Diego Ongaro | Pesquisador; desenvolvimento e explicação do algoritmo Raft | [Texto e referências](cap11.md) |
 | John Ousterhout | Professor e pesquisador de sistemas; coautor do trabalho sobre Raft | [Texto e referências](cap11.md) |
 | Richard T. Snodgrass | Pesquisador; bancos temporais e aplicações orientadas ao tempo | [Texto e referências](cap12.md) |
@@ -69,6 +70,10 @@ Cada passagem define os conceitos em português e os relaciona ao processo fict�
 ### Verifique inclusão com uma raiz de confiança
 
 [Explicação no capítulo](cap09.md). folha, nó interno, raiz, prova de inclusão, colisão, Hash.
+
+### Prove invariantes antes de confiar neles com Lean 4
+
+[Explicação no capítulo](cap32.md). Lean 4, teoria de tipos dependentes, proposição, prova, kernel, teorema, refinamento, invariante, Lake, formalização.
 
 ### Escolha CPU e GPU com medidas reproduzíveis
 
