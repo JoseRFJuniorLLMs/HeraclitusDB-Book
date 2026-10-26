@@ -1,15 +1,13 @@
 # Corrija informações sem apagar o que foi registrado
 
-Gotardo chegou ao laboratório com uma borracha enorme, dessas que parecem compradas para corrigir o ano inteiro. Colocou-a ao lado da pasta de `P-2026-001` e avisou que era um recurso dramático; as correções seriam no modelo, não no papel. O protocolo tinha Pessoa A, Pessoa A, onde deveria informar Pessoa B, Pessoa B. A tentação era trocar o nome e seguir. Só havia um incômodo: uma aprovação já havia usado a versão anterior.
+Gotardo trouxe uma borracha descomunal para a reunião. Fred motinha quis fotografá-la ao lado do processo; Velho Satanico pediu que a mantivessem longe do servidor. No protocolo de `P-2026-001`, constava Pessoa A. Uma retificação posterior indicava Pessoa B. A tela precisava apresentar o valor aceito, mas a pasta não podia fingir que o primeiro registro jamais existira.
 
-— Se eu apagar, quem explica aquela aprovação? — perguntou ela.
+— Então não vamos apagar o erro? — perguntou Fred.
+— Vamos corrigi-lo sem apagar a prova da correção — respondeu Gotardo.
 
-Velho Satanico afastou a borracha do teclado. Havia ferramentas que era melhor manter fora do alcance do administrador.
+Esmyke separou fato registrado, afirmação sobre o mundo e estado calculado. Kleber Giordani acrescentou outra distinção: preservar bytes não torna a afirmação verdadeira. Uma retificação deve ter origem, motivo, identidade, instante de registro e regras de aceitação. Se houver supersessão, o vínculo com o conteúdo anterior precisa continuar inteligível.
 
-A tela atual precisa mostrar Pessoa B quando a retificação for aceita. Preservar o protocolo de Pessoa A não significa mantê-la como beneficiária atual: significa conservar a informação que existia antes e explicar a correção. A aprovação continua ligada à versão analisada. Kleber Giordani poderá distinguir um erro inicial corrigido de uma alteração posterior sem autorização. A operação anda; o passado continua examinável.
-
-O desafio exige mais do que trocar uma atualização por uma inserção. Precisamos modelar o significado da correção, identificar o registro afetado, preservar a origem e definir qual regra produz o estado atual. Também precisamos distinguir validade no mundo e momento de conhecimento pelo sistema. Uma correção recebida hoje pode informar que o beneficiário válido desde ontem era Pessoa B. Os dois tempos respondem a perguntas diferentes.
-
+Há uma honestidade difícil na arquitetura imutável: admitir que o sistema aprendeu algo novo sem reescrever a própria biografia. O capítulo mostra como construir essa honestidade de maneira operacional. A borracha fica na mesa como lembrete de que corrigir não é o mesmo que fazer desaparecer.
 
 ## A correção como parte da memória administrativa
 
@@ -102,11 +100,13 @@ Um segundo modo de falha ocorre quando a retificação cita um evento inexistent
 
 ## Exercício de duas perguntas temporais
 
-Kleber Giordani faz duas perguntas para o exercício. O protocolo com Pessoa A, Pessoa A, entra no dia 1; a aprovação, no dia 2; a retificação para Pessoa B, Pessoa B, chega no dia 3 e declara validade desde o dia 1; o agente lê a retificação e recomenda continuidade no dia 4. Quem aparece numa consulta ao conhecimento do sistema no dia 2? E numa consulta à validade do dia 1 com conhecimento do dia 4? Escreva os dois rótulos antes de escolher as respostas.
+Kleber Giordani faz duas perguntas para o exercício. Nesta variação temporal, o protocolo de Pessoa A entra no dia 1; a aprovação, no dia 2; a retificação para Pessoa B chega no dia 3 e declara validade desde o dia 1; o agente lê a retificação e recomenda continuidade no dia 4. Quem aparece numa consulta ao conhecimento do sistema no dia 2? E numa consulta à validade do dia 1 com conhecimento do dia 4? Escreva os dois rótulos antes de escolher as respostas.
 
 **Resposta comentada.** Na primeira consulta, Pessoa A era a informação conhecida antes da retificação. Na segunda, a regra do exemplo reconhece Pessoa B como válido desde o dia 1. A diferença não é contradição. São recortes em dois eixos. A aprovação do dia 2 continua ligada ao protocolo que analisou. A recomendação do dia 4 pode citar a retificação. Para evitar ambiguidades, a interface precisa indicar o eixo temporal solicitado e o limite de conhecimento usado.
 
 O exercício revela que uma única consulta chamada histórico pode esconder semânticas diferentes. A equipe deve nomear as perguntas e documentar as respostas. Também precisa estabelecer como intervalos sobrepostos serão tratados. Se duas fontes informam validade conflitante, o banco pode preservar ambas, mas a projeção requer uma política. Não devemos usar a ordem física de admissão para apagar automaticamente a existência do conflito.
+
+Gotardo guardou a borracha na gaveta. O erro continuava documentado, a correção podia produzir efeito e o sistema deixava claro que essas duas coisas não eram contraditórias. Fred motinha escreveu uma nota acima do botão de editar: “Uma versão nova não absolve uma versão antiga de ter existido”.
 
 ## Referências e limites
 

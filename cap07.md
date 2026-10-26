@@ -1,19 +1,14 @@
 # Registre dependências sem confundir declaração e causa
 
-Fred motinha desenhou tantas setas no quadro que `P-2026-001` parecia ligado até ao pedido de manutenção do projetor. Kleber Giordani escolheu uma delas:
+Fred motinha desenhou tantas setas entre os documentos de `P-2026-001` que uma delas acabou apontando para o chamado da impressora. Kleber Giordani escolheu a mais vistosa.
 
-— Esta seta quer dizer o quê?
+— O que esta seta afirma?
+— Que há relação.
+— Relação de quê, e segundo quem?
 
-— Que tem relação.
+O protocolo precedia a aprovação, mas preceder não era o mesmo que causá-la. O agente havia lido alguns documentos, ignorado outros e produzido uma recomendação. Gotardo queria identificar quais peças entraram na análise; Esmyke precisava representar dependências sem fabricar certezas. Velho Satanico lembrou que um grafo sem origem de arestas é apenas uma coleção elegante de palpites.
 
-— Qual relação?
-
-O agente havia recomendado continuidade. Protocolo, retificação e aprovação estavam no histórico, mas quais deles haviam alimentado a recomendação? “Tem relação” não respondia. Dois acontecimentos podiam estar próximos no tempo; um documento antigo podia ter sido decisivo; uma entrada podia ter sido lida sem aparecer na resposta final. Esmyke apagou uma seta e começou pela legenda.
-
-A recomendação pode referenciar os episódios declarados como entradas. No HeraclitusDB, `Episode` oferece o vetor `parents`, literalmente “pais”, e o índice de grafo deriva adjacências dessas referências. Isso permite percorrer uma história de proveniência. Gotardo não deixa o parentesco enganar a leitura: são vínculos técnicos declarados por uma integração. Precisamos de controles adicionais para avaliar se estão corretos e completos.
-
-Este capítulo evita a frase causalidade provada pelo grafo. O grafo registra relações cuja semântica precisa ser definida. Elas podem representar entrada usada, resposta a mensagem, correção ou autorização. Um mesmo campo de pais pode carregar dependências diferentes conforme o contrato. Para interpretar corretamente uma cadeia, precisamos conhecer esse contrato e as condições em que as referências foram capturadas.
-
+Este capítulo transforma o desenho em contrato. Pais declarados, identidades estáveis e restrições de aciclicidade podem registrar relações específicas. Não transformam automaticamente correlação em causalidade verdadeira. O rio reúne afluentes; uma auditoria precisa saber de qual margem partiu cada ligação e qual evidência permite segui-la de volta.
 
 ## Hume e o cuidado ao falar em causa
 
@@ -123,6 +118,8 @@ No exercício, Kleber Giordani pede ancestrais da decisão com profundidade um. 
 **Resposta comentada.** A consulta mostra os pais diretos declarados da decisão dentro do limite escolhido. A ausência do protocolo não significa ausência de relação; ele está além da profundidade consultada. Os hashes ajudam a conferir identidades sob referências confiáveis, mas não provam que as relações sejam completas ou que a decisão esteja correta. O relatório deve indicar profundidade, escopo, referências não resolvidas e semântica das relações.
 
 Se o objetivo é verificar a entrada do protocolo, a consulta precisa ampliar o recorte ou seguir a retificação explicitamente. Se o objetivo é avaliar o agente, também precisamos do conteúdo apresentado e da política aplicada. O exercício mostra como a pergunta orienta a travessia. Não basta imprimir um grafo e chamar toda análise subsequente de automática.
+
+A seta para o chamado da impressora desapareceu. Não porque impressoras fossem irrelevantes, mas porque ninguém conseguia justificar sua participação na decisão. Kleber Giordani aceitou menos arestas e mais significado. Gotardo, finalmente, conseguiu seguir um caminho sem tropeçar numa relação inventada.
 
 ## Referências e limites da leitura
 

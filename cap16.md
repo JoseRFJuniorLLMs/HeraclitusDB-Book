@@ -1,9 +1,10 @@
 # Hume e a execução de expressões sobre colunas
 
-Fred motinha chegou com um slide: compilar para acelerar. Esmyke perguntou o que ele havia cronometrado. Ele contou desde abrir o arquivo até terminar o café. No laboratório fictício, a auditoria de P-2026-001 cresceu e passou a comparar muitos processos; uma expressão repetida por linha pode custar tempo de interpretação. Mas precisamos separar leitura, materialização, planejamento e execução. Se carregar o disco domina o trabalho, compilar o filtro não faz as pastas chegarem mais depressa.
+Fred motinha chegou com uma solução embrulhada numa sigla: JIT. Esmyke perguntou qual expressão precisava ficar mais rápida. Ele mostrou um cronômetro que começara antes do café. Velho Satanico quis uma medida que pudesse repetir sem depender do tamanho da xícara.
 
-Hume reúne componentes de representação intermediária e execução. Vamos acompanhar uma expressão até sua avaliação, com Esmyke examinando entradas e Kleber Giordani conferindo se os resultados permanecem iguais. Algumas partes estão implementadas, outras dependem de opção de compilação e outras pertencem ao desenho de arquitetura. Velho Satanico deixa uma cadeira para cada estágio: ter um compilador disponível não significa que toda consulta SQL ou de grafo passe automaticamente por ele.
+Na análise de muitos processos semelhantes a `P-2026-001`, expressões sobre colunas podem custar caro quando interpretadas linha por linha. Compilar ou especializar caminhos de execução é uma possibilidade, não uma garantia de ganho. Gotardo perguntou se o resultado mudaria; Kleber Giordani pediu testes para tipos, valores nulos, falhas e fronteiras de memória. A velocidade que altera o significado da pergunta não é otimização.
 
+David Hume entra como inspiração para desconfiar de inferências apressadas; o motor de expressões precisa, por sua vez, de contratos exatos. Da árvore sintática ao código executável, o capítulo acompanha as transformações e seus riscos. Uma máquina pode produzir a resposta em menos tempo. Ainda cabe à engenharia provar que produziu a mesma resposta.
 
 ## Hume como referência intelectual e nome de componente
 
@@ -15,7 +16,7 @@ Graydon Hoare é um programador responsável pelo projeto e pela implementação
 
 Esmyke traduz a família de siglas antes de desenhar o filtro. **AST**, *Abstract Syntax Tree*, é a árvore de sintaxe abstrata: representa a estrutura da expressão. **IR**, *Intermediate Representation*, é uma forma intermediária entre análise e execução. **JIT**, *Just-In-Time*, compila durante a execução do sistema. **ABI**, *Application Binary Interface*, define a conversa em nível binário, incluindo passagem de argumentos e representação dos valores. Fred motinha já tem quatro siglas; agora precisa saber quem faz cada trabalho.
 
-Beneficiário igual a Pessoa B, rótulo técnico de Pessoa B no nosso elenco fictício, é uma comparação cujo significado uma AST pode representar. Esse exemplo conceitual não afirma suporte a texto na IR numérica descrita adiante. Uma IR organiza operações; um caminho JIT pode gerar código executável para o conjunto suportado. Kleber Giordani pede o campo da versão histórica adequada. Nenhum compilador escolhe isso sozinho: o planejamento precisa fornecer entradas, tipos e recortes corretos.
+Comparar o campo de beneficiário com o rótulo fictício Pessoa B é uma operação cujo significado uma AST pode representar. Esse exemplo conceitual não afirma suporte a texto na IR numérica descrita adiante. Uma IR organiza operações; um caminho JIT pode gerar código executável para o conjunto suportado. Kleber Giordani pede o campo da versão histórica adequada. Nenhum compilador escolhe isso sozinho: o planejamento precisa fornecer entradas, tipos e recortes corretos.
 
 ## Por que representar uma expressão
 
@@ -115,6 +116,8 @@ Também precisamos considerar fronteiras de confiança da expressão. Uma IR con
 Uma decisão técnica de habilitar JIT deve combinar equivalência, custo de compilação, custo de reutilização e comportamento sob carga. O conjunto de expressões deve ser representativo do uso. Um filtro numérico favorável não representa joins ou travessias. O relatório deve dizer quais operações participaram, como os dados foram preparados e onde começa a medição.
 
 Fred motinha corrige o slide: agora mostra a expressão, os tipos suportados, o custo de compilação e o percurso realmente usado. Hume continua interessante como conjunto de mecanismos estudáveis e integráveis, e suas fronteiras ficaram compreensíveis. SSA organiza dependências; kernels colunares executam partes do trabalho; integração e medição mostram seu alcance no serviço. Kleber Giordani consegue avaliar a proposta sem precisar aceitar que um filtro resolveu, sozinho, todo o desempenho da auditoria.
+
+O cronômetro finalmente começou e terminou no lugar certo. Fred motinha ganhou velocidade onde havia um gargalo real; Kleber Giordani ganhou testes que protegiam o significado da resposta. Esmyke lembrou que a melhor otimização é aquela cuja equivalência pode ser demonstrada, não anunciada.
 
 ## Fontes e limites da implementação
 

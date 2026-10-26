@@ -1,9 +1,10 @@
 # Integridade criptográfica e confiança institucional
 
-Kleber Giordani abriu uma caixa de arquivo do laboratório fictício e encontrou o pacote de P-2026-001. Fred motinha havia conservado o documento, o hash e um bilhete: “Conferido, pode confiar”. O hash ainda coincidia com o valor ao lado. — E se alguém trocou os dois? — perguntou ela. Velho Satanico leu o bilhete: — A confiança envelheceu melhor que a documentação. A cena, imaginada anos depois da decisão, reúne as perguntas deste capítulo: como ligar bytes, identidade, tempo, âncoras de confiança e custódia? O arquivo presente precisa de uma história verificável do compromisso que se desejava preservar.
+Kleber Giordani encontrou no arquivo um documento, seu hash e um bilhete de Fred motinha: “Conferido; pode confiar”. O resumo coincidia. Velho Satanico perguntou se o bilhete também fora assinado. Gotardo perguntou quem havia recebido o original. Esmyke perguntou qual parte da cadeia de custódia podia ser demonstrada sem pedir fé ao leitor.
 
-A equipe examina engenharia de evidência. Assinatura, carimbo e armazenamento protegido podem sustentar verificações técnicas; adequação institucional também depende de coleta, autorização, documentação, gestão de chaves, privacidade e avaliação competente. Gotardo lembra a distinção pelo trabalho de protocolo: receber e preservar corretamente um papel não confirma tudo o que foi escrito nele. A criptografia pode proteger com rigor uma declaração incorreta. A conformidade jurídica e a verdade material continuam tendo perguntas e responsáveis próprios.
+Um compromisso criptográfico relaciona determinado conteúdo a um valor verificável. Uma assinatura liga esse compromisso a uma chave sob premissas de identidade e custódia. Um carimbo temporal pode acrescentar uma afirmação sobre tempo. Nenhum desses mecanismos, isolado, prova que a decisão administrativa era justa ou que o documento inicial dizia a verdade.
 
+O capítulo trata o caso fictício de `P-2026-001` como laboratório de limites. HSM, gestão de chaves e referências a infraestrutura institucional são requisitos e arquiteturas a examinar, não selos automáticos de conformidade. A força de uma evidência está também no que ela declara não cobrir. Quando o pacote sair desta sala, outra pessoa deverá poder refazer a verificação sem depender do carisma de Fred nem do bilhete na capa.
 
 ## A confiança possui uma história além dos bytes
 
@@ -69,7 +70,7 @@ verificar_revogacao(token, material_offline)
 guardar_recibo_verificado(token)
 ```
 
-Guardar a resposta antes de verificar pode servir à coleta de material bruto. O estado precisa continuar explicitamente “não verificado”. Gotardo separa uma pasta de recebidos e outra de conferidos: o cuidado que ela já usa no protocolo também evita promover bytes brutos a evidência confiável. Aplicação e exportador devem tornar os estados distinguíveis para quem revisa. A presença de um token no pacote não comprova que todas as checagens foram concluídas.
+Guardar a resposta antes de verificar pode servir à coleta de material bruto. O estado precisa continuar explicitamente “não verificado”. Gotardo separa uma pasta de recebidos e outra de conferidos: o cuidado que Gotardo já adota no protocolo também evita promover bytes brutos a evidência confiável. Aplicação e exportador devem tornar os estados distinguíveis para quem revisa. A presença de um token no pacote não comprova que todas as checagens foram concluídas.
 
 ## Âncoras de confiança e ICP-Brasil
 
@@ -110,6 +111,8 @@ No exercício, Kleber Giordani recebe o pacote de P-2026-001 com assinatura vál
 O material é demonstração técnica de desenvolvimento sob as chaves sintéticas conhecidas. A conclusão institucional está além do que foi verificado. Âncoras ausentes e revogação exigida sem consulta impedem completar a verificação pretendida. O relatório identifica o backend, lista checagens realizadas e marca as incompletas. Kleber Giordani retira a alegação indevida, sem jogar fora o experimento. Trocar a etiqueta pode corrigir o relato; completar a integração é um trabalho adicional.
 
 A qualificação requer âncoras oficiais conferidas, backend concreto quando HSM for requisito, interoperabilidade validada com ACT e preservação do material de confiança. Custódia e privacidade entram no procedimento real. Mesmo então, a conclusão se limita a compromissos, identidades e instantes verificados. A verdade do conteúdo e a correção jurídica de uma decisão exigem avaliação própria. Gotardo fecha a caixa com um registro melhor do que o antigo bilhete: quem verificou, o que verificou e o que ainda ficou pendente.
+
+No arquivo, o bilhete “pode confiar” foi substituído por referências, assinaturas verificáveis e ressalvas proporcionais. Velho Satanico aprovou a melhora do papel. Kleber Giordani lembrou que um sistema confiável não dispensa a instituição de decidir em quem, e sob quais condições, deposita confiança.
 
 ## Fontes
 

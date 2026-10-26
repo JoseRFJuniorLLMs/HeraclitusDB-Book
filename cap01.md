@@ -1,15 +1,12 @@
 # Compare bancos pelo contrato que precisam cumprir
 
-Fred motinha chegou com três alternativas no mesmo slide: PostgreSQL, MongoDB e HeraclitusDB. Havia setas, cores e uma palavra “modernização” que ocupava quase um quarto da tela. Velho Satanico perguntou qual era o defeito. Fred motinha respondeu que o futuro era orientado a documentos. Gotardo ergueu a pasta de `P-2026-001`:
+Fred motinha anunciou a revolução dos bancos de dados com três logotipos e uma seta apontando para a palavra MODERNO. Velho Satanico, que já enterrara tecnologias anunciadas como imortais, pediu apenas uma coisa: a definição do problema. Gotardo levantou a pasta de `P-2026-001`.
 
-— O meu problema de ontem continua orientado à pergunta da Kleber Giordani.
+— Quero abrir a situação atual e também explicar cada correção que nos trouxe até ela.
 
-Era preciso consultar a situação depressa, guardar as versões, comprovar integridade ou fazer as três coisas? Enquanto ninguém separasse essas necessidades, a comparação só escolheria qual logotipo ficava maior no slide.
+O silêncio desfez a seta. Esmyke escreveu dois requisitos no quadro: resposta operacional rápida e história reconstruível. Kleber Giordani acrescentou um terceiro: evidência verificável sob um modelo claro de confiança. PostgreSQL, MongoDB, grafos e HeraclitusDB não existem para disputar um concurso de nomes; fazem promessas diferentes, com custos, garantias e maneiras distintas de implementá-las.
 
-Esmyke escreveu o percurso no quadro: protocolo com Pessoa A, identificada como Pessoa A; retificação para Pessoa B, Pessoa B; aprovação de uma versão; recomendação do agente. A ferramenta deve responder ao contrato desse percurso. Mostrar a beneficiária atual é uma tarefa. Explicar as entradas da aprovação anterior é outra. Exportar uma prova verificável acrescenta representação, referência de confiança e procedimento de conferência. As três podem conviver, mas precisam ser pedidas pelo nome.
-
-Este capítulo examina as diferenças sem atribuir intenções a produtos. PostgreSQL e MongoDB não prometem que qualquer aplicação, com qualquer configuração, preservará toda a história. HeraclitusDB também não torna uma declaração verdadeira apenas por armazená-la. Cada sistema oferece mecanismos. A arquitetura da aplicação determina como esses mecanismos cumprem um contrato de negócio, e a operação determina se o contrato permanece válido durante falhas.
-
+A pergunta do capítulo não é qual banco vence uma guerra imaginária. É o que deve ser demonstrado para que uma decisão de arquitetura seja defensável. A cada tecnologia, a equipe pedirá o mesmo percurso: registrar Pessoa A, receber a retificação para Pessoa B, identificar a versão considerada na aprovação e recuperar uma explicação depois da falha. A ferramenta que não cumpre o contrato não se salva com o adjetivo “novo”.
 
 ## Codd e a separação entre dados e armazenamento
 
@@ -124,6 +121,8 @@ Fred motinha reescreve sua proposta: a tela de `P-2026-001` precisa responder de
 **Resposta comentada.** A ausência de retenção histórica pelo MVCC, isoladamente, não exige substituição completa. Uma alternativa é manter o sistema operacional, registrar acontecimentos de domínio de modo transacional e publicá-los para uma camada de preservação. A decisão do agente deve citar os registros efetivamente consumidos. Os riscos incluem atraso de publicação, duplicação e divergência de identificadores. Se a equipe não consegue controlar essa fronteira, tornar o log a fonte principal pode ser uma escolha melhor, mas exige refazer consultas e regras de consistência.
 
 A resposta deve incluir critérios de verificação. Podemos pedir uma demonstração com protocolo, aprovação e retificação concorrentes. Podemos inspecionar os recibos e as entradas do agente. Podemos simular indisponibilidade do publicador e observar se a situação é comunicada. Esses são ensaios propostos para a arquitetura, não testes executados nesta revisão. Eles ajudam a transformar uma preferência por ferramenta em uma decisão justificável.
+
+Velho Satanico retirou os logotipos da mesa e deixou apenas a lista de requisitos. Fred motinha ainda preferia uma tecnologia; agora sabia dizer por quê e em que condições mudaria de opinião. Gotardo não precisava de uma vencedora universal. Precisava de uma solução que respondesse às perguntas do processo.
 
 ## Referências e escopo verificável
 

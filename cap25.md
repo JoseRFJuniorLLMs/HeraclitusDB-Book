@@ -1,9 +1,10 @@
 # Do evento ao incidente com o Sentinel
 
-O telefone de Esmyke vibrou três vezes durante o almoço da equipe fictícia: consulta fora do padrão, tentativa de trocar beneficiário, chamada negada. Fred motinha juntou os alertas num slide intitulado “Incidente”. Gotardo perguntou se a consulta incomum era a migração que ela havia autorizado de manhã. O processo sintético P-2026-001 tinha sinais que mereciam ser relacionados, com proveniência, hipótese e política de resposta. O Sentinel organiza esse percurso como plano de derivação sobre eventos canônicos. Entre detectar e executar existe uma fronteira que três notificações no celular não atravessam sozinhas.
+O telefone de Esmyke vibrou três vezes durante o almoço: leitura incomum, tentativa de retificação, ação negada. Fred motinha reuniu os alertas num slide e anunciou um incidente. Gotardo lembrou que autorizara uma migração naquela manhã. Kleber Giordani perguntou qual das três ocorrências era anômala e qual era apenas barulhenta.
 
-O README de `heraclitus-sentinel` descreve normalização, regras, referência comportamental, correlação, investigação assistida e política determinística. São componentes e fases concretos. **Providers**, fornecedores dos serviços chamados, credenciais e executores reais ainda dependem do **host**, ambiente que integra o componente. **Dry run** é execução de ensaio, sem o efeito real previsto. O texto distingue esses ensaios e executores de teste dos adaptadores de produção. Esmyke confere a ligação de cada fase antes de prometer que a ferramenta já responde autonomamente por toda a infraestrutura.
+Velho Satanico olhou o progresso do processamento. O evento mais recente de `P-2026-001` ainda não havia chegado à projeção que alimentava o painel. Esmyke explicou que o Sentinel trabalha sobre observações com posição e defasagem próprias; uma ausência momentânea na interface não é necessariamente ausência de fato. Fred apagou o título “Incidente resolvido” antes que se tornasse uma promessa.
 
+A segurança operacional vive entre evidência, hipótese e resposta. Correlação não equivale a causalidade; alerta não equivale a ataque confirmado; proposta de contenção não equivale a contenção executada. O capítulo acompanha como transformar sinais em casos, registrar decisões e verificar o efeito das ações. O rio traz ruído e acontecimentos relevantes. O Sentinel precisa dizer o que observou e até onde conseguiu acompanhar a corrente.
 
 ## A detecção que precisa conduzir a uma decisão
 
@@ -110,6 +111,8 @@ O exercício começa quando o Sentinel relaciona três eventos de P-2026-001 e o
 Podemos relatar derivação de incidente, proposta, decisão e execução simulada. O executor não alterou infraestrutura real. O relatório identifica essa condição e conserva política e evidência utilizadas. Proteção efetiva dependeria de adaptador qualificado, credenciais restritas, topologia e pós-condição observada. Aprovar é requisito do fluxo; o efeito precisa de sua própria prova. Fred motinha mantém o chamado aberto com a tarefa correta, sem jogar fora o valor do ensaio.
 
 O avanço começa com ação reversível de laboratório, destino idempotente e observações antes e depois. Depois vêm falha de resposta e reconciliação, antes de considerar piloto limitado. A investigação pode produzir bons registros mesmo quando a resposta continua simulada. Para discutir quanto confiar nesses registros ao longo do tempo, a equipe segue agora para chaves, carimbos e âncoras de confiança.
+
+O almoço terminou sem que todos os alertas virassem incidentes. Fred motinha ganhou um painel menos dramático; Kleber Giordani, uma trilha de decisões; Gotardo, uma explicação para a anomalia legítima. O Sentinel não precisava adivinhar o futuro. Precisava tornar seu próprio julgamento examinável.
 
 ## Fontes
 

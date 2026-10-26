@@ -1,13 +1,10 @@
 # Reconstrua o estado com eventos e projeções
 
-Na primeira tentativa, Fred motinha sugeriu reler toda a história de `P-2026-001` a cada abertura da tela. Na segunda, sugeriu guardar só a última linha. Gotardo pediu a rapidez da segunda sem perder a explicação da primeira. Velho Satanico chamou aquilo de um requisito razoável, o que surpreendeu Fred motinha mais do que uma recusa.
+Fred motinha propôs duas soluções para a tela de `P-2026-001`: reler tudo a cada consulta, ou guardar apenas a última situação. A primeira era lenta; a segunda esquecia o caminho. Gotardo queria uma tela ágil sem perder o processo que a sustentava. Velho Satanico chamou isso de requisito e não de milagre, o que deixou Fred desconfiado.
 
-Esmyke mostrou o caminho: conservar protocolo, retificação, aprovação e decisão como acontecimentos, e calcular uma representação própria para consulta. Essa representação é a **projeção**. Ela pode ser salva e atualizada sem fazer a tela atravessar todo o histórico a cada visita.
+Esmyke pôs quatro cartões no quadro: protocolo, retificação, aprovação e parecer automatizado. A cada cartão, aplicou uma regra para produzir uma nova visão. Kleber Giordani voltou ao primeiro e pediu o mesmo resultado. Se a reconstrução dependesse de humor, ordem casual ou serviço externo não versionado, a reprodução seria uma encenação, não uma garantia.
 
-A fonte preserva os acontecimentos; a projeção aplica regras e produz o estado de leitura. Dá para indexá-la e atualizá-la incrementalmente, incorporando só o que chegou depois. Sua eficiência não muda o papel da história. Para reconstruí-la, porém, precisamos conservar regras, versões e referências. Velho Satanico gosta de separar a receita do prato; só lembra que a receita também precisa estar legível quando outra pessoa assumir a cozinha.
-
-Neste capítulo, trataremos _event sourcing_ como uma escolha arquitetural com benefícios e custos. Não é obrigatório para todo domínio. Ele pode facilitar evolução e investigação quando acontecimentos são importantes. Também introduz desafios de concorrência, idempotência, atraso e migração. Uma aplicação que registra eventos genéricos sem contexto pode continuar incapaz de explicar suas decisões. A qualidade da modelagem permanece central.
-
+Essa é a ideia das projeções: o histórico como fonte escolhida, o estado como cálculo útil. Mas o cálculo também tem história — versões de regra, marcos de progresso e possíveis efeitos colaterais. Quando a máquina cai entre gravar estado e anotar progresso, a equipe precisa saber como retomar. Reaplicar não pode inventar um novo acontecimento só porque o servidor teve uma manhã ruim.
 
 ## A reconstrução como execução de uma interpretação
 
@@ -49,7 +46,7 @@ O mesmo cuidado vale para agentes. Reexecutar um modelo sobre as entradas antiga
 
 ## Controle repetição com identidade estável
 
-Gotardo envia a retificação. A conexão cai antes de devolver a confirmação. Ela clica de novo; Fred motinha sugere mais um clique “para garantir”. Esmyke interrompe a sequência. O cliente desconhece se a primeira tentativa foi aceita. Se cada tentativa criar um acontecimento novo, a história parecerá ter várias retificações; se houver contador ou notificação, o efeito poderá repetir também. Precisamos de uma identidade estável para a operação lógica antes de transformar impaciência em dado.
+Gotardo envia a retificação. A conexão cai antes de devolver a confirmação. Gotardo clica de novo; Fred motinha sugere mais um clique “para garantir”. Esmyke interrompe a sequência. O cliente desconhece se a primeira tentativa foi aceita. Se cada tentativa criar um acontecimento novo, a história parecerá ter várias retificações; se houver contador ou notificação, o efeito poderá repetir também. Precisamos de uma identidade estável para a operação lógica antes de transformar impaciência em dado.
 
 **Idempotência** é a propriedade que permite repetir uma operação sob o contrato definido sem produzir efeito adicional além da primeira aplicação. Velho Satanico oferece a versão de mesa: pedir a mesma ficha duas vezes não deveria criar dois processos. Isso não significa apagar mensagens parecidas. Duas retificações legítimas podem ter conteúdo igual. A fonte conserva uma identidade entre tentativas da mesma operação e usa outra identidade para uma nova. O texto semelhante não decide sozinho se houve repetição.
 
@@ -116,6 +113,8 @@ Gotardo envia a mesma retificação, com a mesma identidade, depois de um **time
 **Resposta comentada.** A ingestão deve reconhecer a mesma operação conforme seu contrato, ou preservar claramente a duplicação quando a responsabilidade estiver na origem. A projeção deve evitar aplicar duas vezes o mesmo registro se suas entregas podem repetir. A reconstrução deve calcular o estado, sem reenviar efeitos externos. Uma notificação pendente exige procedimento próprio e chave estável no destino. O problema precisa ser resolvido em cada fronteira relevante, não com uma única palavra no desenho.
 
 Se duas mensagens têm a mesma identidade e conteúdos distintos, há conflito, não repetição equivalente. Se duas operações novas têm conteúdos iguais, podem ser ambas legítimas. A resposta correta preserva essas diferenças. O exercício é conceitual e não relata uma suíte executada neste capítulo.
+
+Fred motinha ainda gostava da rapidez da tela atual; Velho Satanico ainda gostava da história inteira. A projeção mostrou que nenhum dos dois precisava abandonar a própria preocupação. O compromisso era conservar a regra e o progresso que ligavam uma coisa à outra.
 
 ## Referências e limites de implementação
 

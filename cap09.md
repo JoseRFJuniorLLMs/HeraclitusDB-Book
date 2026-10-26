@@ -1,23 +1,18 @@
 # Verifique inclusão com uma raiz de confiança
 
-Fred motinha levou a Kleber Giordani um arquivo de aprovação, um hash e a satisfação de quem havia descoberto uma conferência objetiva. Recalculou o valor: igual. Kleber Giordani perguntou de onde viera a referência.
+Fred motinha entregou um documento, um hash e a expressão satisfeita de quem trouxera a verdade num envelope. Kleber Giordani recalculou o resumo: coincidiu. Depois fez a pergunta que cabia atrás da folha.
 
-— Do mesmo pacote.
+— Quem garantiu que o valor de comparação era o valor confiável?
 
-— E quem troca o arquivo consegue trocar o pacote?
+Velho Satanico observou que um invasor capaz de trocar o documento e o resumo poderia produzir outra coincidência perfeita. Esmyke desenhou as folhas de uma árvore de Merkle e suas ligações até uma raiz. Gotardo pediu um jeito de verificar um registro de `P-2026-001` sem transportar o arquivo inteiro. A prova de inclusão nasceu dessa exigência concreta, mas seu significado continuou dependendo da raiz que o verificador já aceitava.
 
-O silêncio era conhecido; a equipe já o havia encontrado no primeiro capítulo. Em `P-2026-001`, conferir que os bytes correspondem ao valor informado é útil. Para detectar substituição histórica, ainda precisamos saber por que aceitamos aquele valor como referência.
-
-Uma **árvore de Merkle** organiza identidades de muitos registros e permite produzir provas de inclusão relativamente pequenas. Com uma prova, verificamos que uma folha participa da raiz escolhida sob as regras da árvore. A raiz, porém, precisa vir de uma referência confiável: outro sistema, uma assinatura ou um procedimento de publicação com premissas conhecidas. Se o mesmo adversário puder substituir conjunto e raiz, pode entregar outro conjunto perfeitamente consistente. A conta confere; a pergunta histórica continua aberta.
-
-Este capítulo explica o mecanismo e seus limites com os acontecimentos do processo sintético. Vamos separar identidade de conteúdo, inclusão, autenticidade da referência e significado do registro. Essa separação permite verificar o que a matemática realmente sustenta e evita transformar uma prova de bytes em conclusão sobre intenção, autorização ou verdade no mundo.
-
+Não há mágica no hash. Há propriedades criptográficas, formatos exatos, limites de confiança e a necessidade de preservar ou publicar um compromisso por um canal independente. Uma prova pode demonstrar inclusão num conjunto comprometido; não prova, por si só, que a declaração incluída seja verdadeira. O livro precisa dessa diferença para não transformar segurança em superstição com equações.
 
 ## Ralph Merkle e compromissos com muitos registros
 
 Ralph Merkle é um cientista da computação e pesquisador de criptografia. Sua pesquisa contribuiu para a criptografia de chave pública e para estruturas de autenticação baseadas em hashes. Sua tese de Stanford, de 1979, é uma referência histórica para esses trabalhos. A árvore que leva seu nome é importante porque permite relacionar um item a um compromisso resumido sobre muitos itens sem enviar o conjunto inteiro. [Tese de Merkle — Secrecy, Authentication, and Public Key Systems](https://www.ralphmerkle.com/papers/Thesis1979.pdf), acesso em 1 out. 2026.
 
-Gotardo dispensa a excursão às moedas digitais: seu problema já é suficientemente interessante. Ela quer mostrar que a aprovação participa do conjunto representado por uma raiz conhecida. A estrutura oferece essa prova sobre representação e conjunto. A confiança na origem da raiz continua como responsabilidade adicional. É essa divisão que interessa ao livro de processos.
+Gotardo dispensa a excursão às moedas digitais: seu problema já é suficientemente interessante. Gotardo quer mostrar que a aprovação participa do conjunto representado por uma raiz conhecida. A estrutura oferece essa prova sobre representação e conjunto. A confiança na origem da raiz continua como responsabilidade adicional. É essa divisão que interessa ao livro de processos.
 
 ## Folha, raiz, colisão e prova de inclusão
 
@@ -113,6 +108,8 @@ Para o exercício, o pacote de `P-2026-001` contém aprovação, prova válida e
 **Resposta comentada.** A primeira pode ser sustentada pela inclusão e pela referência, desde que conteúdo, codec e contexto tenham sido conferidos. A segunda exige informação sobre atos posteriores e regra de vigência. A prova isolada não demonstra ausência de revogação ou correção. O relatório deve limitar sua conclusão ao conjunto e recorte efetivamente verificados.
 
 Uma extensão pergunta se o pacote prova que a autoridade analisou Pessoa B. Não, a menos que o registro e suas relações preservem a versão de entrada relevante e ela também seja examinada. A árvore demonstra pertencimento de representações. A explicação da decisão exige conteúdo e proveniência. O exercício ajuda a evitar que o mecanismo criptográfico receba perguntas para as quais não foi projetado.
+
+Kleber Giordani devolveu a Fred motinha o envelope com hash e acrescentou uma pergunta no verso: “De onde veio a raiz confiável?”. O resumo continuava útil. Apenas deixara de posar como testemunha de todas as coisas. A matemática era forte o bastante para não precisar de uma promessa maior que seu contrato.
 
 ## Referências e limites
 

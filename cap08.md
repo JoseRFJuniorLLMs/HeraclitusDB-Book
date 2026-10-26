@@ -1,13 +1,13 @@
 # Recupere falhas sem destruir a evidência
 
-A equipe faz um exercício de mesa. Esmyke anuncia: a retificação de `P-2026-001` estava sendo gravada quando o processo do servidor terminou abruptamente. Fred motinha, que finalmente distinguia a pasta do índice, oferece-se para “limpar a pontinha”. Velho Satanico pede primeiro que ele diga qual pontinha.
+Esmyke apagou a luz do laboratório e anunciou uma falha no meio da gravação. Fred motinha estendeu a mão para a tecla Delete; Velho Satanico a afastou como quem protege uma prova de crime. No segmento ativo de `P-2026-001`, havia registros íntegros, um cabeçalho suspeito e uma cauda interrompida.
 
-No segmento ativo há um cabeçalho completo e só parte do conteúdo final. Num segundo cartão do exercício, um bit mudou no meio de um arquivo antigo. Os dois casos podem falhar na verificação. Não podem receber automaticamente a mesma tesoura: uma cauda incompleta é diferente de um histórico selado corrompido.
+— O que podemos descartar? — perguntou Gotardo.
+— Somente o que o contrato permite identificar como incompleto — respondeu Kleber Giordani.
 
-Gotardo quer o serviço de volta, mas quer sua aprovação de volta também. Abrir o servidor não basta se a recuperação apagar registros e produzir uma história aparentemente limpa. Precisamos preservar o que foi confirmado sob o contrato, identificar o incompleto e explicar a relação entre o estado recuperado e os dados anteriores. Kleber Giordani acrescenta que recalcular uma raiz depois de eliminar o problema pode fazer desaparecer também a evidência do problema.
+Recuperação não é a arte de fazer o programa voltar a exibir uma tela verde a qualquer preço. É reconstruir o prefixo válido, explicar o que foi confirmado, preservar a diferença entre dado perdido e dado não admitido e revelar onde termina nossa certeza. CRC detecta determinadas corrupções; sincronização trata da passagem de buffers à persistência sob hipóteses de sistema; nenhuma dessas palavras, isolada, garante uma história imune a qualquer falha.
 
-Este capítulo usa o código real de recuperação e testes de regressão como fontes. Não apresenta uma campanha de mil interrupções como resultado executado durante a revisão. Também distingue término do processo, reinício do sistema operacional e perda de energia. Esses ensaios alcançam camadas diferentes. Nenhum deles deve ser descrito como equivalente a todos os demais.
-
+O capítulo põe a engenharia diante do seu instante menos heroico: a manhã seguinte ao desligamento inesperado. Se o rio voltou a correr, a equipe quer saber quais pedras permaneceram no mesmo lugar e quem pode conferir isso.
 
 ## Jim Gray e a pergunta sobre falhas
 
@@ -111,6 +111,8 @@ Esmyke entrega dois cartões à equipe: no primeiro, a gravação da retificaç�
 **Resposta comentada.** O ativo pode conter uma cauda incompleta sob condições que permitem recuperação do prefixo. O selado representa história publicada e não deve ser cortado silenciosamente. O primeiro ensaio deve conferir operações reconhecidas e o comportamento da cauda. O segundo deve exigir detecção, preservação do arquivo e comunicação da falha. A consulta disponível não demonstra que os registros prometidos sobreviveram nem que a evidência foi mantida.
 
 Uma extensão distingue término do processo e perda de energia. A equipe deve registrar qual camada foi interrompida e não extrapolar resultados. Também deve medir disponibilidade das projeções separadamente da abertura do log. O exercício produz requisitos de ensaio; não constitui execução de laboratório nesta revisão.
+
+Ao religar o laboratório, Fred motinha procurou primeiro a tela. Velho Satanico procurou primeiro o último registro íntegro. Os dois terminaram juntos, quando a consulta voltou a funcionar e a equipe pôde explicar exatamente o que fora recuperado. Reiniciar era só o começo da recuperação.
 
 ## Referências de recuperação e regressão
 

@@ -1,9 +1,10 @@
 # Um catálogo de hipóteses para testar invariantes
 
-Fred motinha imprimiu o catálogo de ataques e espalhou as folhas pela mesa do laboratório fictício. Parecia organizar uma viagem com vinte e oito destinos e orçamento para uma passagem. Esmyke perguntou por onde começariam. No processo P-2026-001, um snapshot antigo poderia voltar como atual; uma autorização poderia sobreviver à revogação; uma resposta poderia dizer sucesso sem o efeito esperado. Contar requisições não organiza essas dúvidas. A equipe precisava ligar famílias de problemas a contratos observáveis e às condições necessárias para testá-los.
+Fred motinha imprimiu o catálogo de ataques e espalhou as páginas sobre a mesa como quem planeja uma viagem a vinte e oito destinos em uma tarde. Esmyke perguntou o orçamento. Kleber Giordani perguntou quais invariantes cada teste tentaria quebrar. Gotardo perguntou se o serviço de `P-2026-001` continuaria disponível enquanto todos se divertiam.
 
-O arquivo `config/attack-families.json` descreve 28 famílias da Arena. São hipóteses de exploração. Cada família pode orientar muitos experimentos, e a presença de referências ao projeto anterior ou nomes de oráculos desejados não comprova executor automático completo para toda topologia. — Vinte e oito perguntas, então — disse Kleber Giordani. Fred motinha recolheu o título “28 defesas comprovadas” antes de projetá-lo. O catálogo teria trabalho bastante como guia técnico.
+Velho Satanico tirou da pilha as hipóteses que exigiam corrupção de disco, perda de rede e recuperação. Não pertenciam à mesma bancada nem custavam o mesmo esforço. A equipe agrupou os cenários por fronteira: identidade, repetição, concorrência, integridade, isolamento e recursos. Cada cartão passou a declarar estímulo, estado inicial, oráculo e o tipo de evidência esperado.
 
+Este capítulo é um mapa de ameaças, não uma coleção de troféus. Uma lista grande não equivale a cobertura completa. Os casos precisam distinguir risco real, hipótese ainda não ensaiada e falha da infraestrutura de teste. O leitor aprenderá a escolher ataques que revelam onde o contrato termina — e a resistir à tentação de pintar de verde o que não chegou a ser medido.
 
 ## Do nome de um ataque à pergunta verificável
 
@@ -39,7 +40,7 @@ T02 procura colisão, lacuna e reuso de **LSN**, posição sequencial do registr
 
 ### T03 e leitores presos a épocas antigas
 
-T03 examina **epoch pinning**, retenção de uma época de leitura, enquanto escrita, compactação e liberação de memória avançam. Imagine Gotardo conferindo uma versão e alguém desmontando a estante de onde ela lê. O contrato define por quanto tempo a retenção é aceita, se a leitura permanece coerente e se pode expor objeto liberado. A fixture deve corresponder ao reclamador de memória realmente usado. A referência a EBR, recuperação de memória baseada em épocas, no catálogo não comprova uma implementação específica no alvo.
+T03 examina **epoch pinning**, retenção de uma época de leitura, enquanto escrita, compactação e liberação de memória avançam. Imagine Gotardo conferindo uma versão e alguém desmontando a estante de onde Gotardo lê. O contrato define por quanto tempo a retenção é aceita, se a leitura permanece coerente e se pode expor objeto liberado. A fixture deve corresponder ao reclamador de memória realmente usado. A referência a EBR, recuperação de memória baseada em épocas, no catálogo não comprova uma implementação específica no alvo.
 
 ### T04 e compromissos adulterados
 
@@ -166,6 +167,8 @@ Nenhuma família descrita aqui é apresentada como derrotada pelo HeraclitusDB. 
 Fred motinha termina o smoke e reaparece com “As 28 famílias resistiram”. Para P-2026-001, a pasta só contém **reachability**, evidência de alcance do serviço, health e negação de ferramenta sintética. Kleber Giordani põe o catálogo ao lado dos resultados. Seu exercício é corrigir a frase e escolher a próxima campanha. Qual contrato já tem observação? Que pergunta de risco ainda merece fixture própria?
 
 O relatório lista os contratos exercitados, estados e observações. Catálogo não cria cobertura automática. Se o risco prioritário é revogação entre planejamento e efeito, podemos escolher A01: preparar identidade, política, cache e destino sintéticos, medir a revogação, exigir ausência de efeito negado e reproduzir a mesma evidência. Fred motinha troca a contagem vistosa por uma pergunta investigável. A planilha ficou menos triunfal e muito mais útil para decidir o trabalho da semana.
+
+Os vinte e oito destinos continuaram no mapa de Fred motinha. Agora cada parada tinha hipótese, custo e oráculo. Gotardo podia perguntar o que fora testado sem receber uma coleção de fotos de tela. O catálogo deixou de ser uma aventura teatral e tornou-se uma agenda de evidências.
 
 ## Fontes
 

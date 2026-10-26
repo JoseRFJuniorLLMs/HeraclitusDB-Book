@@ -1,17 +1,13 @@
 # Integre memória adaptativa e preservação histórica
 
-Na segunda-feira, Fred motinha pediu ao agente documentos semelhantes a `P-2026-001`. Na sexta, repetiu a pergunta e recebeu outros resultados. Ficou contente: o mecanismo de busca tinha melhorado. Ficou menos contente quando Kleber Giordani pediu para explicar a recomendação de segunda-feira.
+Na segunda-feira, o agente encontrou documentos próximos de `P-2026-001`. Na sexta-feira, encontrou outros. Fred motinha comemorou a evolução da inteligência; Kleber Giordani pediu a trilha da resposta de segunda. A festa mudou de assunto.
 
-— A memória evoluiu — disse ele.
+— O agente aprendeu — disse Fred.
+— Ótimo. Agora precisamos saber o que ele sabia quando recomendou — respondeu Kleber.
 
-— Ótimo. E o registro de segunda?
+Esmyke desenhou duas camadas. Numa, a memória adaptativa organiza relevância, semelhança e contexto; ela pode mudar legitimamente. Noutra, o histórico conserva entradas, versões e decisões que precisam permanecer examináveis. Velho Satanico perguntou se a primeira camada poderia ser reconstruída a partir da segunda. Gotardo perguntou se a correção de Pessoa B continuaria visível a quem dependesse dela.
 
-Esmyke reconheceu as duas necessidades: deixar a memória de consulta aprender e conservar as entradas da decisão antiga. O processo continuava sendo o mesmo; a retificação de Pessoa A, Pessoa A, para Pessoa B, Pessoa B, não autorizava a busca atual a se passar pela busca de ontem.
-
-Um índice congelado pode impedir melhorias. Um índice que muda sem deixar referências pode impedir investigação. A saída começa por dar a cada um seu trabalho: a memória adaptativa reorganiza representações para responder melhor; o registro histórico preserva o que aconteceu e quais entradas foram usadas. Velho Satanico dispensa a exigência de que a busca tenha amnésia ou memória perfeita. Pede algo mais executável: que nenhuma dessas responsabilidades fique implícita.
-
-O NietzscheDB entra como memória voltada a grafos, geometria e mecanismos adaptativos; o HeraclitusDB nos interessa pela preservação verificável de acontecimentos. A leitura local do README — arquivo de apresentação do NietzscheDB — reúne propostas e funcionalidades a examinar. Não comprova corrupção ou perda de evidência em instalações reais, nem autoriza dizer que toda execução exige GPU. A comparação precisa separar documentação, código e incidentes demonstrados, mantendo a mesma exigência para os dois projetos.
-
+É aqui que NietzscheDB e HeraclitusDB deixam de ser personagens rivais e se tornam contratos complementares. Uma memória que nunca muda pode ser pouco útil para raciocinar; uma memória que muda sem testemunhas pode ser imprópria para auditoria. O objetivo não é congelar a inteligência. É impedir que a inteligência de hoje falsifique, por descuido, o caminho percorrido ontem.
 
 ## Nietzsche e os limites da metáfora de memória
 
@@ -106,6 +102,8 @@ Para o exercício, Kleber Giordani deixa o protocolo, a retificação e a aprova
 **Resposta comentada.** O índice deixou de manter uma representação ativa de consulta. Isso não equivale a perder o acontecimento canônico ou o documento. A decisão continua parcialmente investigável porque suas entradas têm referências. Para uma reprodução mais forte, precisamos verificar se essas referências chegam às versões exatas e se a representação ou o procedimento de geração foi preservado. Se apenas os nomes permaneceram, a investigação perde precisão mesmo com os eventos presentes.
 
 Uma extensão do exercício é perguntar o que acontece se a política arquiva também o modelo. A análise histórica pode continuar pelo conteúdo e pela saída registrada, mas talvez não consiga repetir a geração vetorial. Essa limitação deve ser comunicada. O requisito determina se arquivar o modelo é obrigatório, opcional ou desnecessário. A arquitetura não deve prometer reprodução que sua política de retenção torna impossível.
+
+A busca de sexta-feira continuou melhor que a de segunda para algumas tarefas. Kleber Giordani não exigiu que ela parasse de melhorar: exigiu que a recomendação antiga pudesse ser examinada. Esmyke chamou isso de arquitetura, não de nostalgia. O rio podia mudar de curso sem apagar o mapa das margens anteriores.
 
 ## Referências e fronteira de verificação
 

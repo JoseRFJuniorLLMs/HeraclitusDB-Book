@@ -1,9 +1,10 @@
 # Da observação na borda ao fato recebido pelo servidor
 
-Gotardo vê a confirmação na aplicação local e pergunta por que o escritório central ainda não sabe da retificação. Fred motinha sacode o cabo de rede com o cuidado que reserva a equipamentos que não entende. Esmyke abre o arquivo: a linha existe, mas não viajou. No cenário fictício de P-2026-001, a conexão pode cair, o arquivo pode ser rotacionado e o formato pode mudar. Antes de procurar o documento no índice, precisamos acompanhar como a observação vira um registro enviado, reconhecido e auditável.
+Gotardo recebeu uma confirmação na aplicação local, mas o servidor central não conhecia a retificação. Fred motinha examinou o cabo de rede, como se uma conversa firme pudesse persuadi-lo. Esmyke abriu o arquivo de origem: a observação existia; faltava fazê-la atravessar a fronteira.
 
-O Heraclitus-Forge trabalha nessa entrada: formatos de borda, conectores, *runner* — o executor das regras —, quarentena e ponte para o HeraclitusDB. Velho Satanico chama a atenção para os dois recibos: um fato pode estar registrado localmente sem confirmação central. O LSN da borda e o LSN do servidor pertencem a histórias relacionadas, com identidades e persistência próprias. Usar o mesmo nome de marcador não torna os números intercambiáveis.
+Velho Satanico listou falhas possíveis: conexão interrompida, arquivo rotacionado, processo reiniciado, entrega repetida. Kleber Giordani acrescentou outra: a fonte podia ser legítima, mas a mensagem ainda precisava ser interpretada e autorizada. O Forge entra em `P-2026-001` como caminho entre o que foi observado na borda e o que o núcleo admitirá como fato registrado.
 
+Na margem de um rio, receber uma garrafa não significa conhecer quem a lançou nem concordar com seu conteúdo. O capítulo traduz essa imagem em envelopes, identidades, posições, confirmações e deduplicação. A ingestão precisa evitar perdas silenciosas e duplicações de efeito, sem prometer uma entrega mágica em redes que falham.
 
 ## A fronteira entre observar e registrar
 
@@ -108,6 +109,8 @@ Isso não diminui a utilidade da integridade. Ela permite detectar determinadas 
 O aceite de uma fonte deve incluir amostras que representam sucesso, falha, truncamento e formato desconhecido. Também precisa verificar repetição após perda de ACK e persistência de checkpoint. Uma amostra exclusivamente feliz demonstra apenas reconhecimento de um caso. O contrato administrativo do processo exige que tentativa, conclusão e recusa continuem distintos.
 
 Gotardo volta a acompanhar a fonte depois da homologação. Um aumento de observações desconhecidas pode indicar mudança de formato ou falha; a quarentena ajuda a percebê-lo e a guardar amostras protegidas para investigação. A ingestão confiável exige continuar verificando interpretação e confirmação em cada fronteira. Fred motinha finalmente guarda o cabo de rede: sacudi-lo não explicava qual linha foi capturada, qual fato foi persistido nem qual evento o servidor aceitou.
+
+A retificação atravessou a fronteira sem receber uma identidade nova a cada tentativa. Gotardo pôde ligar a observação local ao registro central; Esmyke pôde explicar as confirmações. Fred motinha já não sacudia o cabo. Isso não significava que a rede se tornara confiável, mas que a falha deixara de ser invisível.
 
 ## Fontes e limites da implementação
 

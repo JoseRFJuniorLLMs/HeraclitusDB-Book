@@ -1,9 +1,10 @@
 # Integrar memória cognitiva sem transformar hipótese em fato
 
-A memória encontrou um processo parecido com P-2026-001 e devolveu uma pontuação de 0,92. Fred motinha leu a sugestão inteira antes de comemorar: havia semelhança de nome, mas nenhum documento demonstrava que se tratava da mesma pessoa. Gotardo conhecia o problema do balcão: — Se nome parecido resolvesse identidade, minha agenda já teria fundido metade do bairro. Uma memória cognitiva pode encontrar relações úteis por proximidade semântica, pesos ou geometria. Precisamos aproveitar essa capacidade sem transformar uma aproximação em acontecimento confirmado.
+A memória cognitiva encontrou um processo com similaridade 0,92 em relação a `P-2026-001`. Fred motinha gostou do número. Gotardo leu os nomes parecidos e perguntou se isso bastava para afirmar identidade. Kleber Giordani disse que uma boa pista não é uma certidão.
 
-Esmyke desenha uma ponte no quadro: de um lado, HeraclitusDB conserva acontecimentos; do outro, uma memória cognitiva chamada NietzscheDB ajuda a procurar e interpretar. O desenho deste capítulo é uma arquitetura proposta. As fontes examinadas não demonstram uma ponte pronta e homologada, nem a reprodução bit a bit de todo um estado cognitivo, nem a integração operacional de todos os componentes. Vamos definir os contratos de fronteira que uma implementação futura precisaria satisfazer. A ponte ganha primeiro perguntas de engenharia; o tráfego real ainda precisaria ser construído e testado.
+Esmyke propôs a ponte: o HeraclitusDB conserva eventos e referências verificáveis; o NietzscheDB pode construir uma visão cognitiva que organiza relevância, associações e hipóteses. Velho Satanico perguntou como refazer essa visão após uma atualização de modelo. A resposta exigiu versões, cortes, identificadores de origem e tratamento explícito de feedback. O resultado de uma busca não poderia retornar ao histórico como fato apenas porque ganhou uma pontuação convincente.
 
+Este é o encontro entre o rio e a forma que damos ao rio. Uma memória mutável ajuda a descobrir caminhos. O registro preservado permite saber de onde vieram os caminhos e quando foram sugeridos. A arquitetura não precisa escolher entre raciocinar e prestar contas, mas deve marcar com precisão onde termina a evidência e começa a inferência.
 
 ## Interpretação cognitiva e documento preservado
 
@@ -15,7 +16,7 @@ Kleber Giordani pergunta o que acontecerá se a memória mudar de opinião na pr
 
 Aqui, **cognitivo** descreve componentes que organizam representações para recuperar informação e produzir sugestões; não afirma consciência. Um *embedding* é uma representação numérica produzida por um método: uma forma de colocar informação num espaço em que podemos calcular relações. **Hipótese** é uma proposição em avaliação; **observação** é informação recebida de uma fonte sob condições declaradas. Quando Fred motinha escreve “fato”, Kleber Giordani pede um complemento: evento que o sistema admitiu ou afirmação verificada sobre o mundo? As duas coisas exigem evidências diferentes.
 
-**Deriva**, também chamada *drift*, é mudança na distribuição das entradas ou no comportamento observado. A **versão do modelo** ajuda a identificar a interpretação, mas configuração, ferramentas e dados também podem ser necessários para reproduzi-la. Uma **referência de evidência** liga a sugestão a entradas identificáveis. Se o agente afirma que Pessoa B foi aprovada — `Pessoa B`, nos exemplos —, Gotardo precisa conseguir abrir o ato correspondente. Uma referência que leva apenas a um texto parecido ainda não resolveu a pergunta.
+**Deriva**, também chamada *drift*, é mudança na distribuição das entradas ou no comportamento observado. A **versão do modelo** ajuda a identificar a interpretação, mas configuração, ferramentas e dados também podem ser necessários para reproduzi-la. Uma **referência de evidência** liga a sugestão a entradas identificáveis. Se o agente afirma que `Pessoa B` foi aprovada, Gotardo precisa conseguir abrir o ato correspondente. Uma referência que leva apenas a um texto parecido ainda não resolveu a pergunta.
 
 ## O que deve ser canônico
 
@@ -122,6 +123,8 @@ A memória sugere que P-2026-001 e outro processo pertencem ao mesmo beneficiár
 Fred motinha começa pela pergunta que impediu a pressa na abertura: o que o score mede? A pontuação precisa ser interpretada conforme sua métrica; não vira automaticamente uma probabilidade de verdade. A relação permanece hipótese, com fontes e contexto. O pedido de bloqueio passa pela política, que exige evidência adequada e revisão proporcional ao impacto. Nenhum número alto faz aparecer o documento ausente.
 
 A solução conserva sugestão, proveniência e limitação. Uma investigação pode buscar fontes independentes e registrar confirmação ou refutação por outro evento. O gateway guarda proposta e decisão, sem deixar o agente criar um rótulo factual que dispense a política. A memória continua útil para encontrar caminhos; a equipe continua responsável por saber aonde eles levam. Gotardo pode agradecer a indicação sem tratar cada conhecido da agenda como se fosse a mesma pessoa.
+
+O número 0,92 voltou para o lugar de onde nunca deveria ter saído: um sinal de proximidade, não uma identidade comprovada. Esmyke manteve a memória adaptativa. Kleber Giordani manteve os recibos. Entre rio e abismo, a ponte ficou firme porque cada lado passou a declarar seu próprio contrato.
 
 ## Fontes e natureza da proposta
 

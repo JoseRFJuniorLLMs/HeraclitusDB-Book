@@ -1,9 +1,12 @@
 # Consistência que pode ser explicada e verificada
 
-Fred motinha levou cinco canecas para a reunião e anunciou que a equipe tinha quorum. Velho Satanico, o DBA, contou as pessoas e apontou para a cadeira vazia: — Caneca não vota. O bom humor acabou quando Gotardo, a servidora do protocolo, abriu duas telas do laboratório fictício. Uma unidade pedia a retificação do beneficiário de P-2026-001; outra aprovava o pagamento com o cadastro anterior. Se cada lado confirmasse sozinho, alguém teria de escolher depois qual decisão prevaleceria. Antes de disputar velocidade, precisávamos saber em qual ordem as operações haviam sido aceitas e que informação sustentava cada resposta.
+Fred motinha colocou cinco canecas sobre a mesa e anunciou: quorum formado. Velho Satanico contou os votos possíveis e apontou para a cadeira vazia.
 
-Esmyke, a engenheira, escreveu quatro verbos no quadro: receber, replicar, confirmar e projetar. Gotardo reconheceu a diferença: receber uma solicitação no balcão não a torna aprovada. No banco, uma entrada pode ter chegado, ter sido copiada para outra réplica, ter obtido confirmação do consenso ou já estar aplicada na projeção da tela. Chamar tudo de gravação economiza palavras na reunião e cobra juros no plantão. Vamos acompanhar cada etapa com o marcador que lhe pertence.
+— Caneca não replica log.
 
+A brincadeira terminou quando Gotardo mostrou duas unidades desconectadas. Uma registrara a intenção de retificar `P-2026-001`; outra prosseguira com uma aprovação. Esmyke escreveu “recebido”, “replicado”, “confirmado” e “projetado” em quatro linhas separadas. Kleber Giordani perguntou qual dessas palavras autorizava a interface a dizer “concluído”.
+
+Em sistemas distribuídos, a distância entre ver uma solicitação e confirmar uma decisão pode ser a diferença entre consistência e promessa descumprida. Réplicas não negociam a verdade pelo volume das canecas; executam um protocolo com regras de maioria, liderança, persistência e falha. Raft oferece garantias específicas sob suas hipóteses. O capítulo examina também aquilo que uma integração concreta implementa — e aquilo que ainda precisa ser testado — antes de declarar vitória.
 
 ## Raft e a busca por um consenso compreensível
 
@@ -33,7 +36,7 @@ Na figura, acompanhe também a resposta de volta. Se ela se perder, a confirmaç
 
 ## O que o Raft coordena
 
-Esmyke abre o *crate* `heraclitus-raft`, o pacote Rust que reúne essa parte do projeto. A integração usa OpenRaft e contém alternativas de armazenamento: `MemRaftLog` e `EpisodeStateMachine` aparecem em `consensus.rs`; `FileRaftLog`, em `durable.rs`. Kleber Giordani, a auditora, pergunta qual alternativa estava configurada. A pergunta muda o alcance da demonstração: executar com dados em memória pode mostrar o protocolo, mas não comprova recuperação durável depois que o processo desaparece.
+Esmyke abre o *crate* `heraclitus-raft`, o pacote Rust que reúne essa parte do projeto. A integração usa OpenRaft e contém alternativas de armazenamento: `MemRaftLog` e `EpisodeStateMachine` aparecem em `consensus.rs`; `FileRaftLog`, em `durable.rs`. Kleber Giordani, responsável pela auditoria, pergunta qual alternativa estava configurada. A pergunta muda o alcance da demonstração: executar com dados em memória pode mostrar o protocolo, mas não comprova recuperação durável depois que o processo desaparece.
 
 O líder coordena a proposta de entradas e sua replicação. Termos e identificadores de log ajudam a distinguir lideranças e posições. Uma entrada confirmada é aplicada à máquina de estados. Essa aplicação pode produzir o episódio no log da aplicação. O índice Raft e o LSN do episódio pertencem a camadas diferentes. Mesmo quando um fluxo permite correlacioná-los, o software não deve tratá-los como números intercambiáveis sem um contrato explícito.
 
@@ -68,7 +71,7 @@ No processo sintético, a unidade desconectada não deve emitir uma aprovação 
 
 ## Exercício com solução comentada
 
-Gotardo envia a retificação, recebe timeout e repete a solicitação. A segunda resposta informa que o pedido já havia sido aceito, mas o painel continua parado. — Agora temos um sucesso que parece erro e uma tela que parece ontem — diz ela. Quais três observações permitem investigar o caso sem confundir perda da resposta com perda dos dados?
+Gotardo envia a retificação, recebe timeout e repete a solicitação. A segunda resposta informa que o pedido já havia sido aceito, mas o painel continua parado. — Agora temos um sucesso que parece erro e uma tela que parece ontem — diz Gotardo. Quais três observações permitem investigar o caso sem confundir perda da resposta com perda dos dados?
 
 Esmyke começa pela identidade estável da solicitação: ela liga as tentativas à mesma intenção. Em seguida, procura o identificador ou posição devolvida pela confirmação; faltar a primeira resposta não demonstra ausência de *commit*, a confirmação da entrada pelo consenso. Por fim, verifica o progresso da projeção do painel. Com esses três elementos, podemos encontrar uma operação confirmada que a leitura ainda não alcançou, sem descartar a hipótese de falha em qualquer etapa.
 
@@ -105,6 +108,8 @@ Na restauração, Velho Satanico encontra a pasta de dados e pergunta pelo resta
 O aceite do sistema deve incluir expectativas observáveis. Quando a minoria não alcança maioria, nenhuma escrita deve ser anunciada como confirmada por ela. Quando a resposta se perde, uma repetição estável deve permitir esclarecer o resultado. Quando uma projeção fica atrás, a leitura que exige progresso maior deve expor essa condição. Esses casos são mais úteis do que uma afirmação genérica de consistência forte sem situação concreta.
 
 Kleber Giordani encerra o aceite com perguntas que cabem num incidente real: a minoria anunciou alguma escrita sem confirmação? A repetição preservou a intenção? A leitura explicou que estava atrasada? Para P-2026-001, precisamos reconstruir a ordem da retificação e da aprovação, as tentativas e o corte consultado pelo agente. Fred motinha recolhe as canecas. O quorum da reunião pode ir embora; a evidência do experimento precisa ficar, com suas condições e seus limites.
+
+Ao final, Fred motinha recolheu as canecas. Velho Satanico aceitou o café, mas não os votos. Para Gotardo, a diferença entre mensagem recebida e decisão confirmada havia deixado de ser um detalhe de infraestrutura: era a diferença entre informar um andamento e prometer um resultado.
 
 ## Fontes e limites da implementação
 
