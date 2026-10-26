@@ -1,15 +1,19 @@
 # Corrija informações sem apagar o que foi registrado
 
-O protocolo de `P-2026-001` informa Pessoa A. A pessoa responsável percebe o erro e solicita a retificação para Pessoa B. O caminho aparentemente mais simples é trocar o nome e continuar. Porém, uma aprovação já foi emitida sobre a versão anterior. Se a alteração substituir a única memória existente, a equipe perde a possibilidade de explicar por que aquela aprovação foi concedida. Também perde a diferença entre um erro inicial corrigido e uma alteração posterior sem autorização.
+Gotardo chegou ao laboratório com uma borracha enorme, dessas que parecem compradas para corrigir o ano inteiro. Colocou-a ao lado da pasta de `P-2026-001` e avisou que era um recurso dramático; as correções seriam no modelo, não no papel. O protocolo tinha Pessoa A, Pessoa A, onde deveria informar Pessoa B, Pessoa B. A tentação era trocar o nome e seguir. Só havia um incômodo: uma aprovação já havia usado a versão anterior.
 
-Preservar o registro original não significa manter Pessoa A como beneficiário atual. Significa registrar a correção com contexto suficiente para que as duas afirmações permaneçam distinguíveis. A projeção atual passa a mostrar Pessoa B. A consulta histórica pode mostrar Pessoa A no momento anterior. A aprovação continua vinculada à versão que analisou. Esse desenho permite corrigir a operação sem reescrever a interpretação do passado.
+— Se eu apagar, quem explica aquela aprovação? — perguntou ela.
+
+Velho Satanico afastou a borracha do teclado. Havia ferramentas que era melhor manter fora do alcance do administrador.
+
+A tela atual precisa mostrar Pessoa B quando a retificação for aceita. Preservar o protocolo de Pessoa A não significa mantê-la como beneficiária atual: significa conservar a informação que existia antes e explicar a correção. A aprovação continua ligada à versão analisada. Kleber Giordani poderá distinguir um erro inicial corrigido de uma alteração posterior sem autorização. A operação anda; o passado continua examinável.
 
 O desafio exige mais do que trocar uma atualização por uma inserção. Precisamos modelar o significado da correção, identificar o registro afetado, preservar a origem e definir qual regra produz o estado atual. Também precisamos distinguir validade no mundo e momento de conhecimento pelo sistema. Uma correção recebida hoje pode informar que o beneficiário válido desde ontem era Pessoa B. Os dois tempos respondem a perguntas diferentes.
 
 
 ## A correção como parte da memória administrativa
 
-Para compreender a retificação, pense em um livro de registros cujas entradas já foram usadas em decisões. Riscar o nome anterior e escrever outro melhora a leitura atual, mas pode esconder o que uma autoridade conhecia antes. Acrescentar um ato de correção mantém a possibilidade de distinguir informação anterior, motivo da mudança e nova interpretação. Essa comparação com práticas documentais é didática: não pretende determinar o procedimento jurídico aplicável ao processo fictício.
+Gotardo conhece o valor de uma ressalva escrita na hora certa. Num livro de registros usado por outras decisões, trocar um nome pode melhorar a leitura de hoje e esconder a leitura de ontem. Acrescentar um ato de correção preserva informação anterior, motivo e nova interpretação. Essa cena empresta uma analogia documental ao problema técnico. Não estabelece qual procedimento jurídico deveria ser adotado num processo real.
 
 A história técnica deste problema nasce da separação entre registrar uma alteração e calcular seu efeito. Sistemas que preservam acontecimentos precisam representar correções como acontecimentos próprios, sem transformar o evento anterior em uma versão silenciosamente reescrita. A sequência possibilita perguntar tanto pelo estado atual quanto pela trajetória que levou a ele.
 
@@ -17,11 +21,11 @@ A história técnica deste problema nasce da separação entre registrar uma alt
 
 **Retificação** é uma correção explicitamente registrada. **Supersessão** significa que um registro posterior passa a substituir o efeito de outro segundo uma regra; não implica que o registro anterior desapareça. **Proveniência** é a descrição da origem e do percurso da informação: quem a forneceu, quais entradas foram usadas e que transformação produziu o resultado. **Validade** delimita quando uma informação deve produzir efeitos no domínio, enquanto **registro** identifica quando ela foi admitida pelo sistema.
 
-Se Pessoa B foi informada hoje como beneficiária válida desde ontem, temos dois tempos e uma declaração de correção. Não podemos concluir, só por essa frase, que a fonte tinha autoridade para retificar. O vínculo de proveniência aponta para a declaração e seu responsável; a política de autorização avalia se ela pode modificar a projeção. Conservar ambos permite explicar a diferença entre uma correção recebida e uma correção admitida.
+Pessoa B é informada hoje como beneficiária válida desde ontem. Kleber Giordani separa as duas frases antes que elas se misturem: uma diz quando a informação deveria produzir efeito; outra diz quando a recebemos. Ainda falta saber se a fonte podia retificar. A **proveniência** conta origem e percurso da declaração; a política de autorização avalia seu poder de mudar a projeção. Guardar as duas coisas permite distinguir pedido recebido de correção admitida.
 
 ## Modele a retificação como um acontecimento próprio
 
-Uma retificação deve indicar o que corrige. O identificador do processo delimita o contexto, mas não necessariamente a versão. Se o processo possui várias alterações de beneficiário, citar apenas `P-2026-001` deixa dúvida sobre o alvo. Um identificador de evento ou uma versão explícita elimina essa ambiguidade. A retificação também precisa dizer quais campos modifica e qual justificativa sustenta a mudança.
+“Corrigir o processo” parece claro até Gotardo abrir a terceira retificação. Corrigir qual ato? O número `P-2026-001` delimita o processo, mas não necessariamente a versão. Precisamos de um identificador do evento ou de uma versão explícita, além dos campos modificados e da justificativa. A retificação deve encontrar seu alvo sem depender da memória de quem estava na sala. A sala pode estar vazia quando a dúvida chegar.
 
 O valor anterior pode ser registrado no evento para facilitar compreensão. Entretanto, ele deve ser coerente com o evento referenciado. Se a retificação afirma substituir Pessoa A, mas referencia uma versão que contém Pessoa C, existe uma inconsistência que a aplicação deve tratar. A história preservada ajuda a detectar o conflito; não decide automaticamente qual fonte merece confiança. Uma política pode rejeitar, pedir revisão ou registrar a divergência como pendência.
 
@@ -40,7 +44,7 @@ O contrato didático seguinte mostra o mínimo necessário para compreender noss
 
 Esse formato ainda omite autor, identidade da fonte, documento e instante de validade. A omissão é intencional para isolar a relação de correção. Em uma implementação, os campos necessários dependeriam do contrato de domínio. A aplicação também precisaria definir a serialização e a validação. Um exemplo curto deve ensinar uma decisão de modelagem sem se apresentar como solução pronta.
 
-Um cancelamento tem significado diferente. Ele pode tornar sem efeito uma aprovação sem corrigir seus dados. Uma substituição pode apresentar uma nova decisão completa. Uma complementação pode acrescentar informação sem anular o que já existe. Usar um único evento genérico chamado atualizado esconde essas diferenças. Nomes específicos ajudam a projetar projeções e a formular consultas compreensíveis.
+Fred motinha sugere resolver tudo com um tipo chamado `Atualizado`. Gotardo experimenta a palavra: cancelado, substituído e complementado cabem ali. Cabem tão bem que desaparecem as diferenças. Um cancelamento pode tornar uma aprovação sem efeito sem corrigir seus dados; uma substituição traz nova decisão; uma complementação acrescenta informação sem anular o restante. Eventos específicos tornam essas escolhas legíveis. O nome curto economizaria caracteres e cobraria juros na próxima investigação.
 
 ## Diferencie ocorrência, observação e admissão
 
@@ -48,15 +52,15 @@ O documento pode ser produzido às nove horas, recebido pelo conector às dez e 
 
 No tipo `Episode` real, os campos `valid_from` e `valid_to` representam validade no mundo, distinta do horário híbrido e da posição de armazenamento. O intervalo é documentado como meio aberto. Essa estrutura oferece um ponto de apoio para raciocínio bitemporal. Ela não impõe a qualquer conteúdo a interpretação correta do domínio. A aplicação precisa decidir como retificações, revogações e versões usam os intervalos.
 
-Suponha que a retificação, recebida em 3 de outubro, informa que Pessoa B era o beneficiário correto desde 1 de outubro. Uma consulta sobre o que o sistema sabia em 2 de outubro não deve incluir a informação recebida no dia seguinte. Já uma consulta sobre o beneficiário válido em 1 de outubro, considerando tudo que sabemos hoje, pode incluir Pessoa B. As respostas divergem porque as perguntas usam eixos temporais diferentes.
+Esmyke desenha três dias no quadro. Em 3 de outubro chega uma retificação que declara Pessoa B válida desde 1 de outubro. Se Kleber Giordani pergunta o que o sistema sabia no dia 2, a resposta ainda usa Pessoa A: a informação nova não havia chegado. Se pergunta quem era válida no dia 1 com tudo que sabemos hoje, a regra do exemplo pode usar Pessoa B. As respostas divergem porque as perguntas percorrem eixos diferentes. A isso chamamos raciocínio **bitemporal**: tempo de validade e tempo de conhecimento, cada qual com sua função.
 
 Isso é especialmente importante para avaliar o agente. Ele pode ter recomendado uma ação com as informações disponíveis naquele momento. Uma retificação posterior pode tornar a recomendação inadequada à luz do conhecimento atual sem provar que o agente ignorou um dado já disponível. Preservar tempo de conhecimento e referências de entrada evita julgar decisões antigas a partir de informações futuras.
 
 ## Preserve a semântica junto aos bytes
 
-Uma representação canônica define como informações se tornam bytes com identidade estável. O código do HRKL v6 possui um codec canônico e funções de hash do registro. Essa disciplina permite comparar identidades entre representações físicas diferentes. Porém, bytes estáveis não explicam sozinhos o significado de um campo. Precisamos preservar versão de esquema, unidades e convenções que permitam interpretar o conteúdo.
+Uma representação canônica define como informações viram bytes com identidade estável. O HRKL v6 possui um **codec canônico**, a regra de codificação e interpretação desses registros, e funções de hash. Essa disciplina permite comparar identidades entre representações físicas diferentes. Bytes estáveis, porém, não explicam o significado de cada campo. Precisamos preservar versão de esquema, unidades e convenções que permitam entender o conteúdo.
 
-Um valor `100` pode significar reais, centavos ou porcentagem. Um campo `data` pode significar ocorrência, recebimento ou vencimento. Um nome de beneficiário pode ser um rótulo de apresentação em vez de um identificador. Se essas distinções ficam apenas no código da aplicação, uma exportação de eventos pode ser tecnicamente íntegra e incompreensível. O contrato de domínio precisa acompanhá-la.
+Velho Satanico escreve `100` num papel e pede que Fred motinha aprove o valor. “Reais?” “Centavos?” “Por cento?” A experiência dura pouco e dispensa um incidente. Bytes preservados precisam de unidades e significado. O mesmo campo `data` pode designar ocorrência, recebimento ou vencimento; o nome da beneficiária pode ser rótulo de tela, não identificador. Se essas convenções só existem no código atual, a exportação pode ser íntegra e continuar incompreensível. O contrato de domínio precisa acompanhá-la.
 
 A figura relaciona registro original, correção e interpretação atual. Ela separa a preservação dos dois atos da regra que escolhe o valor exibido.
 
@@ -64,7 +68,7 @@ A figura relaciona registro original, correção e interpretação atual. Ela se
 
 Na figura, a projeção não apaga Pessoa A do protocolo. Ela aplica uma regra que reconhece a retificação como ato posterior aceito. Se outra retificação chegar, a regra precisa decidir como lidar com concorrência e validade. A escolha pode exigir revisão humana. Um log ordenado fornece registros; não transforma automaticamente qualquer sequência em uma decisão de domínio válida.
 
-Uma regra simples escolhe a última retificação admitida. Ela é fácil de implementar, mas pode ser errada se uma mensagem antiga chega atrasada. Outra regra exige referência à versão corrente. Nesse caso, uma retificação baseada numa versão antiga gera conflito. Ambas são escolhas possíveis. O requisito do processo determina a regra, e o livro deve explicar suas consequências em vez de apresentar uma delas como verdade universal.
+O primeiro protótipo de Esmyke escolhe a última retificação admitida. É simples e pode ser inadequado: uma mensagem antiga, atrasada na rede, pode chegar depois da nova. Outra regra exige que o comando cite a versão corrente e reconhece conflito quando a base já mudou. Nenhuma escolha ganha validade só por ser fácil de programar. Gotardo precisa entender suas consequências para dizer qual serve ao processo.
 
 ## Evite promessas de irrefutabilidade e autoria automática
 
@@ -74,7 +78,7 @@ Por isso, não usaremos o termo irrefutável para qualquer registro. Uma aprova�
 
 Também não atribuiremos fé pública ou admissibilidade automática a arquivos por usarem determinado algoritmo. Essas conclusões dependem de regras institucionais e procedimentos que este capítulo não verifica. O README do projeto explicita sua independência e distingue mecanismos de conformidade de certificação. O texto técnico deve manter o mesmo limite, sem transformar um recurso de engenharia em conclusão jurídica.
 
-No processo sintético, o registro pode afirmar que a conta autenticada da autoridade aprovou a versão Pessoa A. Isso é mais preciso do que dizer que uma pessoa específica certamente agiu com intenção legítima. A primeira afirmação depende de evidências capturadas pelo sistema. A segunda exige contexto adicional. Projetar registros com essa precisão melhora a utilidade dos dados para análises futuras.
+Kleber Giordani propõe uma frase cuidadosa para o registro: a conta autenticada da autoridade aprovou a versão com Pessoa A. Isso descreve o que as evidências do sistema podem sustentar. Afirmar que uma pessoa específica agiu certamente com intenção legítima exige contexto adicional. Não é excesso de zelo linguístico: é impedir que uma conclusão humana seja introduzida discretamente no lugar de um dado técnico.
 
 ## Trate documentos externos como parte da reconstrução
 
@@ -84,21 +88,21 @@ Se o documento contém dados sensíveis, copiar todo o conteúdo para vários ev
 
 O planejamento deve relacionar necessidades de investigação e minimização de dados. Podemos preservar um identificador de documento e um resumo técnico em um evento, enquanto o conteúdo fica sujeito a controles próprios. Podemos separar metadados de acesso e conteúdo cifrado. Esses são desenhos possíveis, não garantias automáticas do tipo `Episode`. A arquitetura precisa comprovar que a reconstrução continua possível sob sua política.
 
-Uma exportação também deve carregar o contexto necessário. Se entrega o evento da retificação sem o protocolo corrigido, o leitor não consegue conferir o valor anterior. Se entrega o protocolo sem a regra de interpretação, não consegue determinar a projeção atual. Um conjunto de evidências útil inclui registros pertinentes, identidades, contratos e explicação do recorte. A seleção precisa ser documentada para não esconder informações relevantes.
+Ao preparar o material para Kleber Giordani, Fred motinha manda a retificação e deixa o protocolo para “reduzir o pacote”. Kleber Giordani devolve uma pergunta: como conferir o valor anterior sem o ato corrigido? Mandar só o protocolo também não resolve, pois falta a regra de interpretação atual. Uma exportação útil reúne registros pertinentes, identidades, contratos e explicação do recorte. Sua seleção precisa ser documentada. Enxugar um arquivo não pode tornar invisível o pedaço que muda a conclusão.
 
 ## Caso de falha na retificação concorrente
 
-Duas pessoas leem a versão Pessoa A. Uma solicita mudança para Pessoa B. A outra solicita mudança para Pessoa C. As duas requisições chegam próximas e são admitidas em posições consecutivas. Se a projeção escolhe apenas o último evento, mostra Pessoa C. Entretanto, nenhuma das pessoas sabia da outra retificação. Tratar a segunda como continuação consciente da primeira pode produzir uma narrativa falsa.
+Para testar o raciocínio, Gotardo e Fred motinha recebem cópias da versão com Pessoa A. Sem conversar, uma pessoa pede Pessoa B; a outra pede Pessoa C. As requisições são admitidas em sequência. A tela mostra Pessoa C porque a regra escolhe a última. Fred motinha aponta a ordem e diz que a segunda substituiu a primeira. Esmyke devolve as cópias: ninguém tinha visto a outra retificação. Houve concorrência, não uma continuação consciente entre os pedidos.
 
 Uma política de concorrência otimista pode exigir que cada comando informe a versão esperada. Depois que Pessoa B é admitido, a solicitação baseada em Pessoa A encontra conflito. O sistema pode recusá-la, pedir confirmação ou registrar uma proposta pendente. A ordem de chegada continua preservada, mas o resultado de domínio depende da política. A solução não consiste em apagar a primeira correção para simplificar a sequência.
 
-Se as duas retificações já foram admitidas sem esse controle, a equipe precisa registrar a revisão posterior. O evento de resolução identifica as alternativas e o critério aplicado. Assim, a projeção atual pode escolher Pessoa B enquanto o histórico mantém o conflito. Essa representação é mais informativa do que editar Pessoa C silenciosamente, pois explica como a organização chegou ao resultado final.
+Se o conflito já entrou no histórico, Kleber Giordani pede um novo evento de resolução, com as alternativas e o critério aplicado. A projeção pode terminar com Pessoa B enquanto a história conserva as duas propostas. Editar Pessoa C em silêncio deixaria o resultado mais arrumado e a explicação pior. Gotardo guarda a borracha: sua grande atuação no capítulo foi continuar sem uso.
 
 Um segundo modo de falha ocorre quando a retificação cita um evento inexistente. A aplicação pode aguardar uma importação atrasada ou rejeitar a referência. Se aceitar provisoriamente, precisa distinguir referência pendente de referência verificada. Uma seta no grafo não deve parecer evidência completa enquanto o alvo está ausente. Essa preocupação reaparecerá no estudo de causalidade explícita.
 
 ## Exercício de duas perguntas temporais
 
-O protocolo com Pessoa A é admitido no dia 1. A autoridade aprova no dia 2. No dia 3, uma retificação informa Pessoa B com validade desde o dia 1. O agente recomenda continuidade no dia 4 após ler a retificação. Qual beneficiário deve aparecer numa consulta sobre o conhecimento do sistema no dia 2? Qual deve aparecer numa consulta sobre a validade no dia 1 usando o conhecimento do dia 4?
+Kleber Giordani faz duas perguntas para o exercício. O protocolo com Pessoa A, Pessoa A, entra no dia 1; a aprovação, no dia 2; a retificação para Pessoa B, Pessoa B, chega no dia 3 e declara validade desde o dia 1; o agente lê a retificação e recomenda continuidade no dia 4. Quem aparece numa consulta ao conhecimento do sistema no dia 2? E numa consulta à validade do dia 1 com conhecimento do dia 4? Escreva os dois rótulos antes de escolher as respostas.
 
 **Resposta comentada.** Na primeira consulta, Pessoa A era a informação conhecida antes da retificação. Na segunda, a regra do exemplo reconhece Pessoa B como válido desde o dia 1. A diferença não é contradição. São recortes em dois eixos. A aprovação do dia 2 continua ligada ao protocolo que analisou. A recomendação do dia 4 pode citar a retificação. Para evitar ambiguidades, a interface precisa indicar o eixo temporal solicitado e o limite de conhecimento usado.
 

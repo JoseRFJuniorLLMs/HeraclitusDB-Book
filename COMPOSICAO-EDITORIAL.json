@@ -46,7 +46,8 @@
     "guia-de-historia-e-termos.md",
     "COMPOSICAO-EDITORIAL.json",
     "ESTRUTURA-DA-OBRA.md",
-    "partes.json"
+    "partes.json",
+    "REVISAO-DE-VOZ-HUMANA.md"
   ],
   "note": "O sumário deve ser produzido sem numeração manual nos títulos dos capítulos. As figuras PNG ficam em imagens. Os arquivos DOCX antigos não integram esta revisão.",
   "parts": [

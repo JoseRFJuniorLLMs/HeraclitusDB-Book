@@ -1,8 +1,8 @@
 # Recuperação multimodal sem confundir relevância com verdade
 
-A pessoa responsável por revisar P-2026-001 procura a retificação do beneficiário. Ela lembra a expressão correção cadastral, mas o documento usa alteração de titular. Uma busca literal pode deixar esse documento de fora. Ao mesmo tempo, uma busca por significado pode trazer processos parecidos de outros beneficiários. Precisamos combinar pistas sem transformar semelhança em comprovação e sem atravessar limites de autorização.
+Gotardo lembrava de correção cadastral. O documento dizia alteração de titular. Fred motinha ofereceu procurar por qualquer coisa parecida e recebeu de Kleber Giordani uma pergunta curta: parecida com qual processo? No laboratório fictício, a retificação de P-2026-001 não pode desaparecer porque usamos outras palavras, nem ser substituída por um texto semelhante de outro beneficiário. Precisamos combinar pistas, respeitar autorização e conferir identidade. A busca ajuda a encontrar; o encontro ainda precisa ser examinado.
 
-O motor de recuperação oferece diferentes caminhos para selecionar candidatos. Texto, vetores e relações respondem a perguntas complementares. O texto valoriza correspondência com termos; o vetor aproxima representações numéricas; o grafo usa conexões modeladas. A fusão combina listas de candidatos. Nenhuma dessas etapas, isoladamente ou em conjunto, prova que um documento é verdadeiro ou suficiente para autorizar uma aprovação.
+Esmyke divide o trabalho entre texto, vetores e relações. O texto encontra correspondências de termos; vetores aproximam representações numéricas; o grafo segue conexões modeladas. A fusão combina as listas de candidatos. — Uma comissão de palpites? — provoca Velho Satanico. Uma combinação de sinais úteis, com contratos verificáveis. Nenhum canal, nem a soma deles, certifica que o documento é verdadeiro ou que basta para autorizar a aprovação.
 
 
 ## A busca combina tradições de recuperação diferentes
@@ -13,37 +13,37 @@ Yury Malkov e Dmitry Yashunin são os autores do artigo que apresentou HNSW em 2
 
 ## BM25, ANN, HNSW e fusão de resultados
 
-**BM25** designa uma família de pontuação textual que considera elementos como frequência de termos e comprimento dos documentos. **ANN** abrevia _Approximate Nearest Neighbor_, ou vizinho mais próximo aproximado: a busca aceita aproximação para reduzir trabalho. **HNSW** abrevia _Hierarchical Navigable Small World_, nome de um método de navegação em grafos hierárquicos. Aproximado significa que os candidatos recuperados podem diferir de uma busca exata.
+**BM25** é uma família de pontuação textual que considera, entre outros fatores, frequência dos termos e comprimento dos documentos. **ANN**, de *Approximate Nearest Neighbor*, procura vizinhos próximos com aproximação para reduzir trabalho. **HNSW**, de *Hierarchical Navigable Small World*, organiza essa procura num grafo em camadas. Gotardo guarda a consequência: aproximado pode devolver candidatos diferentes da busca exata. A sigla longa não elimina essa escolha de qualidade e custo.
 
-**RRF**, _Reciprocal Rank Fusion_, combina listas usando posições de classificação. É uma maneira de reunir sinais cujas pontuações originais podem ter escalas diferentes. Uma **reclassificação** aplica outro critério aos candidatos selecionados. No processo sintético, essas etapas ajudam a encontrar um documento; a confirmação de sua versão, origem e uso na decisão ainda depende de identificadores e evidências preservadas.
+**RRF**, *Reciprocal Rank Fusion*, significa fusão pela posição recíproca. Ela combina listas a partir da classificação dos candidatos, mesmo quando as pontuações originais usam escalas diferentes. A **reclassificação**, também chamada *reranking*, aplica outro critério ao conjunto recuperado. Kleber Giordani separa dois trabalhos em seu caderno: localizar o documento e conferir versão, origem e uso na decisão. A fusão resolve parte do primeiro; a evidência e a regra continuam necessárias ao segundo.
 
 ## O que cada canal consegue enxergar
 
-O índice textual trabalha com a distribuição de termos. O BM25 considera fatores como frequência do termo, raridade no conjunto e tamanho do documento. No caso sintético, uma busca por beneficiário retificado pode localizar um registro com essas palavras. O resultado depende da preparação do texto, da tokenização e do corpus. Uma palavra rara pode ajudar a distinguir documentos, mas também pode ser um erro de digitação.
+Gotardo busca beneficiário retificado. O índice textual pode encontrar um documento com essas palavras usando frequência, raridade dos termos no conjunto e tamanho do texto. O resultado depende também de tokenização — a divisão do texto em unidades de busca — e do *corpus*, o conjunto indexado. Fred motinha comemora uma palavra muito rara. Velho Satanico confere: era um erro de digitação. Raridade ajuda a distinguir textos; não garante que distinguimos o texto certo.
 
 A busca vetorial usa uma representação produzida por um modelo. Documentos semanticamente próximos podem ocupar posições próximas no espaço vetorial. HNSW é uma estrutura para busca aproximada de vizinhos. A aproximação troca custo e qualidade de recuperação; não oferece garantia de encontrar todos os documentos relevantes. O modelo e sua versão importam, pois duas versões podem produzir vetores incompatíveis ou rankings diferentes.
 
-O grafo permite seguir relações explícitas ou derivadas. Uma retificação ligada ao protocolo de P-2026-001 pode ser encontrada pela identidade do processo mesmo sem compartilhar termos com a pergunta. Mas uma relação modelada incorretamente pode levar a outro processo. Precisamos conhecer a origem da aresta e distinguir relação declarada de hipótese inferida. A conectividade não substitui a verificação do documento associado.
+Kleber Giordani procura uma relação explícita com o protocolo de P-2026-001. A aresta pode levar à retificação mesmo que ela não repita as palavras da pergunta. Também pode levar ao processo errado se foi modelada incorretamente. Precisamos conhecer a origem do vínculo e distinguir relação declarada de hipótese inferida. Uma linha no desenho oferece um caminho de investigação; a verificação do documento associado continua sendo responsabilidade de quem o utiliza.
 
 O crate `heraclitus-retrieval` descreve uma etapa de recuperação com ANN, BM25 e ativação, seguida de fusão e reranqueamento. Não devemos chamar indiscriminadamente todo canal de ativação de grafo temporal. O nome e o contrato de cada entrada determinam como a lista foi obtida. A camada de consulta também contém operações híbridas próprias, cujo comportamento precisa ser verificado no backend.
 
 ## Fundir posições de ranking
 
-Pontuações de canais diferentes não têm necessariamente a mesma escala. Um score textual não pode ser somado a uma distância vetorial apenas porque ambos são números. A *Reciprocal Rank Fusion*, ou fusão pela posição recíproca, usa a posição do candidato em cada lista. No código consultado, a constante de suavização `RRF_K` vale 60 e a primeira posição contribui com `1/(60+1)`.
+Fred motinha tenta somar uma pontuação textual a uma distância vetorial. Esmyke pergunta se ele também soma quilômetros a notas de restaurante. Os dois números existem, mas suas escalas não têm o mesmo significado. A RRF trabalha com posições de classificação. No código consultado, `RRF_K` vale 60, e a primeira posição contribui com `1/(60+1)`. Essa convenção permite combinar listas sem fingir que as pontuações originais já eram comparáveis.
 
 A contribuição de um candidato é a soma das contribuições nos canais em que aparece. Se ele ocupa a segunda posição no texto e a terceira no vetor, recebe `1/62 + 1/63`. Um candidato que aparece apenas na primeira posição do vetor recebe `1/61`. Nesse exemplo, o primeiro supera o segundo. Essa conta ilustra acordo entre canais, mas não sustenta a promessa de que qualquer documento em duas listas sempre superará qualquer documento em uma lista sob toda configuração.
 
-Uma lista precisa representar um ranking, com cada identidade contada uma vez. Repetir o mesmo candidato dentro de um canal não cria nova evidência. `rrf_fuse` trata duplicatas e usa um desempate determinístico. Essas duas escolhas são relevantes para reprodução. Sem desempate estável, dois resultados com a mesma pontuação poderiam trocar de ordem por detalhes de iteração.
+Fred motinha sugere repetir o candidato favorito na lista para reforçar sua posição. Kleber Giordani oferece imprimir a mesma ata dez vezes e pergunta se isso criaria dez decisões. Dentro de um canal, a identidade deve contar uma vez. `rrf_fuse` trata duplicatas e utiliza desempate determinístico. Além de evitar esse reforço artificial, o desempate estável ajuda a reproduzir a ordem quando as pontuações são iguais, sem depender de detalhes da iteração.
 
 A figura apresenta os candidatos antes e depois da fusão. O resultado continua sendo uma lista a verificar, e não uma conclusão administrativa.
 
 ![Texto, vetores e relações oferecem candidatos que a fusão ordena antes da verificação de evidência. {w=90%}](imagens/cap14-fluxo.png)
 
-Observe que a verificação vem depois da seleção. O motor pode priorizar a retificação, mas a aplicação ainda precisa conferir identidade do processo, autoridade do documento, disponibilidade no corte e permissões de leitura. Misturar recuperação com decisão esconderia justamente essas verificações.
+No desenho, Kleber Giordani não pula a etapa de verificação: identidade de P-2026-001, autoridade do documento, presença no corte e permissão de leitura. O motor pode colocar a retificação no alto da lista; o alto da lista não muda a natureza do documento. Uma minuta muito pertinente continua sendo minuta. Manter recuperação e decisão distinguíveis permite localizar se o erro veio da seleção das pistas ou da interpretação administrativa.
 
 ## Recuperar no corte correto
 
-Uma consulta histórica precisa limitar os candidatos ao conhecimento disponível. Se o agente tomou uma decisão antes da retificação, reproduzir essa decisão com a retificação atual criaria uma explicação retrospectiva indevida. Os canais devem respeitar o mesmo corte ou fornecer um contrato que permita detectar a diferença. Filtrar apenas o resultado final pode ser insuficiente, pois candidatos futuros podem ter ocupado posições e deslocado candidatos históricos.
+Esmyke tenta reproduzir uma decisão anterior à retificação. Se usar os candidatos de hoje e retirar apenas a retificação da resposta final, o ranking antigo pode continuar perdido: o documento futuro já pode ter deslocado outros candidatos. Os canais precisam respeitar o mesmo corte ou oferecer um contrato que exponha a diferença. A história preservada ajuda a delimitar o universo; não autoriza misturar o conhecimento antigo com a seleção atual.
 
 O código de `heraclitus-query` carrega `as_of` para operações de recuperação e define `FUSE` na gramática. Isso mostra um caminho para consulta híbrida temporal, mas não elimina a necessidade de conferir o comportamento de cada backend. A posição aplicada dos índices também importa. Um índice que ainda não recebeu determinado evento não o encontrará apenas porque o corte permitiria sua inclusão.
 
@@ -58,7 +58,7 @@ A consulta exige uma identidade de âncora válida e dimensão vetorial compatí
 
 ## Qualidade e custo precisam ser observados
 
-Uma avaliação de recuperação começa com perguntas e documentos esperados. Para P-2026-001, podemos incluir uma pergunta literal, uma paráfrase e uma pergunta que só a relação com o protocolo resolve. Também devemos incluir um documento semelhante de outro processo como negativo. O conjunto permite investigar precisão, cobertura e erros de identidade. Testar apenas uma pergunta feliz não mostra se a fusão protege contra vizinhos enganosos.
+Gotardo monta três perguntas: uma literal, outra com palavras diferentes e uma que exige seguir a ligação com o protocolo. Kleber Giordani acrescenta um documento semelhante de outro processo como caso negativo. Agora temos como investigar precisão, cobertura e confusão de identidade. Fred motinha preferia demonstrar só a pergunta que funcionava. A avaliação ganha utilidade quando inclui o vizinho convincente que a busca precisa encontrar como candidato e a aplicação precisa reconhecer como inadequado.
 
 Há custos por canal. Vetores ocupam espaço, índices precisam de atualização e buscas aproximadas têm parâmetros que alteram o esforço. Texto exige preparação e pode se beneficiar de termos exatos. Grafo pode expandir muitos caminhos. Um limite de resultados finais não necessariamente limita todo trabalho anterior. A aplicação precisa controlar volume de candidatos, profundidade e orçamento conforme o caminho usado.
 
@@ -66,9 +66,9 @@ O reranqueamento pode acrescentar sinais de recência, ligação causal ou confi
 
 ## Exercício com solução comentada
 
-Um documento A aparece em segundo lugar no texto e terceiro no vetor. Um documento B aparece apenas em primeiro lugar no vetor. Calcule a contribuição RRF usando 60 e explique por que o resultado não autoriza aprovar o processo automaticamente.
+Fred motinha chega com duas listas: o documento A está em segundo no texto e terceiro no vetor; B aparece só em primeiro no vetor. Usando 60, calcule as contribuições RRF. Depois responda à pergunta de Kleber Giordani: qual parte dessa conta informa que alguém tinha autoridade para aprovar P-2026-001?
 
-A contribuição de A é aproximadamente 0,0320, pela soma de `1/62` e `1/63`. A contribuição de B é aproximadamente 0,0164, por `1/61`. A fica antes nesse exemplo. Isso revela acordo entre listas, sem medir autenticidade, autorização ou suficiência jurídica do conteúdo. Um documento falso muito bem descrito pode aparecer em várias listas e continuar falso.
+A recebe aproximadamente 0,0320, pela soma de `1/62` e `1/63`; B recebe aproximadamente 0,0164, por `1/61`. A fica antes nesse exemplo. A resposta à pergunta de Kleber Giordani é nenhuma: a conta mede acordo entre listas, sem certificar autenticidade, autorização ou suficiência jurídica. Um documento falso bem descrito pode agradar a vários canais. Velho Satanico recomenda conferir o documento antes de convidar o ranking para assinar a decisão.
 
 A solução completa exige verificar que A pertence a P-2026-001, estava disponível no corte usado e sustenta a questão específica. Se A for uma minuta sem aprovação, sua relevância textual não transforma a minuta em decisão válida. Esse exercício é útil justamente porque separa uma conta reproduzível de uma conclusão que precisa de evidência e regra de domínio.
 
@@ -80,13 +80,13 @@ O resultado esperado precisa ser anotado com justificativa. Não basta dizer que
 
 ### Cobertura antes da fusão
 
-O candidato que não entrou em nenhuma lista não será recuperado pela fusão. A profundidade de coleta de cada canal afeta a cobertura. Pedir cinco resultados finais pode exigir mais candidatos intermediários para evitar que a combinação trabalhe com um conjunto estreito. A configuração precisa ser avaliada com as perguntas reais, porque aumentar candidatos também aumenta trabalho e pode trazer mais ruído.
+Gotardo pergunta por uma retificação que não apareceu em canal algum. A fusão não consegue ressuscitar um candidato ausente de todas as listas. A profundidade de coleta afeta cobertura: cinco resultados finais podem exigir mais candidatos intermediários. Aumentar essa quantidade traz trabalho e possível ruído. Antes de alterar a RRF, Esmyke verifica texto preparado, vetor gerado, ligação de identidade e corte temporal para localizar onde o documento ficou pelo caminho.
 
 Uma ausência pode decorrer de preparação do texto, vetor não gerado, identidade não ligada ao grafo ou corte temporal. Esses diagnósticos exigem observar cada canal. Ajustar a constante de RRF não resolve um documento que nunca foi indexado. A análise deve localizar a etapa em que o candidato desapareceu antes de alterar a etapa que apenas organiza posições.
 
 ### Correspondência exata e semântica
 
-Um identificador de processo tem valor de correspondência exata. Vetores podem aproximar números semelhantes sem respeitar a identidade exigida. A aplicação deve tratar a identidade como requisito quando a pergunta pede um processo específico. O canal semântico ajuda a localizar conteúdo relevante dentro desse universo, mas não deve ampliar silenciosamente o universo para processos com nomes ou números parecidos.
+No caderno de Gotardo, P-2026-001 e P-2026-002 são processos diferentes, mesmo que os números se pareçam. Vetores aproximam representações; a identidade exigida pela pergunta precisa de correspondência exata. A aplicação deve manter esse requisito e usar semântica para procurar conteúdo pertinente dentro do universo autorizado. Fred motinha pode procurar palavras mais flexíveis; o sistema não deve ampliar silenciosamente a busca para outro processo por achar os dois vizinhos simpáticos.
 
 Também há termos cuja presença exige interpretação. Uma mensagem que contém aprovação pode dizer aprovação recusada. Um canal textual pode classificá-la como relevante, corretamente, mas a regra de decisão deve ler o desfecho. O ranking ordena documentos pertinentes ao assunto; não escolhe automaticamente qual documento confirma a hipótese desejada. Essa distinção reduz respostas tendenciosas de agentes que procuram apenas apoio à primeira conclusão.
 
@@ -98,13 +98,13 @@ Para uma decisão histórica, a busca atual pode não reproduzir o ranking antig
 
 ### Autorização e vazamento por ranking
 
-Uma lista de candidatos pode revelar a existência de um documento mesmo sem exibir seu conteúdo. Filtros de autorização precisam atuar no caminho apropriado, não apenas ocultar o texto na tela final. A aplicação também deve evitar registrar trechos sensíveis em logs de consulta. O mesmo cuidado vale para resultados de processos distintos ou tenants diferentes.
+Kleber Giordani, responsável pela segurança, cobre o texto de um resultado e deixa seu título visível. Kleber Giordani ainda consegue deduzir que existe uma retificação restrita. Ocultar o corpo só na tela final pode ser insuficiente. A autorização precisa atuar no caminho apropriado, inclusive ao combinar fontes e tenants, os contextos isolados de clientes ou organizações. Logs de consulta também precisam evitar trechos sensíveis. A precisão da busca não concede permissão para revelar o candidato.
 
 Um teste negativo pode consultar P-2026-001 com um principal sem acesso ao documento de retificação. O contrato deve impedir que a resposta revele indevidamente aquele material. A precisão da busca não justifica ampliar permissões. Essa preocupação é concreta porque motores híbridos frequentemente combinam fontes, e cada uma pode ter regras de acesso próprias.
 
 ### Explicar o resultado ao agente
 
-O agente deve receber identidades, trechos e referências suficientes para fundamentar sua resposta. Uma pontuação isolada não explica o conteúdo. Também deve saber se um canal falhou ou se a consulta foi limitada. Se a busca vetorial ficou indisponível e o resultado veio apenas do texto, a aplicação não deve apresentar a execução como se todos os canais tivessem participado normalmente.
+O agente recebe a lista e Fred motinha pergunta se o score basta. *Score* é uma pontuação; não é uma explicação do conteúdo. Esmyke fornece identidades, trechos e referências, além das limitações da execução. Se o canal vetorial falhou e só o texto respondeu, isso precisa ficar claro. O agente deve conseguir avaliar o material que realmente recebeu, e a equipe deve conseguir separar erro de recuperação de erro na resposta produzida.
 
 A avaliação final compara tanto rankings quanto respostas produzidas com os documentos. Podemos ter uma recuperação adequada e uma geração que interpreta a retificação de modo errado. Podemos ter uma recuperação incompleta e um agente que reconhece a insuficiência. Separar essas camadas permite corrigir o componente responsável e evitar a promessa de recuperação perfeita que nenhum conjunto pequeno de exemplos sustenta.
 

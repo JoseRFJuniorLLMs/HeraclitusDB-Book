@@ -1,6 +1,20 @@
-# Guia de história e termos técnicos
+# Guia de personagens, história e termos técnicos
 
 Este arquivo é um índice auxiliar de estudo. As explicações completas e as referências estão integradas aos capítulos. Não acrescentar este guia à sequência como um capítulo adicional.
+
+## Personagens da narrativa
+
+O elenco é formado por Esmyke, Velho Satanico, Gotardo, Fred motinha e Kleber Giordani. A equipe e suas histórias são fictícias. As pessoas históricas da seção seguinte apresentam ideias e contribuições reais, com referências nos capítulos.
+
+| Personagem | Papel na história | O que ajuda a perguntar |
+|---|---|---|
+| Esmyke | Engenharia de sistemas | Quais entradas, regras e fronteiras produzem este resultado? |
+| Velho Satanico | Administração do banco de dados | O que acontece depois da falha e como retomamos o trabalho? |
+| Gotardo | Protocolo e atendimento do processo fictício | Como a regra funciona nas exceções e para quem espera atendimento? |
+| Fred motinha | Análise de sistemas | O que esta tecnologia resolve e o que ainda preciso entender? |
+| Kleber Giordani | Segurança e análise de evidências | Que evidência sustenta a afirmação e como testar a fronteira? |
+
+O fio condutor é o processo sintético `P-2026-001`; seus beneficiários são identificados como `Pessoa A` e `Pessoa B`. Esses rótulos permanecem nos exemplos e nos diagramas para permitir comparação com o laboratório. O prefácio apresenta os cinco personagens; os capítulos desenvolvem as situações e suas consequências. Os diálogos são ficcionais.
 
 ## Pessoas e suas contribuições
 

@@ -1,24 +1,30 @@
 # HeraclitusDB — O banco que não esquece
 
-Manuscrito ampliado em 32 capítulos, com contexto histórico, apresentações de pessoas importantes, explicações de termos técnicos, diagramas e exercícios comentados. A revisão segue as orientações editoriais fornecidas em `editora-guidelines`.
+Manuscrito em 32 capítulos, com a voz narrativa inspirada no livro NietzscheDB: histórias de uma equipe fictícia, personagens recorrentes, humor de trabalho e termos em inglês explicados em português. O conteúdo conserva contexto histórico, diagramas e exercícios comentados. A revisão segue as orientações editoriais fornecidas em `editora-guidelines`.
 
 ## Livro completo
 
-As edições integrais estão na [release v1.1.0](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/tag/v1.1.0): [PDF](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/download/v1.1.0/book.pdf) e [EPUB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/download/v1.1.0/book.epub). Incluem dedicatória, autor, prefácio, sumário, oito partes, 31 capítulos e um laboratório complementar, com 32 diagramas. A edição é um manuscrito de trabalho; não representa aprovação ou composição oficial da editora.
+As edições locais completas estão em [PDF](book.pdf) e [EPUB](book.epub). Incluem dedicatória, autor, prefácio, sumário, oito partes, 31 capítulos e um laboratório complementar, com 32 diagramas. A revisão narrativa de 26 out. 2026 está nos capítulos Markdown e nessas edições locais. O manuscrito é uma edição de trabalho e não representa aprovação ou composição oficial da editora.
 
-A divisão temática está em [Estrutura da obra](ESTRUTURA-DA-OBRA.md). Os títulos foram revistos para explicar contratos e limites; o caso AGU/STF é uma simulação, sem atribuição de implantação institucional não demonstrada. Os arquivos Word da release v1.0.0 são da versão anterior.
+A [release v1.1.0](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/tag/v1.1.0) é a publicação anterior e antecede esta revisão narrativa local. Os arquivos Word da release v1.0.0 também pertencem à versão anterior.
+
+A divisão temática está em [Estrutura da obra](ESTRUTURA-DA-OBRA.md). Os títulos foram revistos para explicar contratos e limites; o caso AGU/STF é uma simulação, sem atribuição de implantação institucional não demonstrada.
 
 ## Organização dos arquivos
 
 Os capítulos estão em `cap00.md` a `cap31.md`, em ordem de leitura. A pasta `intro` contém o prefácio e as informações editoriais. `imagens` contém PNGs utilizados no texto e suas fontes SVG editáveis. `exemplos` contém o laboratório independente em Python.
 
-A abertura está separada em `intro/00-isbn.md`, `intro/01-dedicatoria.md`, `intro/02-sobre-o-autor.md` e `intro/03-prefacio.md`. A dedicatória original e a biografia foram preservadas integralmente. O arquivo `COMPOSICAO-EDITORIAL.json` explicita a ordem de composição e os arquivos auxiliares. O sumário contém capítulos e seções.
+A abertura está separada em `intro/00-isbn.md`, `intro/01-dedicatoria.md`, `intro/02-sobre-o-autor.md` e `intro/03-prefacio.md`. A dedicatória é para Lais Electra, Coraline Ximenes e Elizabeth Bedoya. A biografia original foi preservada integralmente. O arquivo `COMPOSICAO-EDITORIAL.json` explicita a ordem de composição e os arquivos auxiliares. O sumário contém capítulos e seções.
 
 O índice auxiliar está em `indice.md`, e o sumário auxiliar, em `sumario.afc`. Para composição editorial, utilizar os capítulos `cap*.md` e a pasta `intro`. Este README e o índice são auxiliares e não devem integrar a sequência como capítulos adicionais.
 
-O arquivo `guia-de-historia-e-termos.md` localiza as apresentações de 19 pessoas e o vocabulário por tema. As explicações estão nos capítulos; o guia é um índice auxiliar e não deve ser tratado como capítulo adicional.
+O arquivo `guia-de-historia-e-termos.md` apresenta o elenco fictício, localiza as apresentações de 19 pessoas históricas e organiza o vocabulário por tema. As explicações estão nos capítulos; o guia é um índice auxiliar e não deve ser tratado como capítulo adicional.
 
 ## Estado da revisão
+
+O alcance por capítulo e a conferência desta etapa estão em [Revisão de voz humana](REVISAO-DE-VOZ-HUMANA.md) e [Validação das edições](VALIDACAO-EDICOES.md).
+
+A revisão narrativa de 26 out. 2026 trabalha sobre a base técnica consultada em 1 out. 2026. Esmyke, Velho Satanico, Gotardo, Fred motinha e Kleber Giordani acompanham o processo fictício `P-2026-001`. Os beneficiários são identificados pelos rótulos `Pessoa A` e `Pessoa B`. A revisão de estilo não representa uma nova auditoria do código atual.
 
 Os capítulos diferenciam exemplos didáticos, implementação verificada no snapshot consultado e propostas. O caso de auditoria pública é uma simulação com dados sintéticos. Não representa implantação em AGU/STF nem endosso governamental.
 
@@ -39,4 +45,4 @@ HeraclitusDB — https://github.com/JoseRFJuniorLLMs/HeraclitusDB
 
 Agent-Atack-Heraclitus 2.0 — https://github.com/JoseRFJuniorLLMs/Agent-Atack-Heraclitus-2.0
 
-Snapshots locais consultados em 1 out. 2026; referências de código e limitações estão nos capítulos. A prévia HTML da entrega facilita leitura, mas a composição oficial da editora não foi executada.
+Snapshots locais consultados em 1 out. 2026; referências de código e limitações estão nos capítulos. As edições locais têm composição independente; o sistema oficial da editora não foi executado.

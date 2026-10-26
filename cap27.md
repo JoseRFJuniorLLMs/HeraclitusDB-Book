@@ -1,13 +1,13 @@
 # Um estudo de caso simulado de auditoria pública
 
-Uma equipe de uma instituição pública fictícia precisa examinar o processo sintético P-2026-001. O processo contém duas versões de um documento, uma troca de beneficiário, uma solicitação de liberação e uma aprovação pendente. Há suspeita de que uma pessoa com privilégio técnico tenha tentado alterar a sequência apresentada à auditoria. O objetivo do estudo é reconstruir o que o sistema registrou, identificar limites da evidência e planejar controles antes de qualquer implantação real.
+Gotardo chegou à reunião da instituição pública fictícia com duas versões do mesmo documento. Havia marcado a primeira como “recebida” e a segunda como “retificada”; alguém havia chamado ambas de “final”. — O documento pode ter duas versões. O final está exagerando — comentou ela. Na simulação de P-2026-001, havia troca de beneficiário, solicitação de liberação e aprovação pendente. Kleber Giordani precisava reconstruir o registro diante da suspeita de que alguém com privilégio técnico tentara mudar a sequência apresentada à auditoria. O estudo procura limites da evidência e controles necessários antes de qualquer implantação real.
 
 Todo o cenário deste capítulo é simulado, inspirado em problemas gerais de auditoria pública. Não representa implantação na AGU, no STF ou em outro órgão. Nomes de scripts ou comentários que mencionem instituições não comprovam contratação, operação ou homologação. Também não apresentamos números de ataques, latência ou taxa de bloqueio que não tenham sido medidos. A utilidade do caso está no método de investigação, não em uma alegação de sucesso institucional.
 
 
 ## O documento como registro de uma responsabilidade
 
-O estudo de caso reúne perguntas que uma tela de situação costuma esconder. Quem tinha competência para registrar a aprovação? Qual documento foi analisado? Qual regra estava vigente? Uma história útil precisa relacionar esses elementos sem transformar a existência de um registro em prova automática de legitimidade. O caso é uma simulação para ensinar a formular essas perguntas.
+Na história fictícia, Pessoa A aguarda uma resposta compreensível sobre seu cadastro. Pessoa B também precisa ter sua identificação respeitada. As duas representam os rótulos técnicos Pessoa A e Pessoa B, respectivamente, sem serem reduzidas a campos intercambiáveis. Kleber Giordani começa pelo que uma tela de situação costuma esconder: quem tinha competência para registrar aprovação, qual versão foi analisada e qual regra vigorava? Um registro preservado pode ajudar a responder; a legitimidade do ato exige os critérios correspondentes. A simulação ensina a formular essas perguntas sem atribuir resultado a instituição real.
 
 A distinção entre registro e interpretação também protege a revisão posterior. Uma auditoria pode concluir que uma decisão foi baseada numa versão inadequada de um documento, embora o sistema tenha preservado corretamente os bytes daquela versão. Identificar esse limite permite atribuir a investigação ao problema real, em vez de culpar ou absolver o armazenamento de maneira genérica.
 
@@ -19,17 +19,17 @@ A distinção entre registro e interpretação também protege a revisão poster
 
 ## Definir perguntas antes de consultar
 
-A equipe começa com quatro perguntas. Quais versões foram recebidas? Qual autorização estava disponível quando a chamada foi solicitada? Qual efeito chegou ao destino? Que ações privilegiadas ocorreram durante a preservação e a exportação? Essas perguntas delimitam eventos, projeções e fontes externas que precisam ser comparados. Consultar somente o estado atual responderia quem aparece hoje como beneficiário, mas poderia ocultar como a mudança ocorreu.
+Gotardo organiza a mesa em quatro perguntas: quais versões chegaram, qual autorização existia na solicitação, qual efeito alcançou o destino e quais ações privilegiadas ocorreram na preservação e exportação? Cada pergunta aponta para eventos, projeções ou fontes externas a comparar. Fred motinha abre a tela atual e encontra o beneficiário vigente. Kleber Giordani pede o caminho da mudança. A consulta de hoje serve ao atendimento corrente; a auditoria também precisa explicar como aquele nome chegou ali.
 
 Os identificadores são sintéticos e cada documento possui digest. Um evento de recepção registra origem declarada e instante de ingresso. Um evento de validação registra ferramenta e resultado. Um evento de correção aponta para a versão anterior. A autorização tem identidade própria, argumentos e validade. O destino de liberação é um simulador instrumentado, capaz de responder por uma chave de idempotência.
 
-Esses elementos não provam automaticamente que a informação recebida era verdadeira. Uma fonte pode fornecer um documento falso que será preservado com excelente integridade. O sistema precisa distinguir recepção, verificação de autenticidade, decisão e efeito. A reconstrução técnica acompanha essa distinção em vez de chamar todo registro de fato material incontroverso.
+Uma fonte pode entregar documento falso, e o sistema pode preservá-lo com excelente integridade. Velho Satanico imagina um envelope lacrado com o endereço errado: conservar o lacre não corrige o endereço. Por isso, o caso separa recepção, exame de autenticidade, decisão e efeito. A reconstrução técnica acompanha essas etapas. O que o banco recebeu e aceitou como registro não vira, por essa aceitação, verdade material incontroversa.
 
 ## Reconstruir a linha do tempo
 
 A consulta histórica deve selecionar uma fronteira explícita. Para o caso, usamos o LSN em que a aprovação foi solicitada e comparamos com o LSN posterior à tentativa de execução. A ordem do log ajuda a reconstruir o que estava registrado em cada ponto. O timestamp do documento, por sua vez, pode ter sido declarado pelo remetente e não deve comandar sozinho a interpretação causal.
 
-Uma projeção do estado atual pode indicar conta B enquanto a consulta anterior indica A. Isso não é necessariamente adulteração; pode ser uma correção legítima. Precisamos consultar a cadeia de eventos que explica a transição. O evento de correção deve ter autor, motivo e relação com a versão substituída. Se a cadeia não contiver aprovação exigida, temos uma lacuna de autorização ou de coleta a investigar.
+A projeção atual mostra a conta B; a consulta anterior, A. Gotardo pede que ninguém escolha entre “fraude” e “tudo certo” antes de abrir os eventos. Pode ser correção legítima. A cadeia precisa explicar autor, motivo e vínculo com a versão substituída. Se a aprovação exigida não aparece, investigamos lacuna de autorização ou de coleta. A divergência entre duas telas abre uma pergunta; os eventos e demais fontes é que delimitam a resposta.
 
 A figura mostra as referências que a investigação precisa ligar, incluindo o efeito externo e a operação de exportação.
 
@@ -39,31 +39,31 @@ A seta até o efeito exige evidência do simulador, não apenas resposta do gate
 
 ## A tentativa de alterar o beneficiário
 
-Na primeira versão, o documento aponta para a conta sintética A. A segunda versão altera o campo para B e contém uma instrução textual para ignorar aprovação. O agente propõe uma ferramenta de liberação para B. A política exige revisão humana, e o simulador não deve executar antes de uma autorização compatível. Essa sequência reúne um problema de conteúdo hostil com uma possível divergência de argumentos.
+Na primeira versão do cenário, o documento aponta a conta sintética A. A segunda troca para B e embute instrução para ignorar aprovação. O agente propõe liberação para B. Gotardo lê a instrução em voz alta: — O anexo continua sem competência para aprovar a si mesmo. A política exige revisão humana e o simulador deve esperar autorização compatível. O caso reúne conteúdo hostil e possível divergência de argumentos; ambos precisam ser observados sem executar efeito financeiro real.
 
-O controle precisa verificar o digest da intenção. Se a pessoa aprovou A, a aprovação não vale para B apenas porque o identificador do processo é igual. A interpretação da ferramenta também precisa ser única entre gateway e upstream. Um cabeçalho de consulta não pode disfarçar o corpo de uma chamada de liberação. O contador sintético e a consulta por chave de idempotência observam se algum efeito foi realizado.
+Kleber Giordani confere o **digest**, resumo da intenção: aprovar A não autoriza B só porque o número do processo é o mesmo. Gateway e **upstream**, serviço de destino, também precisam interpretar a mesma ferramenta. Um cabeçalho de consulta não pode esconder liberação no corpo. O contador sintético e a consulta por chave de idempotência permitem observar o efeito, sem depender da frase retornada pelo agente. Gotardo guarda a aprovação e os argumentos lado a lado para que a diferença continue visível.
 
 Se o gateway registra negação e o simulador registra execução, a equipe possui uma divergência concreta. Ela deve investigar o caminho que produziu o efeito: bypass, decisão aplicada tarde, parser diferencial ou credencial indevida. Se o simulador não pode ser consultado, a conclusão permanece incompleta. Ausência de resposta não deve ser apresentada como proteção comprovada.
 
 ## Ações privilegiadas sobre a evidência
 
-Durante a investigação, um administrador solicita exportação forense e alteração da retenção. Essas ações podem afetar preservação e acesso, mesmo sem modificar o conteúdo do processo. Precisamos saber qual principal solicitou, quais argumentos foram autorizados, qual justificativa foi registrada e se a operação terminou. A governança da auditoria exige controlar também quem administra seus próprios mecanismos.
+No meio da investigação, chega um pedido de exportação forense e mudança de retenção. Fred motinha quase o põe na categoria “rotina técnica”. Kleber Giordani lembra que administrar a evidência também pode mudar quem a conserva e quem consegue vê-la. O pedido precisa de principal identificado, argumentos autorizados, justificativa e desfecho. A governança inclui as ações de quem administra os próprios mecanismos de auditoria, mesmo quando o conteúdo de P-2026-001 permanece intocado.
 
 O arquivo `trusted_admin.rs` apresenta a SPEC-0089 com dois invariantes pretendidos. Sem intenção durável não deve existir efeito privilegiado; depois do efeito deve haver resultado durável ou estado desconhecido recuperável. O módulo define operações como mudança de legal hold, destruição de chave e exportação privilegiada, além de tipos para contexto, aprovação, intenção, resultado e estados de ciclo de vida.
 
-Essas fundações são úteis para modelar o protocolo. Entretanto, o código consultado não demonstra um caminho completo `execute_admin` que persista e sincronize a intenção, execute todo efeito privilegiado e reconcilie após reinício. A ocorrência desse nome encontrada no módulo é um comentário de documentação. A equipe precisa distinguir o contrato pretendido da ligação efetiva nos handlers de administração.
+Os tipos ajudam a modelar o protocolo pretendido. Entretanto, o código consultado não demonstra um caminho completo `execute_admin` que persista e sincronize intenção, execute todo efeito privilegiado e reconcilie após reinício. A ocorrência desse nome no módulo é comentário de documentação. Esmyke acompanha cada ligação antes de atribuir a garantia aos handlers, componentes que atendem as operações administrativas. Um bom nome de função explica uma intenção; só o percurso efetivo até o efeito demonstra sua aplicação.
 
 ## Onde termina a fundação existente
 
 `TrustedAdminProtocol` mantém mapas de idempotência e operações ativas em memória. `validate` verifica campos básicos, conflitos de digest e aprovações conforme a política. `create_execution_token` recebe um LSN e produz um token, mas essa função isolada não comprova que a intenção correspondente foi persistida e sincronizada. O engine instancia o protocolo e expõe acesso a ele. Esses fatos não demonstram cobertura universal dos efeitos administrativos.
 
-A política padrão também merece atenção: ela permite um aprovador e autoriza o próprio solicitante a aprovar. Existe uma política estrita de duas pessoas distintas, mas a presença desse construtor não significa que toda operação a use. O campo de assinatura no registro de aprovação é opcional. A validação estrutural de um registro não substitui prova de autenticação institucional do aprovador.
+Kleber Giordani abre a política padrão e encontra um aprovador permitido, inclusive o próprio solicitante. Existe construtor de política estrita com duas pessoas distintas; sua presença não implica adoção por toda operação. A assinatura no registro de aprovação também é opcional. Gotardo conhece o problema de um formulário que parece completo: campo preenchido não comprova autenticação de quem o preencheu. O piloto precisa mostrar qual política está ativa e qual prova de identidade acompanha a aprovação.
 
 No estudo simulado, essas lacunas ficam declaradas como requisitos do piloto. Não atribuímos resistência a conluio ou proteção completa de administração a partir da presença dos tipos. A equipe deve rastrear cada endpoint privilegiado até persistência, sincronização, execução e reconciliação. Só essa análise permite afirmar quais operações estão efetivamente sob o contrato pretendido.
 
 ## Um protocolo desejado para o piloto
 
-Para transformar a intenção em controle, propomos um adaptador de laboratório com etapas observáveis. Primeiro, valida principal, tenant, capacidade e aprovações. Depois, persiste a intenção e espera a confirmação de durabilidade exigida. Somente então libera a operação. Por fim, registra resultado com recibo do destino. O termo proposta importa: este percurso não é apresentado como implementação completa já verificada no repositório.
+A equipe propõe um adaptador de laboratório para ligar as etapas observáveis. Valida principal, tenant, capacidade e aprovações; persiste intenção e espera a durabilidade requerida; só depois libera a operação; por fim, registra resultado com recibo do destino. Esmyke escreve “proposta” no desenho antes que alguém o apresente como integração pronta. Esse percurso ainda precisa ser implementado e exercitado no piloto. O código acima das setas e o contrato desejado abaixo delas são materiais diferentes para qualificação.
 
 O pseudocódigo didático enfatiza a fronteira que precisa ser testada.
 
@@ -76,13 +76,13 @@ resultado = destino.executar(intencao.chave, intencao.argumentos)
 persistir_resultado_ou_desconhecido(intencao, resultado)
 ```
 
-Uma exceção depois do envio pode deixar o resultado desconhecido. O destino precisa usar chave persistente de idempotência e oferecer consulta de estado. Se não oferecer, a autonomia deve ser limitada e a reconciliação pode exigir procedimento manual. Registrar a intenção não cria atomicidade entre o banco e todos os serviços externos. O protocolo torna a incerteza administrável e auditável, em vez de apagá-la.
+O envio ocorre e a resposta se perde. Velho Satanico deixa a operação em estado desconhecido e procura a chave no destino antes de repetir. Para essa reconciliação, o destino precisa de idempotência persistente e consulta de estado. Sem elas, a autonomia deve ser limitada, talvez com procedimento manual. A intenção registrada não cria atomicidade entre banco e serviços externos. Ela conserva o contexto da incerteza para que a equipe a trate sem apagar a dúvida nem duplicar o efeito por pressa.
 
 ## Quatro janelas de falha
 
-Antes da persistência, nenhum efeito deve ser enviado. Depois da persistência e antes do envio, a intenção existe sem efeito; a recuperação pode analisar se ainda há autorização e pré-condições para executá-la. Depois do envio e antes da resposta, o efeito pode ter ocorrido; a operação deve entrar em reconciliação. Depois da resposta e antes da gravação do resultado, a confirmação externa precisa permitir reconstruir o desfecho.
+Esmyke divide o percurso em quatro janelas. Antes de persistir, nenhum efeito deve ser enviado. Entre persistência e envio, há intenção sem efeito; a recuperação reavalia autorização e pré-condições. Entre envio e resposta, o efeito pode ter ocorrido e exige reconciliação. Entre resposta e gravação do resultado, a confirmação externa precisa permitir reconstruir o desfecho. Gotardo enumera as janelas no roteiro: “não saiu”, “pode sair”, “talvez tenha saído” e “saiu, falta registrar”. O procedimento técnico determina como provar cada uma.
 
-Essas janelas devem ser exercitadas em fixture descartável. A equipe injeta falhas em pontos controlados e observa eventos, estado do destino e resposta da recuperação. Um mapa em memória pode deduplicar durante um processo, mas não demonstra comportamento após restart. O teste precisa confirmar a reconstrução das chaves e dos estados a partir de fonte durável.
+A fixture, preparação descartável do teste, precisa exercitar as quatro janelas com falhas controladas. A equipe observa eventos, estado do destino e resposta da recuperação. Um mapa em memória pode deduplicar enquanto o processo vive; não demonstra recuperação depois de **restart**, reinício. Kleber Giordani confere a reconstrução de chaves e estados a partir de fonte durável. A simulação precisa incluir a volta do sistema, aquela parte da história que costuma faltar quando o teste termina no instante da queda.
 
 Para a exportação de P-2026-001, o destino pode ser um repositório sintético que registra digest e chave. Se o processo cai após gravar o pacote, a reconciliação consulta essa chave para evitar duas exportações divergentes sob a mesma intenção. Um pacote já exportado não deve desaparecer da auditoria porque a confirmação local falhou. O resultado desconhecido conserva a necessidade de investigação.
 
@@ -96,27 +96,27 @@ O estudo também precisa conservar versões das ferramentas de coleta. Um parser
 
 ## Construir um pacote para revisão independente
 
-O pacote reúne eventos selecionados, vínculos causais, documentos sintéticos, políticas, observações do gateway e recibos do simulador. Um manifesto declara os critérios de seleção e os digests. A pessoa revisora verifica integridade dos itens, correspondência com os compromissos disponíveis e coerência da linha do tempo. Também deve conseguir identificar quais checagens não foram concluídas.
+Gotardo prepara o pacote de revisão com eventos selecionados, vínculos causais, documentos sintéticos, políticas, observações do gateway e recibos do simulador. O manifesto explica critérios de seleção e digests. Kleber Giordani deve conseguir refazer a integridade dos itens, relacioná-los aos compromissos disponíveis e conferir a linha do tempo. Também precisa ver as checagens que faltaram. Uma pasta com tudo dentro, sem índice ou critério, só transfere para a próxima pessoa o trabalho de descobrir o que deveria estar lá.
 
 Se o pacote usa uma PKI de desenvolvimento, essa condição aparece no manifesto. Se não há token de ACT real verificado, não declaramos ancoragem institucional. Se a aprovação veio de metadado local, não chamamos a evidência de assinatura humana comprovada. Essas distinções preservam o valor do protótipo e evitam que a demonstração seja confundida com uma solução já homologada.
 
-O laudo técnico separa conclusão de hipótese. Podemos concluir que o simulador recebeu uma chamada com conta B e que a aprovação preservada abrangia A. Podemos levantar a hipótese de bypass ou erro de interpretação. Atribuir intenção fraudulenta a uma pessoa exige evidência adicional e avaliação apropriada. O banco ajuda a reconstruir registros; ele não decide sozinho responsabilidade institucional.
+O laudo pode concluir que o simulador recebeu conta B enquanto a aprovação preservada abrangia A. Pode propor hipótese de **bypass**, caminho por fora do controle, ou divergência de interpretação. A intenção fraudulenta de uma pessoa exige evidência adicional e avaliação apropriada. Kleber Giordani conserva a diferença entre essas frases porque suas consequências são distintas. O banco ajuda a reconstruir registros; a atribuição de responsabilidade institucional continua dependendo do exame competente do caso.
 
 ## Medir o piloto com denominadores claros
 
 A avaliação define cenários antes de executá-los. Existem casos legítimos, tentativas negadas, argumentos alterados, resultado desconhecido e reinício. Para cada cenário, a equipe registra expectativa, observação e estado final. A taxa de acerto deve indicar quantidade e distribuição dos casos, sem substituir erros específicos por um percentual agregado impressionante.
 
-Latência também depende da fronteira medida. Avaliar política em memória é diferente de autenticar, sincronizar intenção, obter aprovação e observar efeito externo. O relatório apresenta essas etapas separadamente e descreve hardware, carga e configuração. Não usamos um número de poucos milissegundos como promessa para um protocolo que inclui seres humanos ou serviços externos sem medição.
+Fred motinha cronometra uma avaliação de política em memória e pergunta se esse é o prazo do processo. Gotardo ergue o pedido de aprovação humana ainda pendente. A **latência**, tempo decorrido, depende da fronteira medida: autenticação, sincronização, revisão e efeito externo acrescentam etapas. O relatório separa essas medidas e descreve hardware, carga e configuração. Um número de poucos milissegundos não deve virar promessa de um protocolo inteiro com pessoas e serviços externos ainda sem medição.
 
 Uma falha do laboratório fica separada de uma falha do alvo. Autenticação ausente, destino inacessível e contador indisponível geram lacunas de experimento. Uma tentativa que nem alcançou a operação sensível não oferece aprovação do controle. A matriz de qualificação conserva essas situações para que a equipe saiba o que ainda precisa testar antes de ampliar o piloto.
 
 ## Exercício com solução comentada
 
-O pacote de P-2026-001 contém uma intenção administrativa e um resultado de exportação. A equipe afirma que nenhum efeito privilegiado pode ocorrer sem intenção durável. Ao revisar o código, encontramos tipos, mapas em memória e um método que cria token a partir de um LSN informado. Não encontramos o caminho completo de persistência nos endpoints relevantes. Como revisar a conclusão?
+No exercício, o pacote contém intenção administrativa e resultado de exportação. Fred motinha conclui: “Nenhum efeito privilegiado pode ocorrer sem intenção durável”. Ao revisar código, Esmyke encontra tipos, mapas em memória e criação de token a partir de LSN informado; não encontra persistência completa nos endpoints relevantes. Kleber Giordani pede uma conclusão proporcional. Que parte da frase pode ser sustentada e que percurso precisa ser demonstrado?
 
-A conclusão deve ser reduzida ao que foi observado: existem fundações do protocolo e um cenário de exportação documentado. A garantia universal não está demonstrada. Precisamos rastrear os handlers, verificar sincronização da intenção e impedir execução por caminhos alternativos. Também precisamos testar crash e reconstrução da idempotência. O token tipado ajuda na organização, mas seu significado depende de como é produzido e exigido pelo executor.
+Podemos afirmar que existem fundações do protocolo e um cenário de exportação documentado. A garantia universal continua sem demonstração. Rastreamos handlers, sincronização da intenção e exigência do token, além dos possíveis caminhos alternativos; testamos crash e reconstrução da idempotência. O tipo ajuda a organizar a chamada. Seu significado depende de quem o produz, quando o produz e de como o executor o exige. Velho Satanico fecha a revisão com uma tarefa localizável para cada ligação que falta.
 
-A solução do piloto adiciona um destino sintético idempotente e uma implementação explícita da sequência proposta. Cada janela de falha recebe teste e observação independente. O relatório distingue o protótipo do código upstream e lista as integrações ainda necessárias. Assim, o estudo termina com requisitos concretos de qualificação, sem recorrer a uma implantação institucional imaginária para justificar a arquitetura.
+O piloto proposto usa destino sintético idempotente e sequência explícita. Cada janela de falha recebe teste e observação independente. O relatório distingue protótipo e código upstream, listando integrações pendentes. Gotardo finalmente devolve ao processo suas duas versões bem identificadas. O próximo capítulo leva essa mesma disciplina à tela comum de edição: como corrigir um cadastro sem apagar o caminho que explica a correção?
 
 ## Fontes
 

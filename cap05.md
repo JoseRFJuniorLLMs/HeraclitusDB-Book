@@ -1,8 +1,10 @@
 # Ordene registros sem inventar causalidade global
 
-A aprovação de `P-2026-001` chega ao servidor antes da retificação, embora a fonte informe que a retificação foi produzida minutos antes. O agente recebe os dois registros em uma consulta posterior. Qual aconteceu primeiro? A pergunta parece simples, mas admite várias interpretações. Podemos estar perguntando pela produção na fonte, pela recepção no sistema, pela admissão no log ou pela dependência entre os atos. Cada interpretação precisa de informação própria.
+O relógio da parede marcava dez horas. O notebook de Fred motinha estava alguns minutos adiantado; o telefone de Gotardo já tinha recebido a retificação, mas o servidor ainda não. No quadro, a aprovação de `P-2026-001` aparecia antes dela. Velho Satanico perguntou qual dos quatro queria ser o dono do tempo. Ninguém se candidatou.
 
-Relógios físicos ajudam a relacionar registros ao calendário. Entretanto, máquinas podem divergir, mensagens podem atrasar e fontes podem informar horários incorretos. Uma posição sequencial no log resolve a ordem de admissão naquele log. Ela não revela automaticamente a ordem de ocorrência no mundo nem transforma dois registros vizinhos em causa e efeito. Um relógio híbrido acrescenta monotonicidade e contexto temporal, mas também tem limites.
+A aprovação chegou primeiro ao servidor, embora a fonte declarasse que a retificação fora produzida antes. “Qual aconteceu primeiro?” agora precisava de complemento: produzido na fonte, recebido pelo conector, admitido no log ou usado como entrada de outro ato? Sem esse complemento, todos poderiam responder certo e discordar a tarde inteira.
+
+Esmyke mantém os relógios na conversa, mas tira deles a tarefa de resolver tudo. Máquinas divergem, mensagens atrasam e fontes podem fornecer horários errados. Uma posição no log ordena a admissão naquele histórico. Não revela sozinha a ocorrência no mundo nem transforma vizinhos em causa e efeito. Um relógio híbrido acrescenta monotonicidade e contexto temporal sob seu contrato. Ainda assim, nenhum contador recebe onisciência por ser um inteiro grande.
 
 Este capítulo separa essas noções para que o leitor possa formular consultas precisas. A distinção é importante na operação, na investigação e na decisão do agente. Quando a equipe diz antes, precisa indicar antes em qual eixo. Quando diz causado por, precisa indicar qual relação foi registrada ou qual inferência está sendo feita. O armazenamento pode ajudar a preservar essas informações, sem fornecer uma cronologia universal por simples numeração.
 
@@ -11,7 +13,7 @@ Este capítulo separa essas noções para que o leitor possa formular consultas 
 
 Leslie Lamport é um cientista da computação conhecido por contribuições fundamentais aos sistemas distribuídos. Em seu artigo de 1978 sobre tempo e ordenação de eventos, formalizou uma relação que permite tratar precedência entre acontecimentos sem pressupor relógios físicos perfeitamente sincronizados. O trabalho tornou explícita a importância de distinguir ordem lógica e horário de parede. [Artigo de Lamport — Time, Clocks, and the Ordering of Events in a Distributed System](https://lamport.azurewebsites.net/pubs/time-clocks.pdf), acesso em 1 out. 2026.
 
-No processo sintético, o agente recebe uma aprovação e então produz uma recomendação. Essa comunicação oferece uma relação de precedência. Dois serviços que produzem observações sem comunicação podem ter horários próximos sem que uma observação tenha causado a outra. Essa diferença é a razão para estudar relógios e dependências como contratos separados.
+O agente recebe a aprovação e depois produz uma recomendação. Essa comunicação fornece uma relação de precedência. Já o notebook de Fred motinha e o telefone de Gotardo podem mostrar horários próximos sem que um tenha causado o outro. A contribuição de Lamport ajuda a separar essas situações. Gotardo resume a pergunta útil: quem recebeu o quê antes de fazer o quê? É mais trabalho do que ordenar uma coluna, e costuma produzir uma explicação melhor.
 
 ## LSN, HLC e a fronteira de cada número
 
@@ -25,7 +27,7 @@ LSN é a sigla de _log sequence number_, ou número de sequência do log. Ele id
 
 Se a aprovação está numa posição menor que a retificação, sabemos que foi admitida antes naquele histórico. Não sabemos, somente por isso, se foi produzida antes na fonte. Também não sabemos se considerou a retificação por outro canal. Para avaliar essa dependência, precisamos de referências às entradas consumidas e contexto de execução. A posição responde a uma pergunta operacional específica.
 
-Um LSN também precisa de escopo. Dois bancos independentes podem ter a posição cem. Uma posição só é interpretável junto à identidade do histórico. Se há partições ou replicação, o contrato precisa explicar como posições são atribuídas e confirmadas. Não podemos comparar números de logs diferentes e declarar qual evento precede globalmente o outro sem um protocolo adicional.
+Velho Satanico anota “100” numa folha, Fred motinha faz o mesmo e os dois reivindicam o centésimo lugar. O empate desaparece quando identificamos as filas: são logs diferentes. Um LSN precisa vir acompanhado da identidade do histórico. Com partições ou replicação, o contrato também deve explicar atribuição e confirmação de posições. Comparar números de sequências independentes não cria uma ordem global; cria apenas uma planilha muito segura de sua própria interpretação.
 
 O exemplo seguinte descreve posições apenas para ensinar a diferença. Os números não são resultados de uma execução do HeraclitusDB.
 
@@ -43,7 +45,7 @@ Um relógio de parede fornece uma aproximação do tempo do calendário. Ele pod
 
 No processo sintético, o documento pode conter uma data declarada pela pessoa responsável. O conector pode registrar seu próprio horário de recepção. O servidor pode registrar o horário híbrido de admissão. São três fontes. Compará-las ajuda a detectar anomalias, mas não autoriza escolher uma como verdade absoluta. A investigação precisa considerar precisão, confiança e semântica de cada campo.
 
-Uma interface pode apresentar dois horários com rótulos claros. Produzido na fonte e registrado no sistema são nomes mais úteis do que dois campos chamados data. Se a origem do primeiro horário é desconhecida, a interface deve indicar isso. A transparência evita que um auditor interprete um valor declarado pelo cliente como medição independente do servidor.
+Gotardo sugere dois rótulos na tela: **produzido na fonte** e **registrado no sistema**. São mais esclarecedores do que duas colunas chamadas “data”. Se a origem do primeiro horário é desconhecida, isso também deve aparecer. Kleber Giordani precisa distinguir a declaração do cliente de uma medição feita pelo servidor. O rótulo não muda o passado, mas pode evitar uma conclusão errada sobre ele.
 
 Um desvio grande pode gerar alerta. Contudo, um alerta temporal não prova fraude. Pode resultar de configuração incorreta, relógio quebrado ou envio atrasado. O registro de anomalia deve preservar os valores observados e a política aplicada. A classificação da causa depende de outras evidências. O mesmo cuidado vale para diferenças de CRC e hash, que não demonstram intenção por si.
 
@@ -51,7 +53,7 @@ Um desvio grande pode gerar alerta. Contudo, um alerta temporal não prova fraud
 
 O relógio lógico híbrido, HLC, combina referência física e progressão lógica. No código `heraclitus-core/src/hlc.rs`, o estado é um inteiro de sessenta e quatro bits. A parte física usa milissegundos deslocados dezesseis bits. Os bits inferiores acomodam um contador. O método `now` tenta produzir um valor maior que o anterior, mesmo quando o relógio físico fica parado ou recua, dentro dos limites de representação documentados.
 
-Essa implementação não é o tipo com microssegundos e contador separado mostrado no manuscrito original. Ler o layout real evita erros de unidade em consultas e métricas. Subtrair dois HLCs brutos e interpretar o resultado como milissegundos estaria incorreto porque a parte lógica participa do número. O código de coleta de gerações extrai a parte física com deslocamento para comparar períodos de espera.
+Fred motinha encontra um desenho antigo com microssegundos e contador separado; Esmyke o põe ao lado do código e mostra a incompatibilidade. O layout real evita um erro de unidade. Subtrair HLCs brutos e chamar o resultado de milissegundos ignora os bits lógicos no número. Para comparar períodos de espera, a coleta de gerações extrai a parte física por deslocamento. Aqui, olhar os bits antes de abrir a calculadora é uma forma bastante econômica de precisão.
 
 O trecho seguinte usa apenas a relação documentada entre valor e componente físico. É pseudocódigo de leitura para o exemplo, não uma nova implementação do relógio.
 
@@ -62,7 +64,7 @@ contador_logico = hlc & 65535
 
 O método `observe` incorpora um valor remoto pelo máximo. O comentário de implementação explica por que não limita deliberadamente a adoção por um teto de desvio. Um carimbo já persistido precisa ser respeitado para manter a ordenação usada por consultas temporais. O código expõe `skew_ms` para observação operacional. Portanto, não afirmaremos que o HLC rejeita automaticamente qualquer desvio superior a quinhentos milissegundos.
 
-Essa escolha tem consequência. Um valor muito adiantado pode deixar o relógio lógico à frente da parede. A operação precisa monitorar a situação e aplicar políticas apropriadas na fronteira de confiança. O comentário assume um modelo de falhas não bizantino para a replicação mencionada. Um participante malicioso que manipula carimbos está fora dessa premissa. O HLC não constitui, sozinho, um serviço de tempo confiável contra qualquer adversário.
+A escolha tem uma consequência que Kleber Giordani quer deixar visível: um carimbo remoto muito adiantado pode empurrar o relógio lógico para a frente da parede. A operação precisa monitorar o desvio e decidir políticas na fronteira de confiança. O comentário assume um modelo não bizantino para a replicação mencionada — isto é, não cobre um participante malicioso manipulando carimbos como se fosse apenas uma falha comum. O HLC organiza tempo sob premissas; não é um serviço universal de hora confiável.
 
 ## Relacione ordem, dependência e validade
 
@@ -70,17 +72,17 @@ A figura mostra os eixos que devem permanecer separados. A posição do log orga
 
 ![LSN, HLC, pais e validade respondem a perguntas diferentes sobre a aprovação e a retificação do processo. {w=90%}](imagens/cap05-fluxo.png)
 
-Ao ler a figura, evite montar uma hierarquia na qual um campo anula todos os demais. Uma retificação tardia pode ter LSN posterior e validade anterior. Uma recomendação pode citar tanto a aprovação quanto a retificação como entradas. Dois eventos com LSNs próximos podem ser independentes. O modelo é mais expressivo justamente porque permite registrar essas diferenças.
+Gotardo usa a figura para desfazer uma falsa disputa. LSN, HLC, pais e validade não precisam eleger um vencedor. Uma retificação pode chegar depois e declarar validade anterior. Uma recomendação pode usar aprovação e retificação. Dois LSNs vizinhos podem ser independentes. Os campos são úteis porque preservam essas diferenças, não porque permitem que um número apague o significado dos demais.
 
-Para o agente, a fronteira de leitura é particularmente útil. Ele pode declarar que consultou uma projeção aplicada até a posição vinte e dois. Se a aprovação está na vinte e um e a retificação na vinte e dois, ambas estavam disponíveis naquela fronteira. Isso ainda não prova que o agente efetivamente as leu. Referências às entradas selecionadas completam o contexto. Disponibilidade e consumo são propriedades distintas.
+O agente informa que consultou uma projeção aplicada até a posição vinte e dois. A aprovação está na vinte e um, e a retificação na vinte e dois. “Então leu as duas”, conclui Fred motinha. Kleber Giordani aponta a estante cheia de pastas: estarem disponíveis não significa terem sido lidas. A fronteira informa disponibilidade; referências às entradas selecionadas informam consumo. Precisamos de ambas para explicar a recomendação.
 
-Uma consulta histórica também deve declarar seu limite. Se pede situação conhecida até a posição vinte e um, não deve incluir a retificação vinte e dois. Se pede situação válida em um dia passado com conhecimento atual, pode incorporá-la conforme sua validade. O nome da consulta deve comunicar a diferença. A palavra temporal, sem um contrato mais preciso, deixa espaço para interpretações incompatíveis.
+Fred motinha propõe dois nomes de consulta para evitar outra tarde discutindo “antes”. **Conhecido até a posição vinte e um** exclui a retificação vinte e dois. **Válido naquele dia com conhecimento atual** pode incorporá-la conforme a validade declarada e a regra. O nome comunica o recorte que será calculado. A palavra “temporal”, sozinha, permite que duas pessoas façam perguntas distintas esperando a mesma resposta.
 
 ## Defina convenções para cortes e retomadas
 
 Uma posição de sequência pode ser usada como último registro aplicado ou próximo registro a aplicar. Ambas as convenções são comuns, mas misturá-las duplica ou omite registros. Neste livro, exemplos de laboratório que usam um corte exclusivo `n` consideram eventos com `lsn < n`. Uma marca que representa último aplicado precisa ter outro nome ou uma conversão explícita. O código real de cada API continua sendo autoridade para sua semântica.
 
-Essa diferença aparece na retomada de projeções. Se o ponto salvo é próximo a aplicar e vale vinte e dois, a retomada inclui o registro vinte e dois. Se o ponto salvo é último aplicado e vale vinte e dois, a retomada começa depois dele. O checkpoint deve registrar qual convenção usa. Testes de fronteira com histórico curto são mais úteis do que uma documentação vaga que diz continuar de onde parou.
+Esmyke deixa um bilhete para a retomada: `22`. Velho Satanico devolve o bilhete perguntando se vinte e dois é o próximo a aplicar ou o último aplicado. No primeiro caso, a retomada inclui o registro vinte e dois; no segundo, começa depois dele. Um **checkpoint**, marco de progresso, precisa conservar a convenção. Um histórico curto com essa fronteira explícita ensina mais do que “continuar de onde parou”, frase especialmente popular quando ninguém sabe exatamente onde parou.
 
 O checkpoint e o estado da projeção também precisam de coordenação. Salvar a posição antes do estado pode fazer a retomada pular uma atualização. Salvar o estado antes da posição pode repetir uma atualização. Uma projeção idempotente pode suportar repetição, mas não deve depender disso sem contrato. A operação precisa escolher uma fronteira consistente ou um mecanismo de recuperação verificável.
 
@@ -88,9 +90,9 @@ Para `P-2026-001`, repetir um evento que apenas define o beneficiário talvez pa
 
 ## Caso de falha por horário adiantado
 
-Uma fonte envia a retificação com carimbo muito à frente do calendário. O registro é admitido sob uma configuração que incorpora o valor. O HLC local avança e os eventos seguintes recebem carimbos igualmente adiantados. Uma consulta por horário apresenta o processo numa região futura. O histórico por LSN continua organizado, mas a interpretação temporal exige investigação.
+No incidente fictício, a retificação chega com um carimbo muito à frente do calendário. A configuração admite o valor, o HLC local avança e os eventos seguintes também aparecem no futuro. Fred motinha sugere conferir se a equipe ganhou prazo. Gotardo explica que o protocolo continua vencendo no calendário normal. O histórico por LSN segue ordenado; o eixo temporal exige investigação. O carimbo registra o estado do mecanismo, não uma viagem da retificação pelo tempo.
 
-Uma reação incorreta seria reduzir silenciosamente os carimbos já persistidos para aproximá-los da parede. Isso mudaria identidades ou semânticas históricas e poderia quebrar premissas de ordenação. Outra reação incorreta seria afirmar que o maior carimbo demonstra que a retificação ocorreu naquele instante real. O carimbo mostra o estado do mecanismo de relógio, não uma testemunha independente do mundo.
+A tentação é ajustar silenciosamente os carimbos persistidos para o horário da parede. Esmyke descarta o atalho: a mudança pode afetar identidades ou semânticas históricas e romper premissas de ordenação. Também não vale tratar o maior carimbo como testemunho independente de ocorrência real. Preservamos os valores e examinamos origem, anomalia e política de admissão. Consertar a exibição não deve reescrever a evidência do desvio.
 
 O tratamento deve preservar os valores, registrar a anomalia, examinar a origem e revisar a política de admissão. A métrica de desvio ajuda a detectar o caso. Uma aplicação pode impedir ações sensíveis enquanto a condição estiver sob análise. Essas são políticas de operação propostas, não comportamentos automáticos afirmados para todos os caminhos do servidor.
 
@@ -98,7 +100,7 @@ Há também um limite numérico. Um contador finito pode transbordar para a comp
 
 ## Exercício de interpretação de uma sequência
 
-O protocolo tem LSN quarenta. A aprovação tem quarenta e um. A retificação tem quarenta e dois e afirma validade desde antes da aprovação. A recomendação do agente tem quarenta e três e referencia a aprovação e a retificação. Outro log independente possui uma observação com LSN dois. Determine quais ordens e relações podem ser afirmadas sem informação adicional.
+Kleber Giordani escreve uma fila para o exercício: protocolo no LSN quarenta, aprovação no quarenta e um, retificação no quarenta e dois com validade declarada anterior à aprovação, recomendação no quarenta e três referenciando aprovação e retificação. Em outra folha há uma observação com LSN dois de um log independente. Fred motinha tenta juntar as folhas pela ordem dos números. Antes que ele cole, diga quais ordens e relações podemos afirmar sem informação adicional.
 
 **Resposta comentada.** No primeiro histórico, a ordem de admissão é protocolo, aprovação, retificação e recomendação. A recomendação declara dependência das duas entradas citadas. A validade da retificação diz algo sobre o domínio e precisa ser interpretada conforme sua fonte e regra. O LSN dois do outro log não pode ser comparado diretamente aos números do primeiro. Nenhuma dessas posições, isoladamente, prova ordem global de ocorrência ou causa física.
 

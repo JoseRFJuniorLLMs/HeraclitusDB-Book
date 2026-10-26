@@ -1,17 +1,19 @@
 # Escolha CPU e GPU com medidas reproduzíveis
 
-A consulta de documentos semelhantes de `P-2026-001` ficou lenta. A equipe considera comprar uma GPU. Outra pessoa propõe aumentar memória. Uma terceira recomenda trocar parâmetros do índice. As três opções podem ajudar em situações diferentes, mas ainda não sabemos onde está o custo. A consulta pode esperar disco, decodificação, filtros, distância vetorial ou fila de execução. Escolher hardware antes de localizar a etapa dominante pode aumentar custo sem resolver o problema.
+Fred motinha apareceu com a foto de uma GPU antes de aparecer com uma medida. A busca de documentos semelhantes a `P-2026-001` estava lenta, e a placa tinha ventoinhas suficientes para sugerir uma solução. Velho Satanico perguntou onde se gastava o tempo. Fred motinha apontou para a palavra “lenta” no chamado.
 
-O HeraclitusDB inclui um índice HNSW implementado no próprio crate e separa esse índice do log canônico. Seu workspace declara edição Rust 2021 e contém um crate de GPU. Essas informações permitem discutir organização e opções, mas não demonstram que uma compilação específica funciona em qualquer máquina nem que certa taxa de consultas é alcançada. Desempenho precisa de ambiente, conjunto de dados, parâmetros e procedimento.
+Esmyke começou pelo percurso: disco, decodificação, filtros, distâncias, recuperação de documentos, fila. Se o custo estivesse em outra etapa, a GPU talvez apenas aguardasse mais depressa. Gotardo queria a consulta pronta; a foto da placa podia esperar.
 
-Este capítulo troca oposição entre CPU e GPU por critérios de escolha. Uma CPU pode ser adequada para muitas consultas. Uma GPU pode beneficiar lotes e determinados cálculos. Transferência, memória, paralelismo e manutenção influenciam o resultado. O objetivo é medir o serviço prestado à aplicação, preservando os mesmos contratos de histórico e decisão em cada caminho de execução.
+O HeraclitusDB inclui um índice HNSW implementado no próprio **crate**, pacote de código Rust, e o separa do log canônico. O **workspace**, conjunto de pacotes do projeto, declara edição Rust 2021 e inclui um pacote de GPU. Isso permite discutir organização e opções; não comprova compilação em qualquer máquina ou taxa de consultas. Desempenho precisa de ambiente, dados, parâmetros e procedimento.
+
+CPU e GPU entram como opções de execução para uma tarefa definida. Uma CPU pode servir bem a muitas consultas; uma GPU pode beneficiar lotes e certos cálculos paralelos. Transferência, memória, concorrência e manutenção entram na conta. Vamos medir o serviço inteiro que a aplicação recebe e preservar os mesmos contratos de histórico e decisão em cada caminho. O investimento começa pela pergunta de Gotardo, não pela quantidade de ventoinhas.
 
 
 ## A especialização de máquinas e a medida do trabalho
 
 O problema de aceleração não começa no nome do dispositivo; começa na organização do trabalho. Um procedimento que percorre dados dependentes uns dos outros tem oportunidades diferentes de outro que aplica a mesma operação a milhões de valores independentes. A pergunta histórica de projeto de computadores reaparece aqui como uma escolha prática: como combinar processamento geral, execução paralela e movimentação de dados?
 
-Para o processo sintético, validar um ato isolado pode exigir pouca computação e várias verificações dependentes. Comparar grandes conjuntos de vetores pode oferecer trabalho paralelo. Essa diferença explica por que uma aceleração boa para busca não pode ser atribuída automaticamente à gravação, à confirmação ou à prova documental.
+Kleber Giordani descreve a aprovação isolada: uma verificação depende da anterior, e várias leituras podem dominar o tempo. Esmyke descreve milhares de comparações entre vetores: pode haver bastante trabalho paralelo. São tarefas diferentes. A aceleração da busca não se transfere por associação à gravação, à confirmação ou à prova documental. A máquina só acelera o trabalho que efetivamente lhe entregamos.
 
 ## CPU, GPU, SIMD e benchmark
 
@@ -23,19 +25,19 @@ Um _benchmark_, ou ensaio de desempenho, mede uma carga definida. **Latência** 
 
 Uma busca vetorial começa com uma consulta representada como ponto. O índice navega por candidatos, calcula distâncias e retorna resultados. Filtros podem reduzir o conjunto permitido. A aplicação pode buscar documentos, aplicar reranqueamento e apresentar conteúdo ao agente. A latência total inclui esse percurso, não apenas o produto escalar entre dois vetores.
 
-No processo sintético, uma consulta pode buscar documentos semelhantes somente dentro de um conjunto autorizado. Um índice que encontra vizinhos rapidamente, mas exige examinar muitos candidatos para satisfazer o filtro, pode ter desempenho diferente de uma busca sem filtro. Medir somente a distância matemática esconde esse custo. Precisamos usar consultas que representem a operação real.
+Kleber Giordani pergunta se a medida considera apenas documentos que o agente tem permissão para ler. Um índice pode encontrar vizinhos rapidamente e depois precisar examinar muitos candidatos para satisfazer o filtro. Medir só a distância matemática esconderia esse custo. A consulta real inclui o conjunto autorizado, a seleção e o acesso ao conteúdo. Permissão não pode desaparecer da carga para a demonstração terminar mais cedo.
 
 Também precisamos separar criação do índice e consulta. Um algoritmo pode oferecer leitura rápida, mas construção cara. Uma reconstrução após falha pode competir com ingestão e consultas. Se o histórico permite refazer o índice, o tempo e os recursos desse trabalho continuam importantes. A arquitetura deve planejar disponibilidade durante reconstrução, não apenas velocidade de um índice já pronto.
 
-Uma primeira investigação registra duração de etapas e uso de recursos. Espera de armazenamento sugere intervenções diferentes de saturação de CPU. Alocações frequentes sugerem organização de memória. Uma fila crescente pode indicar limite de concorrência ou demanda superior à capacidade. Esses diagnósticos devem anteceder mudanças que dificultam operação, como acrescentar acelerador e dependências de driver.
+Esmyke desenha uma linha de tempo por etapa e acompanha os recursos. Espera de armazenamento pede uma intervenção; CPU saturada pede outra; alocações frequentes sugerem rever memória; fila crescente exige examinar concorrência e demanda. Velho Satanico concorda em discutir drivers e acelerador depois dessa primeira leitura. A equipe ainda pode comprar a placa. Antes precisa descobrir qual problema deseja que ela resolva.
 
 ## Compreenda a troca entre recall e custo
 
-HNSW é um método de busca aproximada baseado em um grafo navegável com níveis. Em vez de comparar a consulta com todos os pontos, percorre candidatos. A aproximação economiza trabalho, mas pode deixar de encontrar alguns vizinhos que uma busca exata retornaria. Parâmetros influenciam construção, memória, quantidade de candidatos e qualidade de recuperação.
+O **HNSW**, _Hierarchical Navigable Small World_ — uma rede de mundo pequeno navegável e hierárquica —, é um método de busca aproximada que organiza um grafo em níveis. Pense em entrar por atalhos amplos e refinar o percurso perto dos candidatos. Em vez de comparar a consulta com todos os pontos, visitamos uma parte. Isso economiza trabalho e pode perder vizinhos que uma busca exata encontraria. Parâmetros mudam construção, memória, candidatos e qualidade. Não existe um botão de velocidade sem consequência só porque cabe num arquivo de configuração.
 
 O código do índice contém parâmetros como número de conexões e esforço de construção. Também valida limites para valores restaurados. Os comentários explicam que certos valores podem apagar conectividade útil, produzir níveis inválidos ou causar alocações inadequadas. Essas verificações mostram que parâmetros são parte da correção operacional, não apenas botões de velocidade.
 
-Recall em uma consulta compara o conjunto recuperado com uma referência exata sob a mesma métrica. Se pedimos dez vizinhos e recuperamos nove dos dez de referência, o recall daquela consulta é nove décimos. Uma média depende do conjunto de consultas. Ela não representa automaticamente probabilidade de uma decisão administrativa correta. Similaridade e qualidade de decisão continuam sendo questões distintas.
+Esmyke traduz **_recall_** como cobertura dos vizinhos da referência recuperados pela consulta. Se pedimos dez e encontramos nove dos dez de uma busca exata sob a mesma métrica, o recall daquela consulta é nove décimos. Fred motinha ensaia “noventa por cento de decisões certas”; Kleber Giordani interrompe a conversão. A métrica mede recuperação, e sua média depende do conjunto de consultas. Não mede automaticamente a probabilidade de uma aprovação administrativa correta.
 
 O cálculo seguinte é um exemplo didático de métrica, não uma medição do projeto.
 
@@ -51,21 +53,21 @@ Empates, filtros e métrica precisam ser definidos. Se a referência usa distân
 
 Uma parte do custo de consulta pode estar em marcar nós visitados. O código consultado descreve uma estrutura com marcas de época em um vetor, em vez de criar um conjunto hash para cada travessia. A verificação de visita passa a usar acesso indexado, e uma nova época evita limpar todo o vetor em cada consulta. O transbordamento da época recebe tratamento próprio.
 
-Esse exemplo é útil porque mostra uma otimização localizada com motivo concreto. Evita alocações e sondagens repetidas numa etapa frequente. Entretanto, sua presença não permite declarar uma taxa universal de consultas por segundo. O impacto depende de corpus, parâmetros, arquitetura e outras etapas. Uma descrição de mecanismo deve ser separada de uma medição de benefício.
+Velho Satanico gosta dessa otimização porque consegue apontar o trabalho poupado: menos alocações e sondagens repetidas para marcar visitados. Ainda não oferece uma taxa universal de consultas por segundo. O efeito depende de corpus — o conjunto de dados —, parâmetros, arquitetura e demais etapas. Descrever um mecanismo ajuda a formular uma hipótese de ganho; medir essa hipótese é outro trabalho.
 
-O código também mantém informações preparadas de pontos e consultas para a métrica de espaço produto. Reutilizar valores derivados pode reduzir trabalho repetido. Novamente, precisamos conferir quando o cache é válido e como é reconstruído após leitura de checkpoint. Um cache incorreto pode produzir resultados errados mais rapidamente, o que não é uma melhoria útil.
+O código também mantém informações preparadas de pontos e consultas para a métrica de espaço produto. Reaproveitar valores derivados pode poupar cálculo. Esse reaproveitamento forma um **cache**, memória auxiliar que precisa continuar válida e ser reconstruída corretamente após ler o checkpoint, o marco salvo de progresso. Velho Satanico pede essa conferência antes de comemorar: um cache incorreto entrega resultado errado com maior eficiência.
 
 A figura apresenta um percurso de otimização orientado por medida. A escolha de CPU ou GPU aparece depois da definição da tarefa e do diagnóstico.
 
 ![A medição da consulta identifica o custo dominante antes de escolher parâmetros, organização de memória ou aceleração. {w=90%}](imagens/cap10-fluxo.png)
 
-Na figura, uma mudança precisa voltar à avaliação da tarefa inteira. Um kernel mais rápido pode não melhorar a latência se a transferência domina. Um índice mais compacto pode melhorar cache e piorar construção. Um lote maior pode aumentar vazão e piorar espera de consultas individuais. A escolha deve usar as métricas que importam para o serviço.
+A seta de retorno da figura é a preferida de Kleber Giordani: depois de mexer, medimos de novo a tarefa inteira. Um **kernel**, a rotina computacional executada no dispositivo, pode ficar mais rápido enquanto a transferência continua dominando. Um índice menor pode favorecer a memória rápida e custar mais na construção. Um lote maior pode aumentar vazão e piorar a espera individual. Cada melhora precisa responder ao requisito do serviço.
 
 ## Entenda o papel de vetorização na CPU
 
 Instruções vetoriais processam múltiplos valores em uma operação. Compiladores podem aproveitar essas instruções sob condições de código, alvo e otimização. Um laço que parece vetorizável não demonstra que o binário gerado usa uma instrução específica em toda plataforma. Precisamos examinar compilação ou medir o comportamento. O texto do livro não deve prometer AVX ou NEON apenas por mostrar um laço Rust.
 
-Alinhamento, comprimento dos vetores, organização de dados e precisão numérica influenciam kernels. Um produto escalar em ponto flutuante pode produzir diferenças de arredondamento quando a ordem de soma muda. A aplicação precisa definir tolerâncias e tratar valores inválidos. Se a métrica inclui geometria hiperbólica e esférica, o custo não se reduz necessariamente a um único produto escalar.
+Fred motinha compara os últimos dígitos de dois resultados e pergunta se uma das máquinas errou. Esmyke explica que ordem de soma e arredondamento em ponto flutuante podem mudar entre execuções vetorizadas. Alinhamento, comprimento, organização dos dados e precisão influenciam as rotinas. Precisamos definir tolerâncias e tratar valores inválidos. Com geometria hiperbólica e esférica na métrica, o custo também pode ir além de um produto escalar.
 
 Edição Rust 2021 também não equivale à versão do compilador. A edição define convenções e regras de linguagem para o projeto. O compilador possui versão e canal. Um workspace pode declarar edição 2021 e ainda usar funcionalidades ou dependências que estabeleçam outros requisitos. Para prometer compilação em Rust estável, precisamos conferir configuração e executar o escopo pertinente.
 
@@ -75,9 +77,9 @@ Nesta revisão, verificamos a declaração de edição no workspace, mas não ex
 
 Uma GPU pode executar muitos cálculos em paralelo. Seu benefício depende de alimentar esse paralelismo. Consultas em lotes podem aproveitar melhor o dispositivo do que pequenas operações isoladas. Transferir dados entre memória principal e dispositivo tem custo. Manter o índice residente no dispositivo exige capacidade e sincronização. Atualizações frequentes podem alterar a vantagem observada.
 
-No processo sintético, a aplicação pode emitir poucas consultas sensíveis, para as quais latência individual importa. Outra implantação pode processar grandes lotes noturnos de documentos. Os dois casos pedem avaliação diferente. Um resultado excelente no lote noturno não demonstra melhora na consulta interativa. O benchmark precisa representar o padrão de demanda.
+Gotardo espera uma consulta interativa; Fred motinha quer processar um lote noturno inteiro. O lote pode alimentar bem o paralelismo da GPU, enquanto pequenas consultas isoladas podem sofrer com transferência e espera. Medimos os dois padrões quando ambos são relevantes. Um excelente resultado à noite não promete que a consulta de Gotardo ficará pronta mais cedo na manhã seguinte.
 
-Também existem custos de implantação. Drivers, bibliotecas, imagens de execução, compatibilidade e observabilidade participam da manutenção. Esses custos podem ser aceitáveis quando o benefício é suficiente. Não há razão técnica para tratar GPU como luxo proibido ou CPU como opção sempre superior. A arquitetura deve permitir uma escolha fundamentada em requisitos e evidências.
+Kleber Giordani acrescenta à compra os itens que não saem na foto: drivers, bibliotecas, imagens de execução, compatibilidade e observabilidade. São custos de manutenção que podem valer a pena se o benefício medido justificar. CPU e GPU não precisam de torcida organizada. Precisam de carga, requisito e evidência suficientes para uma decisão que a equipe consiga operar depois.
 
 O workspace do HeraclitusDB contém `heraclitus-gpu`, mas sua simples presença não comprova o caminho acelerado usado por uma consulta específica. Para descrever sua atuação, seria necessário examinar funcionalidades, integração e condições de seleção. Este capítulo não atribui ao módulo uma capacidade universal nem relata testes com dispositivo. A discussão estabelece critérios para uma avaliação posterior.
 
@@ -87,9 +89,9 @@ Um relatório começa por identificar commit, hardware, sistema operacional e ve
 
 As métricas precisam de interpretação. Vazão é quantidade de operações por tempo sob determinada carga. Latência descreve o tempo de uma operação. Percentis mostram distribuição, enquanto média pode esconder caudas longas. Recall mede aproximação sob a referência escolhida. Memória e tempo de construção mostram custos que uma comparação somente de leitura pode ocultar.
 
-Um resultado com cache aquecido não deve ser comparado silenciosamente a outro com leitura fria. Uma busca sem filtro não deve competir com outra que verifica permissões e recupera documentos. Uma carga de um cliente não representa automaticamente carga concorrente. O relatório precisa manter equivalência de tarefa e explicitar diferenças que não pode eliminar.
+Fred motinha prepara a comparação: CPU com leitura fria, GPU com tudo já em memória. Velho Satanico pede condições equivalentes. **Cache** é uma memória de reaproveitamento; aquecido significa que os dados úteis já estão lá. Também precisam coincidir filtros, recuperação de documentos e concorrência, ou as diferenças devem ficar explícitas. Uma carga de um cliente não representa automaticamente muitos clientes. O gráfico não pode resolver essas divergências escolhendo uma cor para cada máquina.
 
-O repositório possui arquivos de benchmark do log e do índice. Eles oferecem pontos de entrada para leitura e ensaio. Sua existência não demonstra que os valores promocionais do manuscrito foram produzidos por eles. Nesta edição, os números de recall, consultas por segundo e percentil foram retirados como resultados factuais porque não executamos nem verificamos a campanha correspondente.
+O repositório possui ensaios de desempenho do log e do índice, úteis como pontos de entrada para avaliação. Sua existência não demonstra, sozinha, valores de recall, consultas por segundo ou percentis de latência. Não executamos nem verificamos uma campanha correspondente nesta revisão. Para relatar números como resultados do projeto, precisamos dos comandos, ambiente, carga e saídas que os sustentem.
 
 ## Preserve identidade e contexto em todos os caminhos
 
@@ -97,23 +99,23 @@ CPU e GPU são caminhos de execução, não autoridades históricas diferentes. 
 
 Uma comparação de resultados pode usar os mesmos documentos e consultas. Se o caminho acelerado retorna vizinhos diferentes, devemos avaliar se a diferença está dentro da política de qualidade. Também devemos verificar filtros e controle de acesso. Um ganho de velocidade não justifica apresentar documentos que o caminho anterior excluía corretamente.
 
-A reconstrução do índice deve preservar referências ao log. IDs internos de um índice podem mudar entre reconstruções. A aplicação deve usar identificadores estáveis de eventos ou documentos quando registra a decisão. Guardar somente a posição interna do vizinho torna a referência dependente de uma geração específica e pode inviabilizar a investigação posterior.
+Esmyke reconstrói um índice e seus IDs internos mudam. Se a recomendação antiga guardou só a posição do vizinho, a equipe pode acabar abrindo outro objeto. Registramos identificadores estáveis de eventos ou documentos, preservando a ligação com o log. A posição interna pode ser útil dentro de uma geração; não deve receber, sem contrato, a responsabilidade de uma identidade histórica.
 
 Esse cuidado conecta o capítulo aos fundamentos do livro. O índice é uma ferramenta para encontrar informações. A história preservada permite explicar quais informações participaram de uma ação. Melhorar a ferramenta não deve apagar a identidade das entradas antigas. A escolha de hardware precisa respeitar essa fronteira tanto quanto a escolha de algoritmo.
 
 ## Caso de falha em uma comparação desigual
 
-Uma equipe mede CPU com filtros de autorização e recuperação de documentos. Mede GPU apenas com cálculo de distância sobre vetores residentes. O segundo caminho parece muito mais rápido. A equipe publica a razão como ganho da consulta administrativa. Quando integra o acelerador, a transferência e a recuperação dominam o tempo. O benefício observado no kernel não aparece no serviço completo.
+No cenário de falha, Fred motinha mede CPU com autorização e recuperação dos documentos. Para GPU, mede só distâncias entre vetores já residentes no dispositivo. Publica a razão como ganho da consulta administrativa. Quando a equipe integra o caminho completo, transferência e recuperação dominam. O kernel realmente pode ser mais rápido; a conclusão sobre o serviço foi maior do que a medida. Kleber Giordani devolve o gráfico com uma anotação: compare o mesmo trabalho.
 
 O erro está no escopo da medida. O resultado do kernel pode ser válido, mas não responde à pergunta sobre a aplicação. O tratamento é medir ambos os caminhos com tarefas equivalentes e manter resultados por etapa. Assim, podemos decidir se a aceleração de distância compensa seus custos no cenário real. Se não compensar, outras otimizações podem ser mais relevantes.
 
 Outro caso usa vetores gerados aleatoriamente para concluir qualidade em documentos administrativos. A distribuição artificial pode facilitar navegação de modo diferente da distribuição real. O benchmark continua útil para determinadas verificações, mas a conclusão deve mencionar seu corpus. Qualidade para `P-2026-001` exige consultas e documentos representativos, além de avaliação de relevância e permissões.
 
-Uma mudança de parâmetro também pode reduzir latência e recall. Se o relatório publica somente tempo, a equipe pode acreditar que ganhou eficiência sem custo. A comparação deve apresentar qualidade junto ao desempenho. O objetivo é servir melhor à tarefa, não otimizar uma métrica isolada.
+Há ainda a vitória aparente de reduzir latência perdendo recall. Gotardo recebe a resposta depressa, mas faltam vizinhos relevantes da referência. Se o relatório mostra só tempo, a troca fica invisível. Apresentamos qualidade junto com desempenho e verificamos permissões. O objetivo é melhorar a tarefa, não dar a uma métrica uma festa que o restante do sistema terá de pagar.
 
 ## Exercício de seleção de investimento
 
-A consulta do agente leva cem unidades de tempo no exemplo. Sessenta estão na recuperação de documentos, vinte nos filtros, quinze na navegação do índice e cinco na distância. Uma GPU elimina quatro unidades da etapa de distância, mas acrescenta seis de transferência. Qual conclusão pode ser tomada e qual investigação faria sentido depois?
+Esmyke substitui a foto da GPU por uma conta de exercício: a consulta leva cem unidades de tempo, sessenta em documentos, vinte em filtros, quinze na navegação e cinco na distância. A GPU elimina quatro da distância e acrescenta seis de transferência. Fred motinha mantém o orçamento aberto. Antes de decidir, calcule o efeito total e diga qual etapa merece investigação depois. Essas unidades são didáticas, não um benchmark executado do HeraclitusDB.
 
 **Resposta comentada.** Nesse exemplo, a alteração aumenta o tempo total em duas unidades. A aceleração local não melhora a consulta. A investigação deve examinar recuperação e filtros, que dominam o custo, e verificar se lotes ou residência de dados mudariam o cenário. Os valores são didáticos. Não descrevem uma medida do HeraclitusDB e não estabelecem que GPU será inadequada em outra carga.
 

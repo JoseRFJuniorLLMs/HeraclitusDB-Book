@@ -1,41 +1,41 @@
 # Integrar memória cognitiva sem transformar hipótese em fato
 
-O agente que acompanha P-2026-001 precisa lembrar documentos, encontrar processos semelhantes e sugerir relações úteis. Uma memória cognitiva pode organizar essas informações por proximidade semântica, pesos ou geometria. O problema surge quando uma relação provável é apresentada como acontecimento confirmado. Precisamos integrar busca e inferência ao histórico preservado, mantendo visível a diferença entre observação, derivação determinística e hipótese produzida por um modelo.
+A memória encontrou um processo parecido com P-2026-001 e devolveu uma pontuação de 0,92. Fred motinha leu a sugestão inteira antes de comemorar: havia semelhança de nome, mas nenhum documento demonstrava que se tratava da mesma pessoa. Gotardo conhecia o problema do balcão: — Se nome parecido resolvesse identidade, minha agenda já teria fundido metade do bairro. Uma memória cognitiva pode encontrar relações úteis por proximidade semântica, pesos ou geometria. Precisamos aproveitar essa capacidade sem transformar uma aproximação em acontecimento confirmado.
 
-Este capítulo apresenta uma arquitetura proposta de integração entre HeraclitusDB e uma memória cognitiva chamada NietzscheDB. Não descreve uma ponte pronta e homologada entre os projetos. As fontes analisadas não demonstram replay bit a bit de um estado cognitivo completo nem uma integração operacional de todos os componentes. A proposta oferece contratos de fronteira para que uma implementação futura possa ser examinada e testada sem depender de metáforas filosóficas.
+Esmyke desenha uma ponte no quadro: de um lado, HeraclitusDB conserva acontecimentos; do outro, uma memória cognitiva chamada NietzscheDB ajuda a procurar e interpretar. O desenho deste capítulo é uma arquitetura proposta. As fontes examinadas não demonstram uma ponte pronta e homologada, nem a reprodução bit a bit de todo um estado cognitivo, nem a integração operacional de todos os componentes. Vamos definir os contratos de fronteira que uma implementação futura precisaria satisfazer. A ponte ganha primeiro perguntas de engenharia; o tráfego real ainda precisaria ser construído e testado.
 
 
 ## Interpretação cognitiva e documento preservado
 
 A discussão sobre Nietzsche ajuda a formular uma tensão que reaparece na integração proposta: interpretar é organizar a experiência, mas uma interpretação não substitui os registros que a sustentam. Friedrich Nietzsche foi o filósofo alemão do século XIX apresentado no início do livro; o projeto que leva seu nome é uma criação contemporânea de software. A analogia entre os dois não transfere autoridade filosófica às respostas de um modelo.
 
-Uma memória cognitiva pode oferecer candidatos úteis e mudar suas associações depois de receber novos dados. A preservação histórica precisa conservar quais entradas foram utilizadas em uma decisão específica. Essa ligação permite investigar uma recomendação sem exigir que a memória atual continue produzindo exatamente a interpretação antiga.
+Kleber Giordani pergunta o que acontecerá se a memória mudar de opinião na próxima semana. Ela pode receber dados novos e reorganizar associações; isso faz parte de sua utilidade. A história da recomendação anterior, porém, precisa conservar as entradas que foram realmente usadas naquele momento. Não podemos pedir à memória atual que volte a acreditar no que acreditava para conseguir explicar uma decisão antiga. Preservamos o caminho observado, mesmo quando uma interpretação posterior é melhor.
 
 ## Cognição, embedding, hipótese e observação
 
-O adjetivo **cognitivo**, neste capítulo, descreve componentes que organizam representações para recuperação e produção de sugestões; não afirma consciência. Um _embedding_ é uma representação numérica produzida por um método. Uma **hipótese** é uma proposição em avaliação; uma **observação** é informação recebida de uma fonte sob condições declaradas. A palavra **fato** exige esclarecer se significa evento admitido ou verdade verificada sobre o mundo.
+Aqui, **cognitivo** descreve componentes que organizam representações para recuperar informação e produzir sugestões; não afirma consciência. Um *embedding* é uma representação numérica produzida por um método: uma forma de colocar informação num espaço em que podemos calcular relações. **Hipótese** é uma proposição em avaliação; **observação** é informação recebida de uma fonte sob condições declaradas. Quando Fred motinha escreve “fato”, Kleber Giordani pede um complemento: evento que o sistema admitiu ou afirmação verificada sobre o mundo? As duas coisas exigem evidências diferentes.
 
-**Deriva**, também chamada _drift_, é mudança na distribuição de entradas ou no comportamento observado. **Versão do modelo** identifica um componente relevante para a interpretação, mas a reprodução também pode depender de configuração, ferramentas e dados. Uma **referência de evidência** liga a sugestão a entradas identificáveis. Se o agente afirma que Pessoa B foi aprovada, a referência deve permitir localizar o ato, não apenas um texto semanticamente semelhante.
+**Deriva**, também chamada *drift*, é mudança na distribuição das entradas ou no comportamento observado. A **versão do modelo** ajuda a identificar a interpretação, mas configuração, ferramentas e dados também podem ser necessários para reproduzi-la. Uma **referência de evidência** liga a sugestão a entradas identificáveis. Se o agente afirma que Pessoa B foi aprovada — `Pessoa B`, nos exemplos —, Gotardo precisa conseguir abrir o ato correspondente. Uma referência que leva apenas a um texto parecido ainda não resolveu a pergunta.
 
 ## O que deve ser canônico
 
 O histórico canônico conserva acontecimentos aceitos pelo sistema, com identidade e contexto. Pode registrar recepção de um documento, chamada de ferramenta, autorização e resultado observado. Também pode conservar que um modelo produziu determinada inferência. Nesse último caso, o acontecimento canônico é a produção da inferência, não a confirmação de seu conteúdo.
 
-Se um modelo escreve que os processos A e B provavelmente pertencem à mesma operação, registramos autoria, versão, contexto, score e fonte. Não transformamos automaticamente essa frase em uma relação factual de propriedade. A projeção pode apresentar a hipótese com rótulo e evidência. Uma verificação posterior pode confirmá-la, refutá-la ou manter incerteza, cada qual por um novo evento.
+O modelo sugere que os processos A e B provavelmente pertencem à mesma operação. Velho Satanico registra quem produziu a sugestão, versão, contexto, **score**, a pontuação declarada, e fontes. O acontecimento preservado é “o modelo produziu esta inferência”. A propriedade ou a identidade alegada continuam em avaliação. A projeção pode mostrá-las como hipóteses com evidência. Se uma investigação confirmar, refutar ou mantiver a incerteza, registrará um novo evento. O histórico não precisa fingir que a conclusão posterior já era conhecida desde o começo.
 
 Para P-2026-001, a memória encontra outro processo com beneficiário semelhante. Esse resultado pode ajudar a investigação. A semelhança de nomes, porém, não comprova identidade de pessoa nem fraude. O sistema precisa mostrar a origem da sugestão e permitir consultar os documentos relevantes. Essa distinção é especialmente importante quando uma ação de alto impacto poderia ser disparada pela relação inferida.
 
 ## Três classes de derivação
 
-Uma projeção determinística aplica uma função definida aos eventos de uma fronteira. Se entradas, versão da função e configuração forem iguais, o contrato pode exigir o mesmo resultado. Um índice aproximado organiza dados para busca e pode depender de parâmetros e ordem de construção. Uma inferência probabilística depende ainda de modelo, amostragem, serviços e contexto. As três classes precisam de critérios de reconstrução diferentes.
+Esmyke separa três trabalhos que a equipe vinha chamando de reconstrução. A **projeção determinística** aplica uma função definida aos eventos de uma fronteira e pode exigir o mesmo resultado quando entradas, versão da função e configuração são iguais. O **índice aproximado** organiza a busca e pode depender de parâmetros e ordem de construção. A **inferência probabilística** depende ainda de modelo, amostragem, serviços e contexto. Refazer uma conta, reconstruir um catálogo e gerar outra sugestão pedem critérios diferentes. Usar a mesma palavra para os três poupa uma linha no desenho e cria uma semana de discussão na recuperação.
 
 O crate `heraclitus-views` exige aplicação determinística em LSN e evento, sem relógio de parede ou aleatoriedade não controlada. Esse contrato não pode ser atribuído automaticamente a qualquer motor cognitivo externo. Uma integração precisa dizer quais operações obedecem ao contrato de view e quais produzem artefatos versionados com equivalência medida. Reconstruível não significa necessariamente idêntico em todos os bytes.
 
-O contraexemplo é afirmar que registrar os prompts basta para reproduzir integralmente a resposta de um provider remoto anos depois. O modelo pode ter mudado, o serviço pode não existir e a amostragem pode diferir. Se a auditoria precisa conhecer a resposta histórica, devemos preservá-la como saída observada. Uma execução nova pode servir para comparação, mas não substitui a saída efetivamente produzida no passado.
+— Guardei os *prompts*, então consigo pedir a mesma resposta depois — propõe Velho Satanico. Fred motinha aponta a dependência que faltou: o **provider**, provedor remoto do serviço, pode trocar o modelo ou deixar de existir. Os *prompts* são as entradas e instruções enviadas, mas a amostragem e o ambiente também podem mudar. Para conhecer a resposta histórica, precisamos conservar a saída observada. Outra execução serve para comparar interpretações; não substitui aquilo que o sistema efetivamente produziu no passado.
 
 ## Um contrato de consumo do histórico
 
-A ponte proposta recebe eventos de uma fonte canônica até um watermark conhecido. Cada transformação conserva identificadores de origem e versão do pipeline. A memória não deve escrever retroativamente sobre os eventos recebidos. Se uma interpretação muda, registra uma nova derivação ou reconstrói um artefato, mantendo a possibilidade de explicar o que mudou.
+Na ponte proposta, Esmyke define primeiro até onde a memória leu. Ela consome eventos da fonte canônica até um **watermark**, a fronteira conhecida de atualização. Cada transformação conserva identificadores de origem e a versão do **pipeline**, a sequência de etapas de processamento. A memória não escreve retroativamente sobre os acontecimentos recebidos. Se uma interpretação muda, produz nova derivação ou reconstrói um artefato identificado. Assim, Kleber Giordani poderá seguir tanto a mudança quanto as entradas que a sustentaram.
 
 A figura apresenta dois caminhos: alimentação da memória e retorno de sugestões governadas.
 
@@ -43,13 +43,13 @@ A figura apresenta dois caminhos: alimentação da memória e retorno de sugest�
 
 O retorno não aponta diretamente para execução. Ele passa por evidência e política. A memória pode sugerir que um documento é relevante ou que um padrão merece investigação, mas não concede autorização para consultar outro tenant ou liberar um pagamento. A capacidade pertence ao principal e à política, não à posição de um nó no espaço vetorial.
 
-O consumo precisa ser idempotente. Se a ponte reinicia e recebe um evento outra vez, não deve duplicar um documento nem reforçar artificialmente uma relação. A chave pode combinar origem, identificador do evento e versão da transformação. Quando a versão muda, o sistema precisa decidir entre reconstrução completa, migração explícita ou coexistência de índices, evitando misturar resultados sem rótulo.
+A ponte reinicia e recebe novamente a retificação de P-2026-001. Ela não pode criar outro documento nem reforçar artificialmente a relação só porque ouviu a mesma mensagem duas vezes. Esse é o contrato de consumo idempotente. A chave pode combinar origem, identificador do evento e versão da transformação. Ao mudar essa versão, a equipe escolhe reconstrução completa, migração explícita ou coexistência de índices identificados. — Repetição não é testemunha independente — resume Kleber Giordani. Aqui a frase também vale para o algoritmo.
 
 ## Proveniência de cada sugestão
 
 Uma sugestão deve trazer referências suficientes para explicar como foi produzida. Isso inclui eventos ou documentos usados, fronteira temporal, modelo, configuração e tipo de operação. Um score sem contexto não tem significado universal. O mesmo número pode representar distância, similaridade, probabilidade calibrada ou uma medida interna que não deve ser apresentada como chance de verdade.
 
-Em P-2026-001, o agente recebe três documentos recuperados. O sistema registra suas identidades e versões. Se o resumo contém uma afirmação não presente nas fontes, a pessoa revisora precisa conseguir perceber essa divergência. A referência aos documentos não garante que toda frase do resumo seja sustentada por eles. A UI e o pacote devem separar trechos citados, sínteses e hipóteses.
+O agente devolve um resumo apoiado em três documentos. Gotardo consegue abrir cada um, e Fred motinha percebe que uma das frases não aparece em nenhuma fonte. O sistema precisa conservar as identidades e versões dos documentos para permitir essa comparação. Referências anexadas ao fim do resumo não garantem apoio a cada afirmação. A **UI**, *User Interface*, ou interface de usuário, e o pacote de evidências devem distinguir trecho citado, síntese e hipótese. A formatação bonita não faz um documento dizer o que nunca disse.
 
 O pseudocódigo didático seguinte mostra um envelope de sugestão, sem alegar um tipo publicado em NietzscheDB.
 
@@ -69,17 +69,17 @@ Esse registro permite provar que uma resposta foi produzida sob certo contexto. 
 
 ## Busca aproximada e avaliação
 
-Uma memória pode usar vetores ou grafos para recuperar informação. A qualidade deve ser medida com um conjunto de consultas e referências adequadas ao domínio. Recall, precisão, latência e consumo respondem a perguntas diferentes. Uma melhora em uma métrica pode piorar outra. O relatório deve informar dataset, versão dos embeddings, parâmetros e distribuição de casos.
+Para medir a busca, a equipe prepara um **dataset**, conjunto de dados, com consultas e referências adequadas ao domínio. **Recall**, ou revocação, mede quanto do material relevante foi recuperado; **precisão** considera quanto do material recuperado é relevante, conforme a unidade e o recorte de avaliação definidos. Latência mede tempo de resposta; consumo trata dos recursos usados. Melhorar uma dessas medidas pode piorar outra. O relatório conserva versão dos embeddings, parâmetros e distribuição dos casos. Um número sozinho é pequeno demais para carregar toda essa conversa.
 
 Não atribuímos números de desempenho de um índice a uma integração completa. A latência de busca em memória não inclui necessariamente autenticação, consulta histórica, construção de contexto e chamada de modelo. Do mesmo modo, encontrar um documento no top 10 não demonstra que a resposta final o interpretou corretamente. Precisamos avaliar recuperação e uso da evidência separadamente.
 
-Para o caso sintético, construímos consultas sobre versões de documento, beneficiário e autorização. As referências indicam quais itens deveriam ser recuperados e quais são parecidos, porém irrelevantes. Essa inclusão de contraexemplos testa se a memória confunde proximidade textual com relação de negócio. Uma avaliação que só contém casos óbvios oferece pouca informação sobre o risco real de interpretação.
+Fred motinha acrescenta à avaliação os casos que parecem fáceis de confundir: versões do mesmo documento, beneficiários com nomes próximos e textos que mencionam aprovação sem concedê-la. As referências dizem quais itens deveriam ser recuperados e quais são parecidos, porém irrelevantes. Gotardo ajuda a escolher as exceções que o balcão conhece. Se a bancada só contiver perguntas óbvias, a busca poderá tirar nota excelente justamente por nunca enfrentar a dificuldade que motivou sua adoção.
 
 ## Determinismo, seeds e artefatos
 
-Seeds ajudam a controlar aleatoriedade, mas não garantem identidade entre dispositivos, bibliotecas e versões. Operações paralelas e aritmética de ponto flutuante podem introduzir diferenças. Uma ponte deve definir o nível de equivalência exigido: bytes idênticos, mesmo conjunto de resultados, tolerância numérica ou qualidade mínima. Cada escolha tem implicações para backup e auditoria.
+Velho Satanico conserva a **seed**, semente que inicializa a geração pseudoaleatória, e espera repetir a execução. Ela ajuda a controlar aleatoriedade, mas não assegura identidade entre dispositivos, bibliotecas e versões. Paralelismo e aritmética de ponto flutuante também podem produzir diferenças. A ponte precisa declarar o que considera equivalente: bytes idênticos, o mesmo conjunto de resultados, uma tolerância numérica ou qualidade mínima. Cada escolha muda o que deve ser preservado para recuperação e auditoria.
 
-Se a memória usa um artefato complexo que não pode ser reproduzido exatamente, preservamos checkpoint, digest, versão e material necessário à interpretação. O histórico continua permitindo reconstruir entradas, mas talvez não a trajetória interna completa. Essa limitação deve ser declarada. Prometer recriação instantânea do estado em RAM ou GPU a partir do LSN zero ignora volume, custo e dependências externas.
+Alguns artefatos da memória talvez não possam ser reproduzidos exatamente. Nesse caso, conservamos **checkpoint**, marco de progresso e estado conforme o contrato, **digest**, resumo de verificação, versão e material necessário à interpretação. O histórico permite reconstruir as entradas, mas pode não recuperar toda a trajetória interna. Esmyke precisa medir tempo e recursos; não pode prometer que milhões de eventos reaparecerão instantaneamente em RAM ou GPU. Ter a história inteira disponível não elimina o trabalho de percorrê-la.
 
 Uma derivação determinística pode ser reconstruída e comparada com seu digest esperado. Uma inferência pode ser preservada como saída histórica e reavaliada por nova versão. Um índice aproximado pode ser reconstruído e qualificado por testes de equivalência. A arquitetura ganha clareza quando esses percursos são explícitos, em vez de chamar todos de replay sem especificar o que deve permanecer igual.
 
@@ -87,13 +87,13 @@ Uma derivação determinística pode ser reconstruída e comparada com seu diges
 
 Uma memória adaptativa pode modificar pesos ou associações a partir de feedback. Se essas mudanças influenciam investigação, precisamos conservar seu contexto. Atualizações devem ter identidade, versão, finalidade e avaliação. Um rótulo de analista não deve alterar silenciosamente fatos históricos nem reescrever a decisão de uma execução anterior.
 
-Para P-2026-001, a equipe marca uma sugestão como falso positivo. O evento de feedback informa quem avaliou e sob qual evidência. Uma nova versão pode usar esse material na calibração. A sugestão antiga permanece com seu resultado original e o feedback correspondente. Essa sequência permite medir evolução sem apagar os erros que motivaram a mudança.
+No processo fictício, Fred motinha encontra a diferença documental que faltava e marca a sugestão de identidade como falso positivo. O **feedback**, retorno de avaliação, informa quem examinou o caso e sob qual evidência. Uma versão nova pode usar esse material na calibração. A sugestão antiga permanece com o resultado original e a correção correspondente. A equipe aprende sem apagar o erro que lhe ensinou a prestar atenção. Para medir evolução, precisamos conseguir ver também o que ainda não sabíamos fazer.
 
 Aprendizagem contínua em produção exige controle adicional. Um atacante pode fornecer repetidamente conteúdo para influenciar o baseline ou o índice. A política precisa separar dados observados, exemplos confiáveis e sinais suspeitos. A arquitetura do Sentinel oferece uma referência de governança de feedback, mas não demonstra que um motor cognitivo externo já adote os mesmos controles. A integração deve implementá-los e testá-los concretamente.
 
 ## Isolamento entre tenants e agentes
 
-Uma memória compartilhada pode revelar informações por busca, cache ou inferência. Filtrar resultados depois da recuperação pode ser insuficiente se métricas, vizinhança ou contexto já expuserem outro tenant. A ponte precisa carregar identidade de propriedade e aplicar autorização no caminho de leitura. O conjunto de teste inclui documentos semelhantes em tenants distintos para exercitar essa fronteira.
+Kleber Giordani coloca documentos semelhantes em dois **tenants**, domínios isolados de clientes ou grupos, e pergunta se a memória deixa informação atravessar a fronteira. Filtrar a lista final pode ser insuficiente se a vizinhança, as métricas ou o contexto já expuseram dados do outro domínio. A ponte precisa carregar propriedade e aplicar autorização no caminho de leitura. O teste não termina quando a tela esconde um nome; precisa examinar por onde a informação passou.
 
 No caso contínuo, uma conta de outro processo não deve aparecer em um resumo apenas porque é semanticamente próxima. O agente também não pode reutilizar uma memória de execução anterior como se fosse uma autorização atual. Dados persistidos podem carregar instruções hostis, inclusive mensagens que fingem aprovação de outro agente. O sistema trata esse material como conteúdo e conserva sua proveniência.
 
@@ -101,7 +101,7 @@ Caches exigem escopo. Uma chave composta somente pela consulta textual pode reut
 
 ## Recuperação e operação degradada
 
-Se a memória fica indisponível, o histórico e os controles determinísticos não devem perder significado. A aplicação pode oferecer consulta estruturada ou investigação manual, com estado degradado explícito. Uma falha do provider não deve converter uma regra de aprovação em autorização automática. A autonomia permitida precisa diminuir quando falta o componente que sustentava uma avaliação.
+O provedor da memória para de responder. Gotardo ainda precisa consultar o processo, e Kleber Giordani ainda precisa entender o histórico. A aplicação pode oferecer busca estruturada ou investigação manual, com a operação degradada explícita. A falta do componente cognitivo não apaga os controles determinísticos nem transforma uma regra de aprovação em autorização automática. Kleber Giordani revê a autonomia permitida: quando falta a peça que sustentava uma avaliação, a aplicação deve reduzir o que consegue fazer sozinha.
 
 O procedimento de recuperação restaura configuração e artefatos, identifica o watermark e aplica a cauda restante. Se um checkpoint não pode ser confiado, a ponte reconstrói conforme o contrato ou preserva indisponibilidade até qualificação. O tempo desse processo precisa ser medido. Um plano de contingência baseado em rebuild total deve considerar quantos eventos existem e qual capacidade está disponível.
 
@@ -109,7 +109,7 @@ Em P-2026-001, a memória restaurada pode estar alguns LSNs atrás. A consulta d
 
 ## Um roteiro de integração incremental
 
-A primeira etapa implementa consumo idempotente de documentos sintéticos e conserva proveniência. A segunda acrescenta busca com avaliação reproduzível. A terceira registra sugestões como hipóteses e compara fontes. A quarta integra gateway e política para qualquer efeito. Somente depois examinamos aprendizagem, execução autônoma ou componentes com dependências operacionais mais complexas.
+Esmyke propõe construir a integração em passos que a equipe consiga examinar. Primeiro, consumir documentos sintéticos com idempotência e proveniência. Depois, acrescentar busca com avaliação reproduzível. Em seguida, registrar sugestões como hipóteses e compará-las com fontes. A quarta etapa integra o **gateway**, componente de passagem e controle, e a política a qualquer efeito. Só então entram aprendizagem, autonomia ou dependências operacionais mais complexas. É um roteiro proposto; cada passo ainda precisa de implementação e evidência.
 
 Cada etapa termina com uma evidência concreta: equivalência do conjunto consumido, qualidade de recuperação, distinção entre hipótese e fato, e ausência de efeito não autorizado. A matriz de qualificação também registra lacunas. Uma ponte que ainda não reconstrói artefatos deve dizer isso; uma memória que não tem isolamento demonstrado não deve receber dados reais de múltiplos tenants.
 
@@ -117,11 +117,11 @@ Esse percurso permite beneficiar-se de ferramentas cognitivas sem deslocar a aut
 
 ## Exercício com solução comentada
 
-A memória sugere que P-2026-001 e outro processo pertencem ao mesmo beneficiário, com score 0,92. O agente converte a sugestão em fato e solicita bloqueio. Não há fonte documental que confirme identidade. Como revisar o fluxo?
+A memória sugere que P-2026-001 e outro processo pertencem ao mesmo beneficiário, com score 0,92. O agente transforma a sugestão em fato e pede bloqueio, embora nenhuma fonte documental confirme a identidade. Gotardo chama Fred motinha para conferir o caso. O que eles devem mudar no fluxo antes de aceitar uma ação de tamanho impacto?
 
-O score precisa ser interpretado conforme sua métrica, sem ser apresentado automaticamente como probabilidade de verdade. A relação permanece hipótese com fontes e contexto. O pedido de bloqueio passa pela política, que exige evidência adequada e revisão para o impacto previsto. A ausência de confirmação documental não desaparece porque o modelo produziu um número alto.
+Fred motinha começa pela pergunta que impediu a pressa na abertura: o que o score mede? A pontuação precisa ser interpretada conforme sua métrica; não vira automaticamente uma probabilidade de verdade. A relação permanece hipótese, com fontes e contexto. O pedido de bloqueio passa pela política, que exige evidência adequada e revisão proporcional ao impacto. Nenhum número alto faz aparecer o documento ausente.
 
-A solução registra a sugestão, sua proveniência e a limitação. Uma investigação pode buscar fontes independentes e produzir confirmação ou refutação por novo evento. O gateway conserva proposta e decisão sem permitir que o rótulo factual criado pelo agente substitua os requisitos da política. Assim, preservamos a utilidade da memória e evitamos que uma aproximação semântica se torne uma autorização indevida.
+A solução conserva sugestão, proveniência e limitação. Uma investigação pode buscar fontes independentes e registrar confirmação ou refutação por outro evento. O gateway guarda proposta e decisão, sem deixar o agente criar um rótulo factual que dispense a política. A memória continua útil para encontrar caminhos; a equipe continua responsável por saber aonde eles levam. Gotardo pode agradecer a indicação sem tratar cada conhecido da agenda como se fosse a mesma pessoa.
 
 ## Fontes e natureza da proposta
 

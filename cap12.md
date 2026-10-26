@@ -1,8 +1,8 @@
 # Consultar o passado com cortes temporais explícitos
 
-Vamos examinar uma variação do processo sintético `P-2026-001`. Neste cenário, a retificação do beneficiário chegou depois da aprovação, mas afirma validade anterior. A equipe deseja responder duas perguntas diferentes. O que estava registrado quando a aprovação foi tomada? E qual beneficiário deve ser considerado válido para aquela data depois que recebemos a retificação? Usar uma única coluna chamada data produz respostas ambíguas. Precisamos separar a ordem de conhecimento do sistema da validade declarada pelo domínio.
+Gotardo pôs dois documentos sobre a mesa e Esmyke trouxe dois calendários. Fred motinha perguntou se a auditoria duraria o dobro. — Depende de qual ontem você quer — respondeu Kleber Giordani. Na variação sintética de P-2026-001 deste capítulo, a retificação chega depois da aprovação, mas declara validade anterior. Uma pergunta procura o que estava registrado quando aprovaram. A outra procura qual beneficiário deve valer para aquela data depois da correção. Uma coluna chamada data não dá conta das duas.
 
-O caso é sintético e não representa um processo real. Vamos usar posições ilustrativas para tornar o raciocínio verificável. O protocolo aparece na posição 100, a aprovação na 102 e a retificação na 104. A decisão do agente deve informar o corte que consultou. Sem esse corte, uma reprodução posterior pode usar dados que o agente ainda não conhecia e apresentar uma justificativa diferente.
+As posições são ilustrativas: protocolo em 100, aprovação em 102, retificação em 104. O caso continua fictício. Esmyke pede que a decisão do agente informe o corte consultado; Kleber Giordani quer impedir que a reprodução use um documento recebido depois e atribua à execução antiga um conhecimento impossível. Velho Satanico chama isso de viajar no tempo sem pagar passagem. O banco não precisa viajar: precisa delimitar o que cada consulta podia enxergar.
 
 
 ## Bancos temporais e as duas perguntas sobre o passado
@@ -13,15 +13,15 @@ A retificação recebida depois de uma aprovação, mas declarada válida desde 
 
 ## Tempo válido, tempo de registro e intervalo
 
-**Tempo válido** é o período em que a informação é considerada aplicável no domínio. **Tempo de registro** descreve sua presença na história mantida pelo sistema. **Bitemporalidade** combina dois eixos temporais; sua implementação depende das convenções adotadas. Um **corte** limita as entradas consideradas. O corte por posição no log não é automaticamente um corte por data jurídica ou horário do evento externo.
+Gotardo explica a diferença com o recibo na mão: a retificação pode dizer que vale desde o primeiro dia do mês, embora o escritório só a tenha recebido depois. **Tempo válido** descreve a aplicação da informação no domínio; **tempo de registro**, sua presença na história do sistema. **Bitemporalidade** combina esses dois eixos segundo convenções explícitas. Um **corte** limita as entradas consideradas. Posição no log, data de validade e horário externo cumprem papéis diferentes.
 
-Um **intervalo semiaberto** inclui uma ponta e exclui a outra. Em `[0,k)`, a posição zero está incluída e `k` está excluída. Isso torna visível uma fronteira que a linguagem cotidiana costuma esconder. Ao pedir o passado até a aprovação, precisamos decidir se a própria aprovação participa da consulta. O contrato deve resolver essa ambiguidade antes de qualquer cálculo.
+Esmyke desenha uma porta na posição `k`: o intervalo **semiaberto** `[0,k)` inclui zero e deixa `k` do lado de fora. — A própria aprovação entra na consulta? — pergunta Kleber Giordani. Precisamos decidir isso no contrato. A expressão até aquele momento parece clara na conversa e permite duas interpretações no cálculo. Incluir uma ponta e excluir a outra torna a fronteira visível antes de ela escolher, sozinha, o resultado do processo.
 
 ## O limite que deixa um evento de fora
 
-O backend de consulta adota um limite exclusivo. `AS OF LSN n` observa eventos com `lsn < n`. Portanto, um corte em 104 exclui o evento que ocupa a posição 104. Um corte em 105 pode incluí-lo, desde que o evento exista e o caminho de consulta já consiga atendê-lo. Esse detalhe costuma parecer pequeno até aparecer exatamente no registro que decide um resultado.
+No *backend*, o componente que atende a consulta, o limite é exclusivo: `AS OF LSN n` observa `lsn < n`. A retificação está em 104; portanto, o corte 104 ainda a deixa de fora. O corte 105 pode incluí-la se o evento existe e o caminho de consulta já consegue atendê-lo. Fred motinha estranha pagar uma posição a mais. — O 104 é a cerca, não o terreno inteiro — explica Esmyke.
 
-O LSN organiza o registro no log. Ele não prova a hora em que um fato aconteceu no mundo, nem elimina a possibilidade de observações atrasadas. Se uma integração ficou desconectada, uma ocorrência antiga pode ocupar um LSN novo. Essa propriedade ajuda a preservar a história do que recebemos, mas exige outro eixo para expressar validade de domínio.
+LSN é o número de sequência que localiza o registro no log. Ele organiza o recebimento e não certifica a hora em que o fato ocorreu no mundo. Uma integração desconectada pode entregar hoje uma ocorrência de ontem e receber uma posição nova. Gotardo conhece o equivalente em papel: protocolo tardio não faz a data do documento mudar. Precisamos preservar ambos os significados, sem usar a ordem de chegada como calendário universal.
 
 A gramática atual admite `AS OF LSN` e `AS OF TIMESTAMP`, além de `VALID AT` no comando `MATCH`. Também define uma ordem das cláusulas. O padrão de nó em `MATCH` não aceita o mapa de propriedades usado em alguns exemplos de Cypher completo. No subconjunto do projeto, o filtro deve aparecer em `WHERE`. Conhecer o nome de uma linguagem não autoriza importar toda a sintaxe de outra implementação.
 
@@ -38,7 +38,7 @@ Essa consulta expressa um corte anterior à retificação situada em 104. Ela n�
 
 ## Conhecimento e validade seguem eixos diferentes
 
-Suponha que o protocolo declare a pessoa A como beneficiária a partir do primeiro dia do mês. A retificação afirma que a pessoa B era a beneficiária desde o mesmo dia. O sistema só recebeu essa correção posteriormente. A consulta do conhecimento anterior não deve reescrever retrospectivamente a informação disponível ao responsável pela aprovação. A consulta da validade revisada, por sua vez, pode considerar a correção depois de seu registro.
+Neste exemplo, Pessoa A corresponde ao rótulo técnico Pessoa A e Pessoa B ao rótulo Pessoa B; ambas são personagens fictícias. O protocolo declara Pessoa A beneficiária desde o primeiro dia do mês. A retificação, recebida depois, afirma que Pessoa B era a beneficiária desde aquele mesmo dia. O conhecimento disponível na aprovação precisa continuar reproduzível. A validade revisada pode considerar a correção depois que ela entrou, conforme a regra de domínio, sem fingir que o escritório já a conhecia.
 
 Esse desenho é chamado bitemporal porque combina tempo de transação, relacionado ao registro, e tempo de validade, relacionado ao domínio. Não existe vantagem em usar essa palavra sem apresentar a pergunta concreta que cada eixo responde. Para auditar uma decisão, o corte de conhecimento é essencial. Para calcular um direito referente a um período, a validade pode ser essencial. Algumas perguntas precisam de ambos.
 
@@ -46,7 +46,7 @@ A figura mostra que uma observação tardia aumenta o conhecimento sem voltar fi
 
 ![O registro da retificação ocorre depois da aprovação, embora sua validade declarada alcance um período anterior. {w=90%}](imagens/cap12-fluxo.png)
 
-Leia a figura em duas direções. Na direção do log, acompanhamos o que entrou e em qual ordem. Na direção da validade, avaliamos a qual período cada afirmação se aplica. Confundir as duas direções produz a impressão de que uma correção sempre existiu. Preservá-las permite discutir a decisão original e sua revisão sem apagar nenhuma das duas.
+Siga primeiro a seta do log: protocolo, aprovação e chegada da retificação. Depois acompanhe o período que a retificação declara alcançar. Kleber Giordani passa uma régua sobre o desenho: — Esta seta fala do que recebemos; aquela, do período que o documento afirma cobrir. Os bytes antigos continuam onde estavam. Manter as direções separadas permite examinar a decisão original e sua revisão sem transformar conhecimento posterior em lembrança fabricada.
 
 ## Como uma consulta histórica encontra dados
 
@@ -54,13 +54,13 @@ O corte precisa chegar a cada caminho usado pela consulta. Uma busca por atribut
 
 O arquivo `backend.rs` contém contratos de busca com `as_of`, resolução do limite e adaptadores para operações temporais. Comentários e correções no próprio código tratam explicitamente do erro de incluir o LSN da fronteira. Isso é uma evidência importante do contrato exclusivo. Não podemos generalizar essa evidência para concluir que qualquer índice responde imediatamente a qualquer passado com custo constante.
 
-Há várias estratégias para consultar história. Uma projeção pode preservar intervalos de validade, armazenar versões, manter checkpoints ou reconstruir um trecho do log. Cada estratégia troca armazenamento, tempo de leitura e trabalho de atualização. Se a projeção não preservou as versões necessárias, o sistema pode precisar de replay ou de outra superfície de consulta. O livro deve ensinar essa investigação, em vez de prometer uma operação sem custo.
+Velho Satanico abre a gaveta das alternativas: versões preservadas, intervalos, *checkpoints* — marcos de estado — ou *replay*, a reaplicação de um trecho do log. Cada estratégia troca espaço, custo de leitura e trabalho de atualização. Se a projeção não guardou as versões necessárias, pode ser preciso reaplicar eventos ou consultar outra superfície. Ter história imutável oferece matéria-prima; o caminho de consulta determina quanto trabalho custa responder à pergunta.
 
 ## O que precisa acompanhar uma resposta
 
 Uma resposta de auditoria deve informar pelo menos o corte de conhecimento, a seleção temporal de validade quando houver e a identidade da projeção ou regra que consolidou o estado. Esses elementos permitem reproduzir a interpretação. Quando um dado foi decifrado ou um anexo externo foi consultado, a disponibilidade desses recursos também afeta a reprodução. O LSN sozinho não guarda uma versão de todo recurso externo utilizado.
 
-No P-2026-001, o agente registra que avaliou documentos disponíveis até o limite 104. A retificação aparece posteriormente e exige nova decisão. A nova decisão pode discordar da antiga sem afirmar que a antiga usou a informação corrigida. Preservar os dois resultados evita que a auditoria atribua ao agente conhecimento que ele não tinha.
+O agente registra que avaliou o material disponível antes do limite 104. A retificação chega depois e exige nova avaliação. Fred motinha quer substituir o parecer antigo para deixar só a versão certa; Kleber Giordani pede os dois, com contexto. A nova decisão pode discordar da anterior sem afirmar que a primeira usou o documento corrigido. Preservar referências e cortes permite avaliar o que mudou nos dados e o que mudou na regra.
 
 Também é necessário distinguir registro ausente de resultado vazio. Um corte em zero, conforme o contrato exclusivo, representa um estado sem eventos anteriores. Uma consulta em uma projeção incompleta pode retornar poucos itens por atraso. Uma consulta com filtro errado pode retornar nenhum item apesar de existirem fatos relevantes. A aplicação deve inspecionar essas condições antes de tratar ausência de resultado como ausência histórica.
 
@@ -72,9 +72,9 @@ O diferencial arquitetural discutido aqui é organizar a história de registros 
 
 ## Exercício com solução comentada
 
-No exemplo, a aprovação está no LSN 102 e a retificação no 104. Uma pessoa quer reproduzir a informação disponível imediatamente antes da retificação. Outra quer consultar o conhecimento que já inclui a retificação. Qual limite cada uma deve usar? E por que a data declarada pela retificação não basta para reproduzir a aprovação?
+Kleber Giordani entrega a Esmyke duas fichas: uma pede o conhecimento imediatamente anterior à retificação; a outra, o conhecimento que já a inclui. A aprovação está em 102 e a retificação em 104. Quais limites usar? Fred motinha oferece a data impressa na retificação como atalho. Explique por que ela não basta para reproduzir a aprovação.
 
-O primeiro corte pode ser 104, pois inclui as posições menores e exclui a retificação. O segundo precisa avançar além de 104, como 105, respeitando a existência dos eventos e a prontidão do backend. A data declarada não basta porque descreve validade, não o momento em que o sistema recebeu a observação. Uma observação tardia pode afirmar validade antiga.
+Esmyke anota 104 na primeira ficha: entram posições menores, a retificação fica fora. Na segunda, escolhe um limite maior que 104, como 105, condicionado à existência dos eventos e à prontidão do backend. A data impressa responde sobre validade declarada; não informa quando o sistema recebeu a observação. — O documento pode chegar atrasado sem ser obrigado a declarar que nasceu hoje — diz Gotardo. É precisamente essa diferença que o modelo temporal conserva.
 
 Para completar a solução, registre a versão da regra de consolidação. Mesmo com o mesmo conjunto de eventos, uma nova regra pode interpretar conflitos de outro modo. A reprodução responsável fixa tanto os dados acessíveis quanto o procedimento usado. O exercício mostra que consulta temporal é uma ferramenta de explicação, não uma autorização para substituir silenciosamente decisões passadas.
 
@@ -86,25 +86,25 @@ Para tornar essa avaliação possível, podemos registrar a pergunta, o corte, o
 
 ### Fronteiras adjacentes
 
-Dois cortes adjacentes podem mostrar a diferença causada por um único registro. O corte 104 exclui a retificação localizada em 104; o corte 105 pode incluí-la. Comparar os dois resultados ajuda a identificar qual mudança foi atribuída ao evento. Se muitos campos mudarem sem relação com ele, talvez a projeção use uma fonte externa mutável ou uma regra diferente. A comparação funciona como instrumento de investigação, não como prova automática de causalidade.
+Esmyke coloca lado a lado os cortes 104 e 105. O primeiro exclui a retificação; o segundo pode incluí-la. Essa comparação ajuda a localizar a mudança associada ao registro. Se muitos campos sem relação também mudaram, Kleber Giordani investiga regra diferente ou fonte externa mutável. A comparação é uma ferramenta de investigação, não prova automática de causalidade. Velho Satanico evita anunciar descoberta antes de verificar quem mais entrou na sala.
 
 O mesmo raciocínio vale para grafos. Uma aresta criada depois do corte não deve aparecer como vínculo conhecido antes dele. Uma aresta encerrada exige interpretação de sua validade e de quando o encerramento foi registrado. Consultar apenas a topologia atual e remover visualmente um nó não reproduz necessariamente o passado. A consulta precisa usar um caminho temporal efetivo.
 
 ### Validade declarada e autoridade
 
-Uma observação pode declarar validade retroativa sem possuir autoridade suficiente para alterar a interpretação do domínio. O campo temporal registra a afirmação; a regra determina como ela participa da consolidação. No P-2026-001, uma retificação solicitada por alguém sem permissão pode ser registrada como tentativa, sem substituir o beneficiário aprovado. O sistema não deve confundir um intervalo preenchido com a validação administrativa necessária.
+Gotardo recebe uma retificação que declara validade retroativa, mas foi solicitada por alguém sem a permissão necessária. Preencher um intervalo não concede autoridade a quem escreveu. O sistema pode registrar a tentativa sem substituir o beneficiário aprovado. A regra determina como aquela afirmação participa da consolidação, e a auditoria precisa conservar a justificativa. A data responde quando se pretende valer; não responde quem podia determinar a mudança.
 
 Conflitos de validade precisam de política. Duas afirmações podem cobrir o mesmo intervalo e indicar beneficiários diferentes. Escolher simplesmente a de maior timestamp da fonte pode ser inadequado, sobretudo com relógios desajustados. Uma política pode usar autoridade, relação explícita de substituição e revisão humana. Qualquer escolha deve preservar a existência das afirmações e a justificativa da consolidação.
 
 ### Disponibilidade do histórico
 
-Uma pergunta temporal só pode ser respondida com o material conservado. Se a política eliminou parte do conteúdo ou destruiu chaves, o log pode preservar metadados e ainda não oferecer todos os campos legíveis. A resposta precisa distinguir histórico conhecido, conteúdo indisponível e ausência original. Preencher uma lacuna com o valor atual produziria uma reconstrução fictícia.
+Ao buscar um anexo antigo, Esmyke encontra metadados, mas não encontra conteúdo legível: talvez a retenção o tenha eliminado ou as chaves tenham sido destruídas. Kleber Giordani separa histórico conhecido, conteúdo indisponível e ausência original. Preencher a lacuna com o valor atual tornaria a resposta mais completa na aparência e fictícia na substância. A consulta temporal só consegue usar o material que a política e a operação conservaram.
 
 Também é necessário considerar mudanças de esquema. Um atributo antigo pode ter outro nome ou outra unidade. Uma projeção temporal pode precisar de adaptadores de versões para interpretar eventos históricos. Se uma migração converte centavos em unidade monetária, o código deve identificar a versão que produziu o valor. Sem isso, a mesma sequência de bytes pode adquirir significados diferentes conforme o software atual.
 
 ### Relógios e consultas por timestamp
 
-A opção de timestamp exige compreender o relógio usado pelo backend. Um horário informado pela fonte pode diferir do marcador lógico ou do tempo de recebimento. Não devemos converter um horário humano em LSN por uma regra improvisada. O sistema precisa definir essa resolução e seus limites, principalmente quando várias observações compartilham um marcador ou chegam fora de ordem.
+*Timestamp* significa uma marca de tempo. Antes de usá-la como corte, Gotardo pergunta: horário de quem? O da fonte, o do recebimento e um marcador lógico podem diferir. Esmyke precisa conhecer a resolução definida pelo backend, inclusive observações fora de ordem ou marcas compartilhadas. Converter uma data em LSN por palpite esconde exatamente a ambiguidade que queríamos resolver. O calendário ajuda a navegar; o contrato determina a visibilidade.
 
 Para auditorias sensíveis à ordem de conhecimento, um corte de LSN explicitamente registrado costuma ser mais direto que tentar adivinhar a posição a partir de uma data textual. A data continua útil para navegação e explicação humana. O procedimento pode conservar ambos, desde que a pessoa leitora saiba qual deles governa a visibilidade da consulta e qual apenas contextualiza a ocorrência.
 
@@ -112,7 +112,7 @@ Para auditorias sensíveis à ordem de conhecimento, um corte de LSN explicitame
 
 Uma resposta responsável pode dizer que consultou os registros anteriores ao limite 104 e que não incluiu a retificação registrada em 104. Essa formulação é mais precisa que afirmar estado às quatorze horas sem esclarecer o relógio e o corte. Quando também usa validade, deve informar o instante selecionado e a regra de consolidação. A apresentação não precisa expor todos os detalhes internos, mas deve conservar o contexto para investigação.
 
-No encerramento da revisão do processo, guardamos a decisão original e a decisão posterior com suas referências. A nova conclusão pode indicar que a informação tardia mudou o resultado. Dessa forma, o histórico explica o aprendizado e a correção sem atribuir conhecimento impossível à execução antiga. O tempo passa a ser parte do argumento técnico e do domínio, em vez de uma coluna decorativa no relatório.
+Kleber Giordani arquiva a decisão original e a posterior, com suas referências. Gotardo consegue explicar a Pessoa A e Pessoa B, dentro do exemplo fictício, em que momento a equipe soube da correção e como a revisão a considerou. Os dois calendários finalmente fazem sentido. Nenhum deles absolve uma regra errada ou decide sozinho o domínio; juntos, permitem examinar conhecimento, validade e procedimento sem apagar a história.
 
 ## Fontes e limites da implementação
 

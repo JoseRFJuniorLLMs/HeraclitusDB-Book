@@ -1,8 +1,8 @@
 # Hume e a execução de expressões sobre colunas
 
-A auditoria de P-2026-001 começa com poucos registros, mas passa a comparar muitos processos. Uma expressão simples, repetida para cada linha, pode tornar o custo de interpretação relevante. Antes de atribuir o tempo total ao interpretador, precisamos separar leitura, materialização, planejamento e execução. Se o trabalho dominante for carregar conteúdo do disco, compilar um filtro não elimina esse custo.
+Fred motinha chegou com um slide: compilar para acelerar. Esmyke perguntou o que ele havia cronometrado. Ele contou desde abrir o arquivo até terminar o café. No laboratório fictício, a auditoria de P-2026-001 cresceu e passou a comparar muitos processos; uma expressão repetida por linha pode custar tempo de interpretação. Mas precisamos separar leitura, materialização, planejamento e execução. Se carregar o disco domina o trabalho, compilar o filtro não faz as pastas chegarem mais depressa.
 
-Hume reúne componentes de representação intermediária e execução. O objetivo didático deste capítulo é acompanhar uma expressão até sua avaliação, distinguindo o que está implementado, o que depende de opção de compilação e o que pertence ao planejamento de arquitetura. Não vamos assumir que toda consulta SQL ou de grafo usa automaticamente o mesmo compilador.
+Hume reúne componentes de representação intermediária e execução. Vamos acompanhar uma expressão até sua avaliação, com Esmyke examinando entradas e Kleber Giordani conferindo se os resultados permanecem iguais. Algumas partes estão implementadas, outras dependem de opção de compilação e outras pertencem ao desenho de arquitetura. Velho Satanico deixa uma cadeira para cada estágio: ter um compilador disponível não significa que toda consulta SQL ou de grafo passe automaticamente por ele.
 
 
 ## Hume como referência intelectual e nome de componente
@@ -13,15 +13,15 @@ Graydon Hoare é um programador responsável pelo projeto e pela implementação
 
 ## AST, IR, JIT e ABI
 
-**AST**, _Abstract Syntax Tree_, é a árvore de sintaxe abstrata que representa a estrutura de uma expressão. **IR**, _Intermediate Representation_, é uma representação intermediária usada entre etapas de análise e execução. **JIT**, _Just-In-Time_, é compilação realizada durante a execução do sistema. **ABI**, _Application Binary Interface_, define convenções de interação entre componentes em nível binário, como passagem de argumentos e representação de valores.
+Esmyke traduz a família de siglas antes de desenhar o filtro. **AST**, *Abstract Syntax Tree*, é a árvore de sintaxe abstrata: representa a estrutura da expressão. **IR**, *Intermediate Representation*, é uma forma intermediária entre análise e execução. **JIT**, *Just-In-Time*, compila durante a execução do sistema. **ABI**, *Application Binary Interface*, define a conversa em nível binário, incluindo passagem de argumentos e representação dos valores. Fred motinha já tem quatro siglas; agora precisa saber quem faz cada trabalho.
 
-Na expressão beneficiário igual a Pessoa B, a AST registra a comparação; uma representação intermediária pode organizar suas operações; um caminho JIT pode produzir código executável. Nenhuma dessas etapas decide se o campo consultado é a versão histórica adequada. O compilador executa o significado recebido, enquanto o planejamento da consulta precisa escolher entradas e recortes corretos.
+Beneficiário igual a Pessoa B, rótulo técnico de Pessoa B no nosso elenco fictício, é uma comparação cujo significado uma AST pode representar. Esse exemplo conceitual não afirma suporte a texto na IR numérica descrita adiante. Uma IR organiza operações; um caminho JIT pode gerar código executável para o conjunto suportado. Kleber Giordani pede o campo da versão histórica adequada. Nenhum compilador escolhe isso sozinho: o planejamento precisa fornecer entradas, tipos e recortes corretos.
 
 ## Por que representar uma expressão
 
-Considere a seleção de registros cujo valor numérico excede um limite. A aplicação pode interpretar a expressão linha a linha, executar kernels sobre vetores ou compilar uma função especializada. Todos os caminhos precisam manter a semântica do filtro. Uma otimização que seleciona registros diferentes é um erro, mesmo quando usa menos instruções.
+Esmyke escolhe um filtro numérico: selecionar valores maiores que um limite. Podemos interpretar linha a linha, executar *kernels* — rotinas de processamento — sobre vetores ou compilar uma função especializada. Velho Satanico faz a pergunta que sobreviverá a todas as otimizações: as mesmas linhas foram selecionadas? Se o resultado mudou, economizar instruções produziu um erro. A semântica do filtro é o compromisso que cada caminho precisa manter.
 
-O crate `hume-ir` define uma representação intermediária linear em forma *Static Single Assignment*, ou atribuição única estática. Cada valor recebe uma definição. Isso deixa explícitas as dependências entre operações e ajuda a verificar se um valor foi definido antes do uso. Não significa que toda estrutura do banco se tornou imutável nem que o plano inteiro está representado nesse formato.
+O pacote Rust `hume-ir` usa uma IR linear em forma *Static Single Assignment*, ou atribuição única estática. Cada valor recebe uma definição. No quadro, Esmyke numera os resultados em vez de reaproveitar o mesmo nome para contas diferentes; assim, dependências e uso antes da definição ficam mais fáceis de verificar. Fred motinha tenta concluir que o banco inteiro virou imutável. A propriedade descreve essa representação de expressões, não todas as estruturas nem o plano completo.
 
 Os tipos escalares conferidos são `I64`, `F64` e `Bool`. As operações incluem constantes, leitura de coluna, aritmética, comparação e lógica. `Function` contém número de colunas, instruções e valor retornado; `Builder` ajuda a construir a sequência. Esse conjunto permite estudar filtros e expressões escalares sem inventar instruções de ramificação ou agregação que não aparecem nessa enumeração.
 
@@ -34,11 +34,11 @@ v2 = maior_que(v0, v1)
 retornar v2
 ```
 
-Cada valor aparece uma vez como resultado. `v2` depende de `v0` e `v1`; por isso ambos precisam existir e ter tipos compatíveis. O exemplo ajuda a entender por que um verificador consegue rejeitar referências inválidas antes da execução.
+No pseudocódigo, `v0` carrega a coluna, `v1` define 100 e `v2` compara os dois. Cada valor aparece uma vez como resultado. Esmyke cobre a definição de `v1` com a mão e pergunta de onde viria o limite. O verificador precisa enxergar definições anteriores e tipos compatíveis antes de executar a comparação. A sequência representa dependências; ainda não é uma chamada da API Rust do projeto.
 
 ## Verificação antes da velocidade
 
-O verificador `verify` confere invariantes como numeração, uso após definição e compatibilidade de tipos. A execução compilada pode assumir certos aspectos depois dessa verificação, mas ainda precisa respeitar o contrato dos dados recebidos. Uma função que espera inteiros não deve interpretar bytes de outra coluna como se fossem inteiros apenas porque o ponteiro existe.
+Kleber Giordani chama `verify` de revisor da estrutura: ele confere numeração, uso após definição e compatibilidade de tipos. Essa revisão permite certas hipóteses no caminho compilado, mas não transforma qualquer entrada em coluna válida. Esmyke ainda precisa conferir tamanho e contrato dos dados. Se a função espera inteiros, um ponteiro existente não lhe dá licença para interpretar bytes de outra coluna como inteiros. Verificação da expressão e validade da entrada caminham juntas.
 
 O interpretador de referência oferece uma forma de avaliar a IR. Ele é importante para comparar a semântica de caminhos otimizados. Se um passe remove uma expressão que parece inútil, precisamos verificar que o resultado continua o mesmo. A existência de passes em `passes.rs` não autoriza listar toda técnica conhecida de compiladores como se estivesse implementada no projeto.
 
@@ -50,7 +50,7 @@ Observe que a verificação antecede ambos os caminhos. Essa ordem protege a int
 
 ## O JIT que aparece no código
 
-Na revisão consultada, `jit.rs` contém um filtro nativo baseado em Cranelift, exposto mediante a feature `jit`. `JitFilter::compile` exige uma função válida cujo retorno seja booleano. O código constrói um laço sobre as linhas de colunas e escreve uma máscara de sobrevivência. Essa evidência é mais recente e específica do que comentários antigos que afirmam ausência de todo caminho JIT.
+Esmyke encontra em `jit.rs` um filtro nativo baseado em Cranelift, disponível mediante a *feature* `jit`, uma opção de compilação. `JitFilter::compile` exige uma função válida com retorno booleano. O código gera um laço sobre as linhas e escreve uma máscara que indica quais sobrevivem ao filtro. Velho Satanico pede que a evidência seja descrita com esse alcance: um filtro JIT opcional para expressões suportadas, cuja integração ao percurso de cada consulta ainda precisa ser verificada.
 
 Ao mesmo tempo, essa implementação não prova que qualquer consulta do servidor use o filtro. Precisamos verificar a ligação entre front-end, IR, plano físico e execução. Ter um módulo opcional e testes de um componente não é o mesmo que implantar um compilador geral para SQL, Cypher, travessias, agregações e GPU. A descrição deve preservar essas fronteiras.
 
@@ -60,13 +60,13 @@ Compilar tem custo inicial. Para poucas linhas, interpretar pode ser mais barato
 
 O crate `hume-kernel` contém primitivas como buffers alinhados, vetores e vetores de seleção. Alinhamento favorece determinados acessos e instruções, mas não elimina todos os problemas de memória. Um kernel precisa saber tamanho, tipo e validade dos dados que percorre. A segurança do acesso depende dos contratos estabelecidos e das verificações do percurso.
 
-A máscara indica quais linhas sobrevivem ao filtro. Uma etapa posterior pode materializar apenas essas linhas ou carregar a seleção para outra operação. Essa escolha evita, em certos percursos, copiar imediatamente todo o conteúdo das linhas descartadas. Porém, a vantagem depende da proporção selecionada e da operação seguinte. Um filtro que aceita quase tudo pode ter um comportamento diferente de um filtro muito seletivo.
+A máscara funciona como uma lista de ficam e saem. Uma etapa posterior pode copiar só as linhas selecionadas ou levar a seleção adiante. Gotardo compara com marcar as pastas antes de tirá-las do armário. Isso pode evitar copiar imediatamente o conteúdo descartado, mas a vantagem depende da operação seguinte e da proporção escolhida. Se quase tudo fica, o custo da marcação e dos acessos também precisa entrar na avaliação.
 
 No caso sintético, o filtro numérico pode ajudar a selecionar candidatos a análise, mas a aprovação e a retificação continuam exigindo regras que relacionem registros. Não devemos usar uma comparação escalar como substituta de uma regra administrativa. Hume pode executar partes de uma expressão; o domínio precisa definir quais expressões respondem à pergunta correta.
 
 ## Medir sem atribuir ganhos ao componente errado
 
-Uma comparação precisa preservar dados, corte, expressão e resultados esperados. O tempo de parse deve ser separado do tempo de execução quando o objetivo for medir o kernel. O carregamento também merece medida própria. Se o caminho interpretado inclui materialização e o caminho compilado recebe colunas já prontas, a comparação atribuirá ao JIT um ganho que pertence a outro estágio.
+Fred motinha exibe um tempo excelente para o JIT. Esmyke descobre que um caminho recebeu colunas prontas, enquanto o outro teve de ler e materializar tudo. Antes de atribuir ganho ao filtro, precisamos preservar dados, corte, expressão e resultados esperados. *Parse*, a análise da sintaxe, carregamento e execução devem ser medidos separadamente quando queremos entender o kernel. A comparação precisa começar na mesma porta para não premiar quem chegou de carona.
 
 O arquivo de analytics distingue planejamento e execução em seu acesso à sessão. Essa observação ajuda a organizar experimentos, mas não fornecemos resultados de benchmark neste livro. Frequência da CPU, tamanho de cache, concorrência e distribuição dos dados influenciam o comportamento. Uma medição única com entrada favorável não sustenta promessa de desempenho geral.
 
@@ -74,9 +74,9 @@ Além da velocidade, precisamos testar equivalência. Valores iguais ao limite, 
 
 ## Exercício com solução comentada
 
-Um relatório afirma que o filtro compilado é dez vezes mais rápido. A execução interpretada incluiu leitura do log e criação de colunas. A compilada recebeu colunas prontas e não incluiu o tempo de compilação. Explique quais comparações faltam antes de interpretar o resultado.
+O exercício é o relatório de Fred motinha: filtro compilado dez vezes mais rápido. A execução interpretada incluiu leitura do log e criação de colunas; a compilada recebeu tudo pronto e deixou a compilação fora do cronômetro. Kleber Giordani pede as comparações que faltam. O que precisamos medir e conferir antes de transformar essa frase em conclusão técnica?
 
-Precisamos medir leitura e materialização separadamente, executar ambos os filtros sobre as mesmas colunas e registrar o custo de compilação. Também precisamos verificar que as máscaras produzidas são equivalentes. Depois, podemos distinguir custo de primeira execução e custo de reutilização. Essa divisão mostra qual etapa mudou e em quais condições a mudança é útil.
+Esmyke separa leitura e materialização, executa os dois filtros sobre as mesmas colunas e inclui o custo da compilação. Depois confere equivalência das máscaras. Podemos então comparar primeira execução e reutilização. O relatório poderá mostrar em que estágio houve mudança e quando seu custo inicial se paga, caso os dados demonstrem isso. O número dez, sozinho, ainda não sabe qual trabalho foi efetivamente comparado.
 
 Para P-2026-001, seria inadequado concluir que a auditoria inteira ficou dez vezes mais rápida apenas porque um filtro isolado melhorou. A análise completa pode depender de joins, interpretação de conteúdo e relações temporais. A solução comentada ensina a atribuir ganhos com cuidado e a reconhecer quando um componente experimental merece uso sem prometer que substitui todo o motor.
 
@@ -84,11 +84,11 @@ Para P-2026-001, seria inadequado concluir que a auditoria inteira ficou dez vez
 
 O primeiro critério é a entrada aceita. A IR linear encontrada descreve expressões escalares com tipos delimitados. Se uma consulta exige strings, nulos ou estruturas aninhadas, precisamos verificar se há representação e execução para elas. Não podemos deduzir suporte a partir de um desenho de arquitetura. Um compilador parcial pode ser útil exatamente por atender um conjunto pequeno de expressões com contratos claros.
 
-O segundo critério é a integração. Devemos localizar quem constrói a IR, quem a verifica e quem chama o interpretador ou o JIT. Um módulo público permite uso por outras partes, mas sua exposição não demonstra que o caminho principal o utiliza. A análise editorial separa presença do componente e adoção no percurso de consulta. Esse cuidado evita que a pessoa leitora espere uma otimização automática que depende de configuração ou ligação ainda específica.
+O segundo critério é a integração. Esmyke procura quem constrói a IR, quem a verifica e quem chama interpretador ou JIT. Um módulo público permite uso por outras partes; sua exposição não demonstra adoção pelo caminho principal. Kleber Giordani quer o percurso concreto, desde a expressão de entrada até a execução. Só assim podemos identificar a configuração ou ligação necessária, em vez de esperar uma otimização automática de toda consulta.
 
 ### O custo da primeira execução
 
-Na primeira chamada, o caminho JIT precisa produzir código e preparar a execução. O ganho posterior pode não compensar esse custo em um conjunto pequeno. Para uma expressão utilizada repetidamente, um cache de funções pode ser útil, mas precisa de chave correta, invalidação e controle de memória. Não vamos afirmar que esse cache existe apenas porque seria uma solução razoável.
+Na primeira chamada, o JIT precisa produzir código e preparar a execução. Para poucas linhas, interpretar pode custar menos. Fred motinha sugere guardar a função compilada; um cache pode ser útil para expressões repetidas, mas exigiria chave correta, invalidação e controle de memória. Não vamos descrevê-lo como existente só porque faz sentido. O caminho encontrado permite estudar custos concretos; a política de promoção precisa de medição adequada.
 
 Uma chave de cache teria de considerar expressão, tipos e detalhes relevantes do alvo. Reutilizar uma função compilada para colunas com esquema incompatível pode produzir resultado incorreto ou acesso inválido. O código de `JitFilter` conserva informações de colunas e o módulo que sustenta a função. Esses detalhes mostram que código gerado tem ciclo de vida e contratos tão concretos quanto os dados de entrada.
 
@@ -96,7 +96,7 @@ Uma chave de cache teria de considerar expressão, tipos e detalhes relevantes d
 
 Inteiros podem ultrapassar limites, e ponto flutuante possui comportamentos que diferem da aritmética matemática ideal. Otimizações de expressão devem respeitar as escolhas da implementação. Rearranjar somas pode mudar arredondamentos; simplificar comparações sem considerar casos especiais pode mudar resultados. O conjunto de testes precisa refletir os tipos e operações efetivamente suportados, não apenas valores positivos pequenos.
 
-Para P-2026-001, um valor exatamente igual ao limite não deve ser confundido com um valor maior. O exemplo de filtro usa comparação estrita. Uma diferença de um caractere na regra pode alterar a seleção e sua consequência administrativa. O domínio precisa validar a expressão antes de discutir a vantagem de compilá-la.
+Kleber Giordani escreve 100 e pergunta se ele passa no filtro do exemplo. A comparação é estrita: igual ao limite não significa maior. Um caractere na expressão pode mudar a seleção de P-2026-001 e sua interpretação administrativa. Antes de compilar, o domínio precisa validar a regra. O teste de fronteira parece pequeno no quadro, mas pode ser exatamente a linha que separa duas classificações.
 
 ### Seleção e materialização
 
@@ -106,7 +106,7 @@ Vetores de seleção podem usar representações diferentes conforme o volume e 
 
 ### Permissões de execução
 
-Código gerado em memória exige condições do ambiente, como permissões e suporte do alvo. Ambientes restritos podem impor limitações ao JIT. A aplicação precisa tratar ausência ou falha do caminho opcional sem ocultar o problema. O interpretador pode oferecer um caminho de referência, mas a disponibilidade de fallback em cada interface deve ser verificada, não presumida.
+Kleber Giordani pergunta pelas permissões de execução do ambiente e pelo suporte do alvo. Código gerado em memória tem requisitos que um ambiente restrito pode limitar. A aplicação precisa tratar ausência ou falha do caminho opcional de modo visível. O interpretador oferece uma referência semântica, mas um *fallback*, ou caminho alternativo automático, precisa ser verificado em cada interface. A existência das duas peças não demonstra que a troca entre elas já foi integrada.
 
 Também precisamos considerar fronteiras de confiança da expressão. Uma IR construída a partir de entrada externa deve passar pelas verificações apropriadas e ter limites de tamanho. Aceitar expressões enormes pode consumir tempo de verificação, compilação e memória. O nome Rust não elimina a necessidade de controle de admissão sobre trabalho solicitado por clientes.
 
@@ -114,8 +114,8 @@ Também precisamos considerar fronteiras de confiança da expressão. Uma IR con
 
 Uma decisão técnica de habilitar JIT deve combinar equivalência, custo de compilação, custo de reutilização e comportamento sob carga. O conjunto de expressões deve ser representativo do uso. Um filtro numérico favorável não representa joins ou travessias. O relatório deve dizer quais operações participaram, como os dados foram preparados e onde começa a medição.
 
-O livro apresenta Hume como um conjunto de mecanismos que podem ser estudados e integrados com cuidado. A fronteira entre componente, experimento e serviço implantado é parte da explicação. Assim, a pessoa leitora entende por que SSA e kernels colunares são úteis, quais problemas eles resolvem e quais perguntas continuam em aberto antes de atribuir a eles todo o desempenho da plataforma.
+Fred motinha corrige o slide: agora mostra a expressão, os tipos suportados, o custo de compilação e o percurso realmente usado. Hume continua interessante como conjunto de mecanismos estudáveis e integráveis, e suas fronteiras ficaram compreensíveis. SSA organiza dependências; kernels colunares executam partes do trabalho; integração e medição mostram seu alcance no serviço. Kleber Giordani consegue avaliar a proposta sem precisar aceitar que um filtro resolveu, sozinho, todo o desempenho da auditoria.
 
 ## Fontes e limites da implementação
 
-A [IR e seu verificador](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/hume-ir/src/lib.rs), `crates/hume-ir/src/jit.rs`, `passes.rs` e `crates/hume-kernel/src/lib.rs` foram consultados na revisão `e354a99c0651438981722600ddb5a0801a5c530d`. Comentários sobre ausência de JIT foram confrontados com o módulo existente. Não foram compiladas features nem executados experimentos; integração e desempenho permanecem questões a verificar no ambiente.
+A [IR e seu verificador](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/hume-ir/src/lib.rs), `crates/hume-ir/src/jit.rs`, `passes.rs` e `crates/hume-kernel/src/lib.rs` foram consultados na revisão `e354a99c0651438981722600ddb5a0801a5c530d`. O módulo JIT sustenta a descrição do filtro opcional; sua presença não demonstra adoção universal pelo servidor. Não foram compiladas features nem executados experimentos; integração e desempenho permanecem questões a verificar no ambiente.

@@ -1,21 +1,21 @@
 # Normalização de eventos e quarentena de observações desconhecidas
 
-Depois de uma atualização do sistema de protocolos, a mensagem de retificação de P-2026-001 muda de formato. O conector deixa de reconhecê-la. Descartar a linha pode apagar uma observação importante; imprimir o conteúdo completo pode expor dados pessoais. Precisamos de um destino para o que ainda não sabemos interpretar e de uma política para transformar esse conteúdo em conhecimento sem inventar campos.
+Gotardo encontrou a retificação na fonte e não a encontrou no painel. Fred motinha viu a nova mensagem do sistema de protocolos e sugeriu ampliar a regra até ela reconhecer tudo. Kleber Giordani pediu que lesse também as recusas. No laboratório fictício, uma atualização mudou o formato de P-2026-001. Descartar a linha apagaria uma pista; imprimir tudo poderia expor dados pessoais. Precisamos guardar o que ainda não compreendemos e investigar sem completar os campos com a resposta que gostaríamos de obter.
 
-O Forge possui um esquema de eventos de segurança e uma quarentena cifrada. Os dois mecanismos resolvem problemas diferentes. O esquema organiza observações reconhecidas; a quarentena preserva observações que exigem investigação. Um registro em quarentena não deve aparecer automaticamente no histórico como fato confirmado de domínio. Essa diferença precisa ficar clara no painel e no procedimento de reprocessamento.
+O Forge oferece um esquema de eventos de segurança e uma quarentena cifrada. Esmyke separa as duas responsabilidades: o esquema organiza observações reconhecidas; a quarentena guarda as que exigem investigação. Gotardo compara a uma pasta de pendências, que não equivale a um despacho aprovado. Uma observação em quarentena não deve entrar silenciosamente no histórico como fato confirmado de domínio. O painel e o reprocessamento precisam mostrar essa diferença.
 
 
 ## Da forma recebida ao contrato interno
 
-Fontes diferentes podem dizer protocolo, entrada ou abertura para observações parecidas. Essa diversidade motiva a normalização: transformar representações heterogêneas em uma forma que o sistema consegue interpretar. A transformação precisa conservar diferenças relevantes. Se uma fonte descreve solicitação de aprovação e outra descreve aprovação concedida, reduzir ambas ao mesmo rótulo destrói significado.
+Gotardo chama de protocolo; outra aplicação escreve entrada; uma terceira prefere abertura. Normalizar permite transformar essas formas numa representação comum, mas a tradução precisa conservar diferenças relevantes. Solicitação de aprovação e aprovação concedida não são sinônimos. Fred motinha tenta reduzir as etiquetas para deixar o gráfico bonito. Kleber Giordani lembra que perder um desfecho na normalização pode tornar o gráfico mais limpo e a investigação muito mais difícil.
 
 A história de uma normalização inclui a entrada recebida e a regra aplicada. Assim, uma revisão da regra pode ser avaliada sem fingir que a observação original tinha outro conteúdo. A quarentena funciona como uma fronteira de investigação para entradas cujo significado ou formato ainda não é aceito.
 
 ## Schema, parser, enum e quarentena
 
-Um **esquema**, também chamado _schema_, define estrutura e restrições de dados. Um **parser**, ou analisador sintático, interpreta uma representação conforme uma gramática ou formato. Um **enum**, ou tipo enumerado, reúne alternativas nomeadas. **Validação sintática** verifica a forma; **validação semântica** examina restrições de significado. Uma data bem formada pode ser incompatível com a regra do processo.
+Um **esquema**, ou *schema*, define estrutura e restrições. O **parser**, analisador sintático, lê uma representação conforme seu formato; um **enum**, tipo enumerado, reúne alternativas com nome. Esmyke mostra uma data bem formada num lugar incompatível com a regra do processo. A **validação sintática** pode aceitá-la; a **semântica** precisa examinar o significado. Reconhecer os caracteres e compreender o que a fonte está afirmando são etapas diferentes.
 
-**Quarentena** é a separação de uma entrada para tratamento controlado, sem admiti-la silenciosamente como evento conhecido. Um **valor desconhecido** deve ser representado conforme o contrato, sem ser convertido automaticamente em sucesso ou aprovação. **Canonicalização** define uma representação estável para operações que dependem da forma, como certos cálculos de assinatura. Duas representações visualmente semelhantes podem possuir bytes diferentes; a regra precisa resolver essa diferença explicitamente.
+**Quarentena** separa a entrada para tratamento controlado. Desconhecido não deve virar sucesso por conveniência. A **canonicalização** define uma forma estável quando os bytes importam, como em certos cálculos de assinatura. Velho Satanico imprime duas representações que parecem iguais à distância e pede para comparar os bytes. A regra precisa dizer como essas formas serão tratadas. A aparência do texto no terminal não substitui o contrato de representação.
 
 ## Normalizar sem apagar diferenças
 
@@ -23,35 +23,35 @@ Eventos de Windows, Linux e aplicações podem descrever falhas de autenticaçã
 
 O arquivo local `security_event.proto`, no crate do Forge `heraclitus-security-schema`, define o contrato do evento de segurança. A pessoa leitora deve consultar o esquema efetivo antes de copiar uma enumeração resumida. O domínio administrativo de P-2026-001 também não precisa ser convertido artificialmente em evento de segurança. Uma falha de acesso ao processo pode ser de segurança; uma retificação de beneficiário é outro fato de domínio.
 
-Campos ausentes merecem representação apropriada. Em Protocol Buffers, escalares de proto3 não equivalem automaticamente a campos nulos de JSON. Presença, valores padrão e campos opcionais dependem do esquema e da biblioteca. Portanto, a orientação de não inventar valores deve ser implementada conforme o contrato concreto, sem prometer que qualquer campo desconhecido será literalmente `null`.
+Esmyke encontra um campo ausente e Fred motinha propõe pôr `null` em tudo. Precisamos conferir o contrato: escalares proto3 em Protocol Buffers não equivalem automaticamente aos nulos de JSON. Presença, opcionais e valores padrão dependem do esquema e da biblioteca. A orientação continua sendo não inventar informação, mas sua implementação precisa respeitar o formato efetivo. Caso contrário, uma tentativa de preservar desconhecimento pode criar um valor padrão que o consumidor confunda com afirmação.
 
 ## O desvio de formato
 
-O chamado *schema drift*, ou mudança inesperada do formato, ocorre quando a fonte emite uma observação que o contrato atual não reconhece. A causa pode ser uma atualização legítima, uma linha truncada ou conteúdo malicioso. Não devemos assumir sucesso nem ataque só pela ausência de correspondência. A quarentena conserva material para investigação com metadados suficientes para localizar sua origem.
+*Schema drift* é o desvio inesperado do formato da fonte em relação ao contrato reconhecido. Gotardo pergunta se isso indica ataque. Pode ser atualização legítima, truncamento ou conteúdo malicioso; a ausência de correspondência não decide qual hipótese vale. A quarentena conserva a observação e metadados de origem para investigar. Antes de classificar o acontecimento, precisamos reconhecer que o conector ainda não sabe interpretá-lo.
 
-No processo sintético, o conector reconhecia beneficiário alterado e agora recebe solicitação de correção confirmada. A nova expressão pode ter a mesma intenção, mas precisa ser verificada. Um parser permissivo que aceita qualquer texto contendo correção pode produzir falsos fatos. É melhor sinalizar a falta de interpretação do que atribuir uma conclusão que a fonte não demonstrou.
+O conector reconhecia beneficiário alterado e recebe agora solicitação de correção confirmada. Gotardo chama a atenção para a palavra solicitação: foi confirmado o recebimento do pedido ou a conclusão da alteração? Precisamos verificar a semântica da fonte. Aceitar qualquer frase com correção pode fabricar fatos mais fortes do que a mensagem permite. Esmyke prefere uma pendência explicável a um sucesso obtido pela generosidade da expressão regular.
 
 A figura apresenta os dois destinos da observação. A seta de reprocessamento depende de uma regra revisada e de acesso autorizado à chave.
 
 ![Observações reconhecidas produzem fatos, enquanto observações desconhecidas seguem para quarentena e revisão. {w=90%}](imagens/cap19-fluxo.png)
 
-Observe que sair da quarentena é uma nova interpretação. A investigação deve preservar a referência à observação original e à versão que não a reconheceu. Isso permite explicar por que o fato apareceu no servidor depois da data em que a ocorrência foi observada na borda.
+A seta que sai da quarentena representa uma nova interpretação. Kleber Giordani pede referência à observação original e à versão que não a reconheceu. Isso explica por que o fato chegou ao servidor depois da ocorrência declarada na borda. Fred motinha gostaria de ajustar a data para a linha do tempo parecer ordenada. Precisamos conservar a diferença: aprender tarde sobre uma ocorrência antiga não significa que já a conhecíamos antes.
 
 ## Cifrar e autenticar o conteúdo
 
-`rust/src/quarantine.rs` utiliza XChaCha20-Poly1305 e dados associados para proteger o envelope. A chave é obtida por uma configuração específica, `FORGE_QUARANTINE_KEY`. A versão atual do envelope contém uma identificação de chave, enquanto a leitura mantém compatibilidade com uma versão anterior. O identificador ajuda a distinguir registros que exigem uma chave antiga de registros corrompidos ou com autenticação inválida.
+Kleber Giordani abre `rust/src/quarantine.rs`: o envelope usa XChaCha20-Poly1305 e dados associados. A configuração `FORGE_QUARANTINE_KEY` fornece a chave; a versão atual registra sua identificação e a leitura mantém compatibilidade com uma anterior. O identificador não é o segredo. Ele ajuda a investigar se o registro pede outra chave, se há corrupção ou se a autenticação falhou. Esses diagnósticos precisam permanecer distinguíveis para orientar a recuperação.
 
 A cifragem protege confidencialidade conforme as premissas do algoritmo e da guarda da chave. A autenticação ajuda a detectar alteração do conteúdo protegido. Isso não impede que alguém com acesso ao arquivo o apague, nem mantém capacidade de leitura quando a chave é perdida. Também não protege uma estação onde um processo autorizado já foi comprometido e consegue acessar o conteúdo decifrado.
 
-O código impõe um teto de leitura por linha do envelope. Esse limite procura evitar alocações excessivas antes da validação. É um exemplo de defesa de formato que continua relevante mesmo com criptografia. Um arquivo cifrado pode ser apresentado por uma origem não confiável, e o leitor deve validar tamanho e estrutura sem presumir que tudo é seguro porque será decifrado depois.
+Fred motinha pergunta por que limitar o tamanho da linha se o conteúdo será decifrado. Kleber Giordani mostra que o leitor precisa obter e validar o envelope antes de compreendê-lo. O teto de leitura procura impedir alocações excessivas nessa etapa. Criptografia não transforma um arquivo arbitrário em entrada barata ou segura. A defesa do formato continua necessária, inclusive nas ferramentas de suporte que exportam amostras para investigação.
 
 ## A chave tem um ciclo de vida
 
-O serviço precisa acessar a chave para escrever e ler conforme o desenho. A equipe deve definir armazenamento, permissões, recuperação e rotação. Uma variável de ambiente é um mecanismo de passagem de configuração, não um cofre por si só. Logs, dumps e procedimentos de suporte podem expor valores se forem mal configurados. O exemplo do livro deve usar placeholders, nunca uma chave de demonstração reaproveitada em produção.
+O serviço precisa acessar a chave conforme o desenho, com armazenamento, permissões, recuperação e rotação definidos. Uma variável de ambiente passa configuração; não é um cofre. Kleber Giordani verifica se logs, dumps e suporte podem expor seu valor. Nos exemplos, usamos marcadores de substituição em vez de segredos reais. Uma chave de demonstração não deve ser reaproveitada em produção, mesmo que tenha facilitado os primeiros testes.
 
-Ao rotacionar, os registros antigos podem exigir a chave anterior. O identificador no envelope orienta essa seleção, mas não conserva o segredo. A política precisa decidir por quanto tempo manter chaves de leitura, quem pode utilizá-las e o que ocorre no fim da retenção. Destruir a chave pode tornar o conteúdo irrecuperável, o que deve ser compatível com a política autorizada.
+Kleber Giordani troca a chave de escrita segundo a política e Kleber Giordani pergunta pelos registros antigos. Eles podem continuar exigindo a anterior. A identificação no envelope orienta a escolha, mas não guarda o segredo. Precisamos decidir prazo, autorização de leitura e retirada de uso. Se a chave for destruída, o conteúdo pode ficar irrecuperável. O arquivo permanecer no disco não demonstra, sozinho, que a equipe ainda consegue lê-lo.
 
-Separar quarentenas por tenant ajuda a organizar acesso e investigação. O arquivo pode conter observações que não foram corretamente normalizadas, inclusive campos sensíveis. Uma ferramenta de análise não deve despejar todo o conteúdo no terminal só para produzir uma estatística. Contagem, motivo e origem podem ser suficientes para operação diária, enquanto o conteúdo exige acesso restrito.
+Separar quarentenas por *tenant*, o contexto isolado de cliente ou organização, ajuda a administrar acesso e investigação. Gotardo pede só contagem, motivo e origem para a operação diária. O arquivo pode conter campos sensíveis ainda não normalizados; uma ferramenta não precisa despejar esse conteúdo no terminal para produzir estatística. Quando investigar o texto for necessário, o acesso deve seguir o procedimento autorizado.
 
 ## Reprocessar com identidade estável
 
@@ -63,9 +63,9 @@ Reprocessamento em lote merece limites de recurso e uma etapa de inspeção. Um 
 
 ## Exercício com solução comentada
 
-Uma quarentena antiga falha na decifragem depois de uma rotação. O envelope informa uma identificação diferente da chave atual. O operador propõe apagar os registros porque seriam corrupção. Explique a interpretação correta e o que precisa ser verificado.
+O exercício começa depois de uma rotação: uma quarentena antiga não decifra, e o envelope informa uma identificação diferente da chave atual. Fred motinha já a colocou na lista de arquivos corrompidos para limpeza. Kleber Giordani pede que pare a classificação. O que precisamos verificar e por que chave ausente, autenticação inválida e corrupção não devem receber o mesmo diagnóstico automático?
 
-A divergência de identificação sugere que o registro pode exigir outra chave. Primeiro, devemos consultar o inventário de chaves e a política de retenção. Se a chave antiga está disponível, a leitura autorizada pode testar a autenticação. Se foi destruída conforme uma política, o conteúdo pode estar irrecuperável sem ser corrupção. Esses resultados têm significados operacionais diferentes.
+A identificação sugere que outra chave pode ser necessária. Consultamos inventário e política de retenção. Se a chave antiga ainda existe, uma leitura autorizada pode testar a autenticação. Se foi destruída conforme a política, o conteúdo pode estar indisponível sem que os bytes estejam corrompidos. Kleber Giordani registra o resultado sem expor segredo ou texto bruto. O diagnóstico determina a próxima ação; apagar primeiro impediria essa distinção.
 
 A solução deve registrar o diagnóstico sem divulgar o segredo nem conteúdo bruto. Se a leitura for possível, o reprocessamento precisa usar o conector correto e preservar identidade de origem. Se não for, a limitação deve ser informada. Prometer zero perda apenas porque existe um arquivo `.hq` esconderia dependências essenciais da recuperação.
 
@@ -83,13 +83,13 @@ Essa observação ensina a ler contratos com cuidado. Um esquema pode ser refer�
 
 ### Desfecho ausente
 
-Um evento sem desfecho não deve ser interpretado como sucesso. O esquema local usa presença opcional para diferenciar desconhecido de valores do enum. Essa diferença é essencial quando uma fonte informa apenas tentativa de acesso. Um consumidor que ignora presença pode transformar o valor padrão em afirmação não emitida pela origem.
+Gotardo recebe a notícia de uma tentativa, sem desfecho. Fred motinha quer assumir sucesso porque nenhum erro aparece. O esquema local usa presença opcional para distinguir desconhecido dos valores do enum; ignorá-la pode transformar padrão em fato. No domínio do processo, a ausência de conclusão também precisa continuar visível. Podemos registrar a solicitação ou encaminhar à investigação, conforme o contrato, sem promover a falta de informação à condição de aprovação.
 
 No caso administrativo, o mesmo princípio vale para conclusão de retificação. Se a observação não indica que a alteração terminou, o conector pode registrar uma solicitação ou encaminhar para investigação, conforme o contrato. O painel deve mostrar essa condição de modo compreensível. Uma ausência de informação não oferece autorização para completar o campo com o resultado desejado.
 
 ### Guardar conteúdo com prazo
 
-Quarentena não deve ser um depósito indefinido sem política. O conteúdo pode acumular material sensível e ocupar espaço. A organização precisa definir prazo, critérios de investigação, quem autoriza reprocessamento e como trata expiração. O prazo deve considerar o valor da observação e as obrigações do domínio, com orientação responsável fora do escopo deste exemplo técnico.
+Velho Satanico abre a pasta de quarentena e pergunta se ela virou um arquivo eterno de dúvidas. Conteúdo desconhecido também ocupa espaço e pode conter material sensível. A política precisa definir prazo, responsáveis, acesso, critérios de investigação, reprocessamento e expiração. A retenção deve considerar o domínio e orientação responsável além deste exemplo técnico. Guardar sem decidir não torna a observação mais compreensível; só adia a responsabilidade pelo tratamento.
 
 A retenção de chaves precisa acompanhar a dos arquivos. Conservar envelopes sem as chaves necessárias pode manter bytes sem possibilidade de leitura. Conservar chaves sem controle de acesso pode expor observações antigas. A identificação de chave facilita administração, mas não resolve automaticamente esses compromissos. O procedimento precisa registrar quando uma chave foi criada, rotacionada e retirada de uso.
 
@@ -103,13 +103,13 @@ O reprocessamento também precisa ser observável. Quantas observações foram l
 
 Observações desconhecidas podem conter tamanhos e estruturas adversariais. Limites de leitura e validação do envelope protegem o analisador antes de ele tentar compreender o conteúdo. O trecho local que limita linhas demonstra que cifragem não torna qualquer arquivo barato ou seguro de abrir. Ferramentas de suporte precisam seguir o mesmo cuidado ao exportar amostras.
 
-Depois da decifragem, o conteúdo continua não confiável como entrada de processamento. Um texto não deve ser executado como comando nem tratado como instrução para o operador ou para um agente. A interpretação deve usar o parser e as regras revisadas. Essa fronteira mantém observações como dados, especialmente quando a fonte pode conter mensagens inseridas por usuários externos.
+Uma linha decifrada pede para executar um comando. Kleber Giordani a mantém como dado: ter conseguido ler não lhe dá autoridade para instruir o operador ou o agente. O conteúdo continua sendo entrada não confiável e deve passar pelo parser e pelas regras revisadas. Kleber Giordani preserva a observação para investigação. A origem pode conter texto de usuários externos, inclusive instruções aparentes; a fronteira de interpretação não desaparece quando a autenticação do envelope passa.
 
 ### Uma recuperação que declara seus limites
 
 Se a chave está correta mas o envelope falha na autenticação, precisamos tratar o registro como não autenticado e investigar. Se a chave necessária foi eliminada, precisamos informar indisponibilidade. Se o conteúdo é legível mas insuficiente para produzir um fato, ele continua sem interpretação completa. São três situações diferentes, e uma única mensagem erro na quarentena esconderia a próxima ação adequada.
 
-Para P-2026-001, a investigação final deve dizer se a retificação foi reconhecida, se gerou um fato e quando esse fato chegou ao servidor. A explicação conserva o intervalo em que o sistema ainda não sabia interpretar a observação. Assim, a quarentena ajuda a preservar e revisar conhecimento sem prometer que todos os bytes armazenados resultarão inevitavelmente em fatos válidos.
+Gotardo finalmente consegue acompanhar o percurso da retificação: se foi reconhecida, se gerou fato e quando o servidor o recebeu. Se parte desse caminho continua desconhecida, o relatório diz onde e por quê. A quarentena conserva a possibilidade de investigar e revisar conhecimento dentro das condições de chave, conteúdo e interpretação. Fred motinha aceita deixar algumas pendências no gráfico. Zerar o indicador teria sido mais fácil; explicar os fatos ficou mais útil.
 
 ## Fontes e limites da implementação
 

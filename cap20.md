@@ -1,35 +1,35 @@
 # Operar a ingestão como serviço e recuperar seu progresso
 
-A integração de P-2026-001 funciona no terminal do desenvolvedor, mas para quando ele encerra a sessão. Durante a noite, o sistema registra uma aprovação e uma retificação. No dia seguinte, a equipe não sabe se o coletor leu essas linhas, se persistiu os fatos ou se a ponte os entregou. Executar como serviço resolve a dependência da sessão humana, mas a operação também precisa de estado recuperável e observação de progresso.
+Fred motinha demonstrou a integração funcionando, fechou o terminal e foi embora satisfeito. Na manhã seguinte, Gotardo perguntou pela aprovação e pela retificação registradas durante a noite. O coletor havia ido embora junto. No cenário fictício de P-2026-001, executar como serviço resolve a dependência daquela sessão humana, mas ainda precisamos saber o que foi lido, persistido e entregue. A autonomia do processo começa justamente onde a memória do desenvolvedor deixa de ser um mecanismo de recuperação.
 
-O Forge dispõe de um ingestor real e de um script de instalação de serviço no Windows. Neste capítulo, vamos acompanhar os limites desse caminho e os cuidados gerais de operação. Não vamos confundir um processo ativo com entrega bem-sucedida. Um serviço pode estar em execução, preso em erro de autenticação ou incapaz de escrever por falta de espaço.
+O Forge dispõe de um ingestor real e de um script de instalação de seu serviço no Windows. Vamos estudar esse caminho pelos arquivos e distinguir saúde do processo de saúde do fluxo. Velho Satanico conhece a armadilha: um serviço pode ficar ativo enquanto repete erro de autenticação ou não consegue escrever por falta de espaço. O indicador verde precisa vir acompanhado de progresso recuperável e sinais que expliquem onde o trabalho parou.
 
 
 ## O serviço que precisa lembrar seu próprio progresso
 
-A ingestão possui uma história além da história do negócio. O serviço iniciou uma tentativa, recebeu uma resposta, conservou um marco e talvez tenha reiniciado antes de confirmar à origem. Uma sequência assim explica por que operar continuamente é diferente de executar um script uma vez. Precisamos acompanhar o trabalho mesmo quando uma das etapas falha.
+Gotardo acompanha a história do processo administrativo; Esmyke acompanha outra, a da ingestão: tentativa iniciada, resposta recebida, marco salvo, reinício antes da confirmação à origem. As duas se encontram sem serem a mesma coisa. Operar continuamente exige conservar essa segunda história quando uma etapa falha. Um script que funcionou uma vez não demonstra que conseguirá retomar com identidade e progresso coerentes depois de uma interrupção.
 
 Um problema recorrente é a mensagem cujo processamento foi concluído, mas cuja confirmação se perdeu. A origem repete o envio; o destino precisa identificar a repetição. Essa situação motiva combinar identificação estável, marcos recuperáveis e políticas de nova tentativa, em vez de deduzir sucesso apenas pela ausência de uma exceção.
 
 ## Retry, backoff, outbox e CDC
 
-_Retry_ é uma nova tentativa após um resultado que permite repetição. _Backoff_ é o espaçamento entre tentativas; **jitter** introduz variação para reduzir a sincronização involuntária de clientes. **Backpressure**, ou pressão de retorno, reduz ou interrompe o fluxo de entrada quando o consumidor não acompanha o ritmo. Uma fila crescente é um sinal operacional, mas seu tamanho não identifica sozinho a causa.
+*Retry* é uma nova tentativa permitida pelo resultado anterior. *Backoff* espaça essas tentativas; *jitter* acrescenta variação para evitar que muitos clientes voltem ao mesmo tempo. *Backpressure*, pressão de retorno, reduz ou interrompe a entrada quando o consumidor não acompanha. Velho Satanico compara vinte integrações repetindo juntas a vinte pessoas apertando a campainha durante a troca da fechadura. A fila cresce; ainda precisamos investigar se o limite está no destino, no transporte ou em outra etapa.
 
-Uma **outbox**, ou caixa de saída persistida, conserva trabalho de publicação associado a uma alteração, conforme o desenho transacional. **CDC**, _Change Data Capture_, é captura de alterações de dados. **At-least-once**, ou pelo menos uma vez, admite repetição de entrega. A expressão **exactly-once**, ou exatamente uma vez, exige delimitar a fronteira: transporte, aplicação e efeito externo podem ter garantias diferentes. Enviar duas vezes uma aprovação não deve produzir duas aprovações sem que a identidade e o contrato autorizem esse efeito.
+Uma **outbox** é uma caixa de saída persistida, associada à alteração conforme o desenho transacional. **CDC**, *Change Data Capture*, significa captura de alterações de dados. **At-least-once**, pelo menos uma vez, admite entrega repetida. **Exactly-once**, exatamente uma vez, exige declarar a fronteira: transporte, aplicação e efeito externo podem ter contratos diferentes. Gotardo quer que repetir a entrega da aprovação não invente outra aprovação. Identidade e regras precisam sustentar esse efeito no domínio.
 
 ## Escolher o binário correto
 
-O cabeçalho de `rust/src/bin/ingest.rs` distingue o ingestor de um binário demonstrativo. A demonstração de conector pode criar ou adulterar dados para mostrar verificação, enquanto `ingest` abre o arquivo existente, acompanha a fonte e conserva progresso. Essa distinção precisa aparecer no livro porque um comando apropriado para demonstração pode ser inadequado para operação contínua.
+Esmyke confere o cabeçalho de `rust/src/bin/ingest.rs` antes de escolher o executável. Ele distingue o ingestor de um binário demonstrativo, que pode criar ou adulterar dados para mostrar a verificação. O `ingest` abre o arquivo existente, acompanha a fonte e conserva progresso. Fred motinha pergunta por que o nome do programa importa tanto. Uma demonstração feita para evidenciar adulteração tem objetivo diferente de acompanhar uma fonte continuamente; precisamos ler o contrato antes do comando.
 
-O ingestor processa linhas completas. Se a aplicação está no meio de escrever uma linha, o coletor espera uma passagem posterior. Isso evita interpretar uma metade como observação inteira, mas também significa que o fim de uma linha faz parte do contrato da fonte. Arquivos binários ou formatos multilinha exigem adaptadores apropriados; não podem ser tratados automaticamente como texto separado por quebra de linha.
+Gotardo começa a escrever uma linha e Esmyke interrompe a simulação antes da quebra final. O ingestor espera uma passagem posterior em vez de interpretar metade como observação inteira. Essa escolha faz o fim da linha participar do contrato da fonte. Dados binários ou mensagens multilinha precisam de adaptadores apropriados. O que parece silêncio do coletor pode ser uma escrita ainda incompleta, e o diagnóstico deve verificar essa condição antes de procurar a falha no servidor.
 
-O README informa que uma fonte ainda desconhecida começa no fim por padrão, enquanto `--from-start` expressa leitura do histórico. Essa escolha é relevante para implantação. Instalar um serviço e vê-lo ativo não prova que meses anteriores foram importados. Para P-2026-001, o operador precisa decidir se deseja capturar apenas novas ocorrências ou incluir uma amostra histórica já existente.
+Fred motinha aponta o coletor para uma amostra antiga e reclama que nada apareceu. O README informa o comportamento: uma fonte ainda desconhecida começa no fim por padrão; `--from-start` pede leitura do histórico. Gotardo decide qual intenção vale para o ensaio de P-2026-001. Instalar e observar um processo ativo não prova que meses anteriores foram importados. O procedimento precisa declarar se captura novas ocorrências ou também percorre o material já existente.
 
 ## Conta e permissões de serviço
 
-`windows/forge-ingest-service.ps1` oferece ações de instalação, início, parada, status e logs. O script utiliza uma conta virtual de serviço e parâmetros de fonte, artefato, tenant e datasource. A configuração concreta merece leitura antes da instalação. Exemplos antigos que usam um parâmetro `-Db` não devem ser copiados quando o script atual organiza diretórios por outros parâmetros.
+`windows/forge-ingest-service.ps1` oferece ações de instalação, início, parada, status e logs para o serviço de ingestão Forge. O script utiliza uma conta virtual e parâmetros de fonte, artefato, tenant e datasource. Esmyke confere a configuração e os parâmetros efetivos antes de desenhar o procedimento: os diretórios são organizados pelo contrato atual do script, e um parâmetro `-Db` não deve ser presumido. O exemplo a seguir se limita à consulta de status.
 
-O serviço precisa ler a fonte e o artefato aprovado, escrever dados e estado, e acessar os segredos estritamente necessários. A conta virtual ajuda a separar o processo da sessão do usuário, mas não implica proibição automática de criar processos filhos nem ausência universal de acesso a outras pastas. O alcance real depende das ACLs e dos demais controles do ambiente.
+Kleber Giordani revisa a conta usada pelo serviço: ler fonte e artefato aprovado, escrever dados e estado e acessar apenas os segredos necessários. A conta virtual separa o processo da sessão de Fred motinha, mas não define sozinha todo seu alcance. As **ACLs**, listas de controle de acesso, e os demais controles determinam permissões reais. Não podemos deduzir proibição de processos filhos ou isolamento universal de pastas apenas do tipo de conta escolhido.
 
 Uma verificação de status usa a ação disponível no script. O exemplo não instala nem altera o serviço durante esta revisão editorial.
 
@@ -37,7 +37,7 @@ Uma verificação de status usa a ação disponível no script. O exemplo não i
 .\windows\forge-ingest-service.ps1 status
 ```
 
-O status precisa ser combinado com outros sinais. Podemos acompanhar a última observação lida, o último fato persistido e o último ACK central. Se o processo está ativo mas esses indicadores não avançam enquanto a fonte muda, precisamos investigar. Essa abordagem distingue saúde do processo e saúde do fluxo.
+O status diz ativo. Gotardo pergunta pela última observação lida, pelo último fato persistido e pelo último **ACK**, a confirmação central. Esses sinais precisam acompanhar o processo, sobretudo enquanto a fonte muda. Se os marcadores pararam, investigamos a etapa correspondente. Velho Satanico evita anunciar saúde do fluxo com base apenas no processo vivo. Uma rotina capaz de repetir o mesmo erro durante a madrugada também pode aparecer como serviço em execução.
 
 A figura mostra os diferentes progressos. O checkpoint da borda e o checkpoint da ponte não representam a mesma confirmação.
 
@@ -47,7 +47,7 @@ Observe que reiniciar o processo não avança nenhum marcador por si só. A recu
 
 ## O checkpoint segue a persistência
 
-O ingestor mantém um sidecar `<db>.ingest-state` para progresso. O desenho descrito grava o deslocamento depois de persistir os fatos. Isso estabelece entrega pelo menos uma vez: uma queda entre persistência e atualização de estado pode causar releitura. A alternativa de avançar o offset antes de persistir criaria uma janela de perda, pois a recuperação acreditaria que a observação já foi consumida.
+Esmyke localiza o *sidecar* `<db>.ingest-state`, arquivo auxiliar que conserva progresso. O desenho salva o *offset*, o deslocamento na fonte, depois de persistir os fatos. Uma queda nesse intervalo pode causar releitura: é entrega pelo menos uma vez. Antecipar o marco criaria uma janela de perda, pois a recuperação acreditaria ter consumido algo que ainda não foi persistido. Gotardo prefere reconhecer uma repetição a receber um progresso que promete trabalho inexistente.
 
 A releitura precisa ser considerada na identidade dos fatos e nos efeitos posteriores. Não basta dizer que tudo será automaticamente deduplicado por uma chave genérica. Devemos verificar a identidade de origem que o ingestor produz, o tratamento no arquivo de borda e a idempotência da ponte central. Cada fronteira pode observar uma repetição diferente e precisa de um contrato próprio.
 
@@ -55,7 +55,7 @@ O ACK central acrescenta outro checkpoint. Um fato pode estar durável na borda 
 
 ## Rotação e truncamento da fonte
 
-Rotação pode substituir o arquivo por outro com o mesmo caminho. Truncamento pode reduzir seu tamanho. O coletor precisa reconhecer esses eventos e decidir como acompanhar a nova origem física sem perder a identidade lógica do datasource. File ID ou inode e deslocamento são ferramentas para esse acompanhamento, mas cada sistema de arquivos e padrão de rotação pode trazer condições específicas.
+Gotardo mantém o mesmo nome de arquivo, mas a rotação o substitui por outro. O coletor precisa perceber a mudança; truncamento também pode reduzir o conteúdo sob o caminho conhecido. File ID ou inode identificam o objeto físico, e o deslocamento localiza a leitura. O datasource representa a fonte lógica. Misturar esses papéis pode fazer o serviço pular material ou recomeçar no lugar errado, conforme o sistema de arquivos e o padrão de rotação.
 
 Uma rotação por renomeação permite que um processo ainda mantenha o arquivo antigo aberto. Uma rotação por cópia e truncamento tem outra janela de comportamento. Não devemos prometer que qualquer sequência de alterações será detectada atomicamente e drenará todos os bytes antigos sem verificar o adaptador. O procedimento de homologação deve reproduzir o padrão usado pela fonte real.
 
@@ -71,11 +71,11 @@ A retenção deve equilibrar capacidade e recuperação. Manter tudo indefinidam
 
 ## Exercício com solução comentada
 
-O serviço está ativo, o deslocamento da fonte avançou e o arquivo de borda cresceu. O painel central não mostra a retificação. Um operador reinicia o serviço de ingestão várias vezes. Explique qual fronteira deve ser investigada e por que o reinício pode não resolver.
+O serviço está ativo, o deslocamento avançou e o arquivo de borda cresceu, mas Gotardo não vê a retificação no painel central. Fred motinha já reiniciou a ingestão várias vezes. Velho Satanico pede que largue o botão e siga os marcadores. Qual fronteira merece investigação e por que outro reinício pode não mudar o resultado?
 
-Os sinais sugerem que leitura e persistência de borda avançaram. Precisamos investigar a ponte, sua autenticação, validação de contrato e último ACK central, além do progresso da projeção do painel. O ingestor pode estar saudável enquanto a entrega central falha. Reiniciá-lo não corrige uma credencial inválida nem faz uma projeção atrasada alcançar o evento.
+Os sinais sugerem avanço de leitura e persistência na borda. Esmyke procura a ponte: autenticação, validação do contrato e último ACK central. Depois confere o progresso da projeção. O ingestor pode estar saudável enquanto a entrega ou a leitura falham. Reiniciá-lo não corrige credencial inválida nem aplica um evento numa projeção atrasada. A hipótese inicial deve seguir a evidência observada, permanecendo aberta à verificação do percurso.
 
-A solução começa pela identidade do fato de retificação. Verificamos sua existência na borda, a tentativa de envio, a confirmação central e a aplicação na projeção. Se o ACK existe, a investigação segue para consulta e projeção. Se não existe, segue para transporte e validação. Essa sequência reduz mudanças desnecessárias e preserva o material necessário para explicar a falha.
+Gotardo fornece a identidade do fato de retificação. Conferimos sua existência na borda, tentativa de envio, confirmação central e aplicação na projeção. Se há ACK, seguimos para consulta e projeção; sem ele, para transporte e validação. Essa sequência evita alterações desnecessárias e conserva o material do incidente. Fred motinha descobre que investigar uma etapa de cada vez dá menos trabalho do que reiniciar todas sem saber qual delas falhou.
 
 ## Um roteiro de operação para a fonte sintética
 
@@ -85,19 +85,19 @@ Em seguida, confira identidades e caminhos. Tenant, datasource, sensor, artefato
 
 ### Disco cheio
 
-Se o disco não aceita novos dados, a ingestão não pode avançar o checkpoint como se tivesse persistido fatos. O operador precisa observar o erro e preservar a fonte enquanto recupera espaço conforme a política. Apagar arbitrariamente arquivos de borda ou quarentena pode eliminar material ainda necessário. O plano de capacidade deve prever crescimento, alertas e ação antes da exaustão.
+O disco enche e o painel do processo continua verde. Velho Satanico aponta a contradição: se não houve persistência, o checkpoint não pode avançar como se o fato estivesse guardado. Precisamos observar o erro e preservar a fonte enquanto recuperamos espaço conforme a política. Apagar arbitrariamente borda ou quarentena pode eliminar fatos pendentes. Capacidade, alertas e ação antes da exaustão fazem parte do procedimento; reiniciar não cria espaço.
 
 Reiniciar automaticamente um processo com disco cheio tende a repetir a mesma falha. A política de recuperação precisa diferenciar erro transitório e condição que exige intervenção. O processo ativo não é o único objetivo: precisamos de progresso confirmado. Para P-2026-001, a retificação não pode receber uma aparência de entrega apenas porque o serviço voltou a ficar verde no painel.
 
 ### Permissões que mudam
 
-Uma rotação pode criar um arquivo com ACLs diferentes. O serviço consegue ler o arquivo anterior e falha no novo. Esse caso exige testar o mecanismo de criação da fonte, não apenas conceder acesso ao arquivo existente durante a instalação. A conta precisa de permissões apropriadas nos objetos que surgirão, com escopo mínimo e sem ampliar acesso indiscriminadamente.
+O arquivo novo nasce com ACLs diferentes e a conta do serviço deixa de lê-lo. Kleber Giordani verifica como a fonte cria o próximo arquivo, em vez de ampliar acesso indiscriminadamente. A instalação precisa prever permissões dos objetos que ainda surgirão, com escopo mínimo. Gotardo entende por que ler o arquivo antigo na demonstração não provava continuidade depois da rotação. O caminho parece igual; o objeto e suas permissões podem ter mudado.
 
 Artefatos e chaves também podem ficar indisponíveis depois de uma atualização. O diagnóstico deve identificar qual recurso falhou e qual configuração o processo tentou usar. Logs técnicos podem indicar caminho e motivo sem imprimir chave ou conteúdo bruto. O procedimento de suporte deve ser preparado antes de o operador enfrentar uma falha real sob pressão.
 
 ### Parada limpa e interrupção abrupta
 
-Uma parada limpa pode salvar buffers e estado de modo diferente de uma queda de energia ou encerramento forçado. O ensaio precisa contemplar as janelas relevantes do checkpoint. Na primeira, a linha foi lida mas o fato ainda não foi persistido. Na segunda, o fato foi persistido mas o estado ainda não foi atualizado. A recuperação deve tratar cada situação conforme o contrato de entrega.
+Fred motinha encerra a simulação de forma limpa e declara recuperação testada. Esmyke pede também as interrupções abruptas relevantes: depois de ler, antes de persistir; depois de persistir, antes de atualizar o estado. Uma parada organizada pode salvar buffers e marcos que uma queda não salvaria. Cada janela precisa de uma expectativa coerente com o contrato. O ensaio deve mostrar retomada e identidade dos efeitos, não apenas que o processo voltou a abrir.
 
 Para observar duplicatas, use identidades de origem e eventos centrais, não apenas contagem total. A repetição pode ser legítima no transporte e não deve duplicar o efeito administrativo. Um teste que verifica somente se a linha apareceu pelo menos uma vez não demonstra idempotência. O caso sintético permite reconhecer exatamente uma retificação lógica mesmo após várias tentativas.
 
@@ -111,13 +111,13 @@ Depois da atualização, uma amostra de controle pode verificar continuidade. O 
 
 O backup deve capturar uma unidade coerente de dados e metadados. O objetivo pode ser recuperar o ingestor, exportar fatos pendentes ou investigar um incidente. Cada objetivo exige saber quais sidecars e chaves são necessários. Uma cópia que abre o arquivo mas perde a âncora ou o checkpoint pode não atender à recuperação pretendida.
 
-O ensaio de restauração deve usar uma área isolada e verificar a leitura antes de habilitar entrega ao servidor. Caso contrário, uma cópia histórica pode reenviar fatos inesperadamente. A identidade de origem e a idempotência precisam continuar consistentes. O operador deve saber se está recuperando a mesma fonte ou criando uma nova fonte para investigação.
+Velho Satanico restaura uma cópia numa área isolada e verifica a leitura antes de habilitar qualquer entrega central. Caso contrário, o backup histórico pode começar a reenviar fatos. Precisamos conservar consistência da identidade de origem e da idempotência, além dos sidecars e chaves necessários ao objetivo. Kleber Giordani pede que o procedimento diga se recupera a mesma fonte ou cria uma cópia de investigação. O arquivo abrir é só uma parte do sucesso da restauração.
 
 ### O painel de operação
 
 Um painel útil reúne progresso de leitura, persistência, entrega e projeção. Também mostra quarentena, erros e tempo desde a última atividade esperada. Se a fonte naturalmente fica silenciosa, ausência de atividade não significa falha. A regra de alerta deve considerar o comportamento da fonte, enquanto os marcadores ajudam a localizar onde parou um fluxo que deveria avançar.
 
-O caso de P-2026-001 termina quando a retificação está identificada na origem, persistida na borda, confirmada no servidor e interpretada na projeção apropriada. Essas condições podem ocorrer em instantes diferentes. A operação explica as diferenças e conserva evidência do percurso, em vez de resumir toda a cadeia a um processo em execução ou a uma promessa de entrega sem perdas sob qualquer condição.
+Gotardo percorre a cadeia inteira: retificação identificada na origem, persistida na borda, confirmada no servidor e interpretada na projeção apropriada. Cada condição pode ter acontecido num instante diferente. O painel de operação precisa explicar esses intervalos, inclusive quando uma fonte naturalmente silenciosa não deveria gerar alerta. Fred motinha fecha o terminal com o procedimento documentado. Agora a equipe sabe quais sinais observar quando ele não estiver presente para contar como a demonstração funcionou.
 
 ## Fontes e limites da implementação
 

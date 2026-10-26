@@ -1,8 +1,10 @@
 # Recupere falhas sem destruir a evidência
 
-A retificação de `P-2026-001` está sendo gravada quando o processo do servidor termina abruptamente. Ao reiniciar, a equipe encontra um cabeçalho completo e parte do conteúdo na cauda do segmento ativo. Em outro incidente, um arquivo antigo apresenta um bit alterado no meio. Os dois casos podem produzir falha de verificação, mas não devem receber automaticamente o mesmo tratamento. Recuperar uma cauda incompleta é diferente de cortar um histórico selado.
+A equipe faz um exercício de mesa. Esmyke anuncia: a retificação de `P-2026-001` estava sendo gravada quando o processo do servidor terminou abruptamente. Fred motinha, que finalmente distinguia a pasta do índice, oferece-se para “limpar a pontinha”. Velho Satanico pede primeiro que ele diga qual pontinha.
 
-Uma recuperação correta preserva registros confirmados segundo seu contrato, identifica o que ficou incompleto e evita transformar corrupção em uma história aparentemente limpa. O objetivo não é apenas fazer o servidor abrir. É abrir com um estado cuja relação com os dados anteriores possa ser explicada. Se a recuperação elimina registros e recalcula uma raiz sem comunicar o problema, pode apagar tanto dados quanto evidência da falha.
+No segmento ativo há um cabeçalho completo e só parte do conteúdo final. Num segundo cartão do exercício, um bit mudou no meio de um arquivo antigo. Os dois casos podem falhar na verificação. Não podem receber automaticamente a mesma tesoura: uma cauda incompleta é diferente de um histórico selado corrompido.
+
+Gotardo quer o serviço de volta, mas quer sua aprovação de volta também. Abrir o servidor não basta se a recuperação apagar registros e produzir uma história aparentemente limpa. Precisamos preservar o que foi confirmado sob o contrato, identificar o incompleto e explicar a relação entre o estado recuperado e os dados anteriores. Kleber Giordani acrescenta que recalcular uma raiz depois de eliminar o problema pode fazer desaparecer também a evidência do problema.
 
 Este capítulo usa o código real de recuperação e testes de regressão como fontes. Não apresenta uma campanha de mil interrupções como resultado executado durante a revisão. Também distingue término do processo, reinício do sistema operacional e perda de energia. Esses ensaios alcançam camadas diferentes. Nenhum deles deve ser descrito como equivalente a todos os demais.
 
@@ -11,7 +13,7 @@ Este capítulo usa o código real de recuperação e testes de regressão como f
 
 Jim Gray foi um cientista da computação cuja pesquisa teve grande influência em transações e bancos de dados. Recebeu o Prêmio Turing de 1998 por contribuições ligadas a processamento transacional e sua implementação. Seu trabalho ajuda a compreender por que concorrência, confirmação e recuperação devem ser examinadas em conjunto: um resultado útil precisa continuar explicável quando a execução é interrompida. [Referência biográfica — ACM](https://amturing.acm.org/award_winners/gray_3649936.cfm), acesso em 1 out. 2026.
 
-No processo sintético, uma aprovação não pode ser considerada preservada apenas porque passou por uma variável em memória. Precisamos definir quando o sistema a confirma e qual falha essa confirmação suporta. Recuperar o estado após reiniciar um processo e conservar dados após perder uma máquina são experimentos diferentes. A contribuição histórica dessa linha de pesquisa está em transformar tais situações em contratos examináveis.
+A aprovação atravessar uma variável em memória é uma etapa da viagem, não seu destino durável. Velho Satanico pergunta quando veio a confirmação e contra qual falha ela oferece proteção. Reiniciar um processo e perder uma máquina são experimentos diferentes. O valor dessa tradição de pesquisa é transformar “confia, foi salvo” em contratos que uma equipe consegue examinar.
 
 ## Buffer, flush, sincronização e recuperação
 
@@ -23,11 +25,11 @@ Um **prefixo válido** é uma sequência inicial que satisfaz as regras do forma
 
 Uma escrita percorre buffers da aplicação, chamadas de sistema, caches e dispositivo. O processo pode receber confirmação de uma chamada antes de o dispositivo tornar os dados persistentes sob o contrato esperado. A sincronização de arquivo tenta estabelecer uma fronteira mais forte. A eficácia concreta depende de sistema operacional, dispositivo, controladora e configuração. Replicação acrescenta outras fronteiras de reconhecimento.
 
-Por isso, uma campanha de falhas precisa definir o que conta como confirmado. O cliente recebeu sucesso? O arquivo foi sincronizado? A confirmação incluiu replicação? O teste registra essa informação? Sem uma lista das operações reconhecidas antes da interrupção, podemos verificar que o arquivo abre, mas não se todos os registros prometidos sobreviveram. A expectativa precisa anteceder o resultado.
+Antes de falar em campanha de falhas, Esmyke quer uma lista: quais operações receberam sucesso, quais arquivos foram sincronizados, qual confirmação incluía réplica? Se ninguém registrou o que foi prometido antes da interrupção, abrir o arquivo depois só comprova que ele abre. Não comprova que todos os registros reconhecidos sobreviveram. A expectativa vem antes do resultado; caso contrário, o teste pode acabar aprovando qualquer coisa que tenha sobrado.
 
-No processo sintético, a conexão pode cair antes de a retificação receber recibo. Depois do reinício, ela pode estar presente ou ausente conforme o ponto da interrupção e o contrato. Para o cliente, o resultado era desconhecido. A retomada deve consultar a identidade da operação ou repetir sob idempotência. Assumir que toda resposta perdida implica ausência cria duplicação; assumir presença cria perda silenciosa de ação.
+Gotardo não recebeu o recibo da retificação antes da conexão cair. Depois do reinício, o registro pode estar presente ou ausente conforme a fronteira atingida e o contrato. Do lado dela, o resultado era desconhecido. A retomada consulta a identidade da operação ou repete sob idempotência. Clicar novamente sem essa disciplina pode duplicar a ação; presumir que aconteceu pode deixar uma ação por fazer. A incerteza precisa de um estado próprio, não de um palpite corajoso.
 
-O teste também precisa separar registro completo e registro confirmado. Um registro pode estar inteiro no arquivo e não ter sido reconhecido ao cliente. Dependendo do contrato, sua presença na recuperação é válida. O ensaio deve avaliar invariantes definidos, não exigir uma coincidência artificial entre o último pedido enviado e o último pedido persistido.
+Fred motinha faz uma distinção que ajuda o plano: um registro completo no arquivo pode não ter sido reconhecido ao cliente antes da interrupção. Conforme o contrato, encontrá-lo na recuperação pode ser válido. Portanto, o teste compara os invariantes definidos e o que foi confirmado; não exige coincidência artificial entre o último pedido enviado e o último persistido. Também não chama de perda uma operação cujo resultado era desconhecido sem investigar essa fronteira.
 
 ## Distinga tipos de interrupção
 
@@ -35,7 +37,7 @@ Terminar o processo à força interrompe a execução da aplicação, mas manté
 
 Um reinício abrupto do sistema operacional alcança outra camada. Uma interrupção de alimentação pode atingir caches e mecanismos do hardware. Uma controladora com proteção de energia pode preservar dados que outra perderia. Um ambiente virtualizado pode introduzir novas fronteiras. A campanha deve descrever qual camada interrompeu e quais premissas permanecem verdadeiras.
 
-Injeção determinística em pontos do código permite explorar fronteiras específicas. Podemos interromper depois de gravar um cabeçalho, antes da sincronização, depois de publicar um arquivo ou antes do manifesto. Isso ajuda a reproduzir estados. Porém, o simulador não representa automaticamente toda falha física possível. Ele modela um conjunto de interrupções e precisa dizer qual.
+Esmyke propõe pontos de interrupção para um ensaio futuro: depois do cabeçalho, antes da sincronização, depois do temporário, antes do manifesto. Essa **injeção determinística** permite reproduzir estados específicos do código. Fred motinha já quer chamar o plano de “teste contra qualquer desastre”. Velho Satanico devolve o nome ao tamanho do experimento: ele modela aquelas interrupções. Não representa, automaticamente, toda falha física possível.
 
 O exemplo seguinte é uma matriz didática de ensaios, não um relatório de execução.
 
@@ -46,7 +48,7 @@ ensaio C  interrupcao antes do manifesto publicado
 ensaio D  bit alterado em segmento selado
 ```
 
-Os ensaios têm expectativas diferentes. O primeiro examina cauda e operações reconhecidas. O segundo e o terceiro examinam autoridade de gerações e recuperação de publicação. O quarto examina preservação de evidência diante de corrupção histórica. Misturá-los em uma única contagem de recuperações verdes esconderia o comportamento que realmente interessa.
+Kleber Giordani lê a matriz sem somar as linhas num placar de luzes verdes. O primeiro caso examina cauda e operações reconhecidas. O segundo e o terceiro examinam gerações e publicação. O quarto examina como preservar evidência diante de corrupção histórica. Uma contagem única de reinícios bem-sucedidos esconderia exatamente a diferença que queremos verificar. O objetivo do exercício é que cada falha tenha uma expectativa antes de a equipe ver o resultado.
 
 ## Reconheça a cauda do segmento ativo
 
@@ -58,7 +60,7 @@ A figura coloca a distinção de estado no início do diagnóstico. Uma cauda at
 
 ![A recuperação distingue segmento ativo incompleto de segmento selado corrompido para preservar o histórico e a evidência. {w=90%}](imagens/cap08-fluxo.png)
 
-O caminho de corrupção selada precisa comunicar falha e preservar bytes para análise. Um arquivo que não abre pode representar um resultado mais seguro do que um arquivo truncado que abre sem avisos. Disponibilidade continua importante, mas não deve ser obtida fabricando uma nova história sem explicar a perda. A resposta operacional pode usar cópia verificada ou restaurar uma geração válida conforme procedimento.
+Velho Satanico se recusa a chamar de fracasso um serviço que para diante de história selada corrompida e preserva os bytes. Um arquivo que abre depois de cortar tudo até “ficar bom” pode ser bem pior para a investigação. A resposta operacional pode usar uma cópia verificada ou restaurar uma geração válida conforme procedimento. Disponibilidade precisa de recuperação; continuidade inventada não substitui a aprovação perdida de Gotardo.
 
 Também há casos ambíguos. Um fechamento completo com identificação esperada, mas checksum inválido, pode resultar de corrupção. A decisão segura examinada no código evita tratá-lo simplesmente como uma cauda ativa. Essa cautela mostra que recuperação não é apenas encontrar o último registro que parece válido. É interpretar o estado de publicação e preservar o que não pode ser classificado com segurança.
 
@@ -66,7 +68,7 @@ Também há casos ambíguos. Um fechamento completo com identificação esperada
 
 O teste `bitrot_nao_trunca.rs` documenta uma regressão importante. Uma versão de comportamento reparava segmentos antigos como se fossem ativos, cortava o arquivo no ponto de corrupção e podia recalcular uma raiz sobre os registros sobreviventes. O teste cria vários segmentos, altera um bit em um selado e espera que a abertura seja recusada sem redução do tamanho do arquivo.
 
-Essa fonte sustenta uma afirmação específica sobre o comportamento esperado e o caso coberto. Não sustenta a conclusão de que nenhuma corrupção possível pode causar perda em qualquer configuração. Um teste é um exemplo executável de um invariante. Sua presença no repositório também não equivale a termos executado a suíte nesta revisão. É importante separar leitura de teste e resultado de teste.
+O teste é uma fonte concreta, e Esmyke insiste no tamanho correto da conclusão. Ele descreve o comportamento esperado e o caso coberto; não demonstra que toda corrupção, em qualquer configuração, será inofensiva. Sua presença no repositório também não significa que executamos a suíte nesta revisão. Ler um teste, executá-lo e generalizar seu resultado são passos diferentes, cada um com a evidência correspondente.
 
 O mesmo arquivo contém um caso para manter recuperação de cauda ativa. A dupla cobertura é didática. Corrigir o tratamento de segmento selado não deveria quebrar o caso legítimo de interrupção no ativo. O contraste entre as expectativas mostra o requisito com mais precisão do que um slogan de recuperação automática para qualquer falha.
 
@@ -74,9 +76,9 @@ O repositório também possui testes de falha HRKL v6 e exemplos de escritores p
 
 ## Preserve o diagnóstico antes do reparo
 
-Quando um segmento selado está corrompido, a equipe precisa proteger o arquivo contra alterações acidentais. Pode copiar a representação sob procedimento controlado, calcular identidades e registrar localização. Precisa guardar mensagens de erro e estado do catálogo. Essas ações permitem comparar o arquivo problemático com cópias ou referências anteriores. O procedimento concreto depende do ambiente e do risco.
+Diante de um segmento selado corrompido, Kleber Giordani pergunta onde ficou a cópia de diagnóstico. A equipe deve proteger o arquivo de alterações acidentais, conservar sua representação sob procedimento controlado, calcular identidades e registrar localização, mensagens de erro e estado do catálogo. Esse material permitirá comparar o arquivo problemático com cópias ou referências anteriores. O procedimento concreto depende do ambiente e do risco.
 
-Um reparo que altera o único arquivo antes de preservar diagnóstico pode destruir informações sobre a causa. Uma restauração também deve indicar qual geração foi usada e quais registros ficaram indisponíveis. O histórico operacional da recuperação merece eventos próprios. Isso evita que uma consulta futura mostre continuidade aparente enquanto houve um intervalo de indisponibilidade ou substituição de representação.
+Uma restauração deve registrar qual geração foi usada e quais registros ficaram indisponíveis. A recuperação merece seu próprio histórico operacional. Sem ele, a consulta futura pode parecer contínua onde houve interrupção, perda ou troca de representação. Proteger o passado inclui contar o que aconteceu durante a tentativa de recuperá-lo.
 
 Para `P-2026-001`, a investigação deve conferir se protocolo, retificação, aprovação e decisão permanecem acessíveis sob suas identidades. Pode encontrar a retificação no segmento ativo reparado. Pode encontrar a aprovação num segmento selado que requer cópia verificada. Pode encontrar a projeção incompleta e reconstruí-la. Cada resultado aponta para um componente diferente e deve ser descrito separadamente.
 
@@ -86,25 +88,25 @@ Uma falha de integridade não informa automaticamente a intenção do causador. 
 
 Recuperar o log não garante que todos os índices estejam prontos. Uma projeção pode precisar reaplicar eventos. Outra pode abrir de um checkpoint anterior. O serviço deve definir quais consultas podem funcionar enquanto a reconstrução ocorre. Uma tela atual que mostra dados atrasados sem indicação pode induzir o agente a agir com informações incompletas.
 
-Podemos separar estados operacionais. Log aberto e verificado para determinado recorte. Projeção aplicada até uma fronteira. Escrita disponível sob uma política. Consulta vetorial em reconstrução. Essas condições são mais precisas do que uma única luz verde. Uma decisão sensível pode exigir uma combinação específica antes de prosseguir. Outra consulta pode tolerar atraso.
+Gotardo pede que a luz verde seja menos tímida com os detalhes. O log abriu e foi verificado para qual recorte? Até onde a projeção foi aplicada? A escrita está disponível sob qual política? A busca vetorial ainda reconstrói? Esses estados permitem decidir o que já pode funcionar. Uma consulta que tolera atraso não tem o mesmo requisito de uma decisão sensível do agente.
 
 A recuperação também deve verificar continuidade e referências. Se falta uma faixa do histórico, não podemos simplesmente reiniciar a projeção do ponto seguinte e afirmar reconstrução completa. Se um evento pai está numa faixa ausente, a relação fica limitada. Uma cópia de segurança pode preencher a lacuna, mas precisa ser verificada e publicada conforme o contrato. O problema de disponibilidade atravessa todas as camadas.
 
-O tempo de reinício deve ser medido com essas condições bem definidas. Abrir um processo em cinquenta milissegundos não equivale a disponibilizar todos os índices e verificar toda a história. Um benchmark pode medir abertura de catálogo, leitura de fechamento, recuperação do ativo ou reconstrução completa. Os números só são comparáveis quando descrevem a mesma tarefa.
+Fred motinha cronometra a abertura do processo e anuncia recuperação completa. Kleber Giordani ainda espera o índice. Podemos medir abertura de catálogo, leitura de fechamento, recuperação do ativo ou reconstrução integral; são tarefas distintas. Cinquenta milissegundos para uma delas não medem as outras. Um benchmark — ensaio de desempenho — só se torna comparável depois de dizer precisamente o trabalho cuja duração foi medida.
 
 ## Caso de falha no reparo de um segmento antigo
 
-Um operador encontra erro de leitura no segmento que contém a aprovação. Para fazer o servidor subir, corta o arquivo no último registro anterior ao erro e recalcula metadados. O processo abre. A projeção mostra o protocolo e a retificação, mas não a aprovação original. O novo conjunto pode ser internamente consistente e ainda representar perda histórica grave.
+No cenário de falha, o operador imaginado por Esmyke encontra erro no segmento da aprovação. Corta o arquivo antes do registro problemático e recalcula metadados. O processo volta a abrir. Fred motinha vê o serviço em pé; Gotardo procura a aprovação e não a encontra. O conjunto restante pode ser internamente consistente e ainda representar uma perda histórica grave. O exercício deixa claro por que “subiu” não encerra o diagnóstico.
 
 Essa ação não deve ser apresentada como recuperação transparente. Ela alterou o conjunto preservado e pode eliminar a evidência da divergência. O procedimento adequado começa por preservar o arquivo e recusar adoção silenciosa. Se uma restauração for necessária, precisa identificar origem, integridade e efeito sobre o histórico. Se não houver cópia suficiente, a lacuna deve permanecer explícita.
 
-O caso ilustra por que um teste que verifica apenas abertura do banco é insuficiente. Precisamos comparar registros reconhecidos, identidades e posições esperadas. Também precisamos verificar que falhas históricas não foram convertidas em novas raízes válidas sem aviso. Uma validação forte avalia o que sobreviveu e como o sistema descreveu o que não conseguiu preservar.
+Kleber Giordani avalia o ensaio pelo que sobreviveu, não só pelo que abriu. Compara operações reconhecidas, identidades e posições esperadas; verifica se a falha antiga não foi convertida sem aviso numa nova raiz válida. Se uma restauração é necessária, origem, integridade e lacunas precisam ser explícitas. O serviço recuperado deve permitir contar o que ocorreu, inclusive o que não foi possível preservar.
 
 Outro erro seria apagar a projeção como resposta a toda corrupção. Se o log está comprometido, reconstruir o índice não corrige a fonte. Se apenas o índice está comprometido, restaurar o log inteiro pode ser desnecessário e arriscado. O diagnóstico deve localizar a camada antes de escolher a intervenção.
 
 ## Exercício de expectativas de recuperação
 
-Um ensaio interrompe o processo enquanto grava a retificação no ativo. Outro altera um bit no segmento selado da aprovação. A equipe propõe truncar ambos no primeiro registro inválido e considera sucesso qualquer reinício que permita consultar o processo. Explique por que o critério é insuficiente e proponha expectativas mais precisas.
+Esmyke entrega dois cartões à equipe: no primeiro, a gravação da retificação para no ativo; no segundo, um bit da aprovação muda num segmento selado. Fred motinha sugere truncar ambos no primeiro registro inválido e aprovar qualquer reinício consultável. Você assume a revisão da proposta: por que esse critério é insuficiente, e qual expectativa deve acompanhar cada ensaio?
 
 **Resposta comentada.** O ativo pode conter uma cauda incompleta sob condições que permitem recuperação do prefixo. O selado representa história publicada e não deve ser cortado silenciosamente. O primeiro ensaio deve conferir operações reconhecidas e o comportamento da cauda. O segundo deve exigir detecção, preservação do arquivo e comunicação da falha. A consulta disponível não demonstra que os registros prometidos sobreviveram nem que a evidência foi mantida.
 

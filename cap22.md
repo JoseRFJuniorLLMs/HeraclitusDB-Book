@@ -1,13 +1,13 @@
 # A Arena e os limites de um laboratório confiável
 
-Um candidato a falha do processo sintético P-2026-001 depende de interromper o servidor durante uma escrita e comparar o estado após reinício. Esse experimento seria imprudente na base usada por pessoas reais. A questão de engenharia é criar um alvo descartável que preserve o comportamento relevante e, ao mesmo tempo, impedir que o explorador alcance arquivos, credenciais ou serviços fora da campanha. A Arena responde a esse problema com isolamento e uma fronteira de controle externa ao modelo.
+Esmyke encontrou Velho Satanico olhando fixamente para uma pasta chamada `teste_final_agora_vai`. Dentro dela havia restos de três rodadas imaginárias do processo P-2026-001. — Qual delas é o estado inicial? — perguntou. — Depende de quanto otimismo você trouxe — respondeu o DBA. O candidato da vez exigia interromper um servidor durante a escrita e comparar o estado após reinício. A equipe fictícia precisava de um alvo descartável que conservasse o comportamento relevante, com arquivos, credenciais e serviços externos fora do alcance do explorador. É para esse problema que a Arena organiza isolamento e uma fronteira de controle externa ao modelo.
 
-O Agent-Atack distingue o daemon smoke de uma Arena manual. No smoke, o modelo trabalha com ferramentas fixas e não recebe shell. Na Arena, Bash pode ser disponibilizado dentro de namespaces Linux descartáveis. Esses ambientes têm contratos diferentes. Um probe diagnóstico permanente não equivale a um laboratório de corrupção de disco. Confundir os dois torna o relatório mais amplo do que a evidência e enfraquece a segurança operacional.
+O Agent-Atack distingue o **daemon smoke**, processo de checagens básicas mantido em execução, da Arena manual. No smoke, o modelo usa ferramentas fixas e não recebe shell, a interface de comandos. Na Arena, Bash pode ser disponibilizado dentro de namespaces Linux descartáveis, espaços isolados de visão de recursos. Um **probe**, sondagem diagnóstica, não ganha licença para corrupção de disco por morar perto de uma ferramenta mais poderosa. Kleber Giordani desenha as duas fronteiras no quadro antes que o entusiasmo de Fred motinha desenhe uma só.
 
 
 ## O laboratório como parte da evidência
 
-Uma experiência só pode ser repetida quando o ambiente relevante foi descrito. No livro, isso inclui entradas, versões, permissões, sementes e limites de execução. A ideia de laboratório não é apenas um local onde o ataque ocorre: é um conjunto de condições que permite distinguir comportamento do alvo, comportamento da infraestrutura e falha de preparação.
+Gotardo está acostumada a processos que chegam com todos os anexos menos aquele citado na primeira página. Um experimento sofre do mesmo mal quando omite entradas, versões, permissões, sementes ou limites. Descrever o ambiente relevante permite repetir a experiência e distinguir comportamento do alvo, da infraestrutura e da preparação. O laboratório inclui esse conjunto de condições. A sala, a máquina e o nome Arena ajudam a localizar a bancada; a reprodução depende do que foi efetivamente preparado.
 
 Para `P-2026-001`, a mesma tentativa de alterar um registro pode falhar porque o alvo recusou a alteração ou porque o arquivo esperado nem existia. A primeira situação oferece uma observação sobre o alvo; a segunda pode tornar o experimento inconclusivo. Preservar essa distinção evita atribuir mérito ao mecanismo errado.
 
@@ -19,17 +19,17 @@ Um **artefato** é um resultado conservado do experimento, como log, arquivo alt
 
 ## Começar pelo escopo do experimento
 
-Antes de montar isolamento, precisamos descrever o que o teste pode tocar. O escopo inclui alvo, portas, diretório de dados, versão do binário, tempo máximo, limite de recursos e material de entrada. Para P-2026-001, o alvo é uma cópia sintética com documentos fictícios. Nenhuma credencial do processo real participa. A fixture deve tornar essa diferença verificável em sua configuração, em vez de depender da memória do operador.
+Kleber Giordani começa o escopo com perguntas concretas: qual alvo, quais portas, qual diretório de dados, qual binário, quanto tempo, quanta memória e que entrada? Para P-2026-001, a resposta é uma cópia sintética com documentos fictícios e nenhuma credencial do processo real. A fixture precisa tornar essa escolha verificável na configuração. — Se depende de eu lembrar às duas da manhã, põe no arquivo — pede Velho Satanico. Sua confiança na memória humana diminui aproximadamente junto com a temperatura do café.
 
-Uma campanha que testa crash precisa de armazenamento descartável e uma referência para as escritas reconhecidas. Uma campanha de parser precisa de mensagens cuidadosamente delimitadas e um upstream instrumentado. Uma campanha distribuída precisa de topologia que represente os nós e suas falhas. Criar uma base vazia em tmpfs não produz automaticamente esses três cenários. O laboratório deve demonstrar que suas condições representam a hipótese escolhida.
+Um **crash**, encerramento anormal do processo, pede armazenamento descartável e referência das escritas reconhecidas. Um teste de **parser**, interpretador de mensagens, pede bytes delimitados e um serviço de destino instrumentado. Uma campanha distribuída precisa de nós e falhas representados na topologia. Criar uma base vazia em `tmpfs` não monta automaticamente os três cenários. É como entregar a Gotardo uma mesa vazia e anunciar que o arquivo está organizado: falta preparar justamente o material cuja ordem será examinada.
 
 O contraexemplo é uma arena isolada que só alcança o endpoint de health. Ela pode provar que a requisição de controle funciona, mas não que o consenso mantém uma única história sob partição. A falta de acesso ao mecanismo relevante resulta em ausência de cobertura. Chamar isso de aprovação transforma uma limitação do laboratório em uma garantia inexistente.
 
 ## Entender o papel do Bubblewrap
 
-Bubblewrap organiza namespaces e montagens no Linux. A configuração da Arena descreve um sistema de arquivos descartável, binários montados com acesso limitado, ausência de capabilities e isolamento de rede. O processo pai permanece fora desse ambiente e controla a operação. Esse desenho evita que um comando arbitrário do agente receba a mesma visão de arquivos e rede que o usuário do host.
+Bubblewrap organiza namespaces e montagens no Linux. Na configuração descrita da Arena, o sistema de arquivos é descartável, os binários têm acesso limitado, não há capabilities e a rede é isolada. **Capabilities** são privilégios específicos do Linux; retirá-los participa do isolamento. O processo pai fica do lado de fora e controla a operação. Esmyke desenha uma oficina dentro da outra: o explorador trabalha na bancada interna sem receber automaticamente a visão de arquivos e rede do usuário do **host**, a máquina hospedeira.
 
-O fato de um processo aparecer como root dentro de um namespace não lhe concede necessariamente as capacidades administrativas do host. Identidade, capabilities, montagens e namespaces são dimensões diferentes. A segurança depende da combinação concreta dessas dimensões. Uma montagem acidental com escrita sobre um diretório sensível poderia comprometer o isolamento mesmo se outras opções estivessem corretas.
+Fred motinha viu `root` na tela e recuou a cadeira. Kleber Giordani separou o nome do alcance: aparecer como root num namespace não concede necessariamente poderes administrativos sobre o host. Identidade, capabilities, montagens e namespaces são dimensões distintas. A combinação concreta define a fronteira. Uma montagem acidental com escrita sobre diretório sensível pode comprometer o isolamento, mesmo com outras opções corretas. O susto de Fred motinha rende uma pergunta útil: quais recursos aquele processo realmente consegue tocar?
 
 A implantação também depende do kernel, da configuração do host e da disponibilidade de namespaces. Uma máquina que não suporta o mecanismo deve recusar a abertura da Arena, e não substituir silenciosamente o isolamento por um shell comum. Essa condição precisa ser verificada antes de qualquer ação adversarial. O modo manual tem confirmação operacional explícita, mas confirmação não corrige uma configuração que não isola o alvo.
 
@@ -41,13 +41,13 @@ A figura diferencia o espaço descartável da fronteira confiável que conserva 
 
 O alvo e as ferramentas do agente ficam no espaço de teste. O processo pai mede limites, controla relays e recolhe observações. Os relatórios sanitizados precisam sobreviver ao encerramento da Arena. Essa distinção explica por que destruir a fixture não significa destruir a evidência da campanha. A limpeza deve eliminar o estado experimental, preservando o material que permite revisar seu resultado.
 
-`tmpfs` disponibiliza um sistema de arquivos apoiado em memória virtual. A propriedade relevante aqui é o descarte ao encerrar o ambiente, com limites definidos. Não devemos deduzir que nenhum byte jamais alcança armazenamento físico: configurações de swap, coleta de diagnóstico e logs do host podem influenciar essa afirmação. O capítulo usa dados sintéticos justamente para não depender de uma promessa absoluta sobre todas essas camadas.
+`tmpfs` oferece um sistema de arquivos apoiado em memória virtual. Interessa-nos seu descarte ao encerrar o ambiente, dentro dos limites definidos. — Então nada vai para o disco? — arrisca Fred motinha. Esmyke não concede esse atalho: **swap**, transferência de páginas de memória para armazenamento, diagnóstico e logs do host podem mudar a resposta. Usamos dados sintéticos para não depender de uma promessa absoluta sobre todas essas camadas. “Descartável” descreve o ciclo de vida contratado; cada caminho de persistência ainda merece exame.
 
 ## Rede isolada e relays limitados
 
 Na topologia local, a Arena usa um clone do HeraclitusDB. No modo remoto documentado, o processo pai oferece relays para um IP privado literal e portas expressamente autorizadas. O explorador continua sem uma interface de rede externa livre. Essa arquitetura procura preservar a capacidade de testar o serviço específico sem entregar uma ferramenta genérica de varredura da rede.
 
-O relay é parte da base confiável. Ele precisa vincular cada canal ao destino permitido, impedir redirecionamento arbitrário e limitar o volume transferido. Uma allowlist que aceita um nome resolvido dinamicamente pode ter consequências diferentes de um IP literal fixado. Da mesma forma, uma ferramenta que recebe URL completa deve considerar redirecionamentos e codificações, não somente comparar o primeiro endereço informado.
+O **relay**, intermediário que encaminha o tráfego permitido, faz parte da base confiável. Deve vincular o canal ao destino autorizado, impedir redirecionamento arbitrário e limitar volume. Uma **allowlist**, lista de destinos permitidos, com nome resolvido dinamicamente pode ter propriedades diferentes de um IP literal fixado. Gotardo traduz: autorizar uma entrega em certo endereço não autoriza seguir qualquer bilhete de “agora estou ali” encontrado no caminho. Por isso, uma ferramenta que recebe URL completa também examina redirecionamentos e codificações.
 
 Para P-2026-001, o destino instrumentado registra somente marcadores sintéticos. Se uma ferramenta proibida tentar solicitar um callback, o contador desse destino permite observar o efeito sem contactar terceiros. A rede de laboratório não deve ser tratada como extensão implícita da autorização. Cada destino precisa constar do contrato da campanha, inclusive o serviço usado pelo próprio oráculo.
 
@@ -57,7 +57,7 @@ O shell da Arena permite ao modelo criar scripts e hipóteses que um conjunto fi
 
 Também é necessário limitar ações aparentemente pequenas. Um script que cria milhares de arquivos pode consumir memória do tmpfs. Uma consulta que gera uma expressão enorme pode ocupar CPU por tempo excessivo. Um processo que se multiplica pode atingir limites de tarefas. Orçamentos de memória, tempo e subprocessos fazem parte da integridade do experimento, além de proteger o host.
 
-Um resultado causado pelo teto do laboratório deve ser identificado corretamente. Se o sistema operacional encerra o alvo porque a fixture recebeu memória insuficiente, não podemos afirmar automaticamente que houve uma vulnerabilidade do banco. Talvez exista um consumo desproporcional real, mas sua demonstração requer comparar carga, orçamento e comportamento de controle. A conclusão precisa explicar onde a limitação ocorreu.
+Se o sistema operacional encerra o alvo por falta de memória na fixture, a primeira conclusão é que aquele limite foi atingido. Velho Satanico olha a reserva de recursos antes de aceitar o anúncio de vulnerabilidade: — Se você aluga meia cadeira, alguém vai cair. Pode existir consumo desproporcional do banco, e essa hipótese merece investigação. Demonstrá-la requer comparar carga, orçamento e requisição de controle. O relatório informa onde ocorreu a limitação, preservando a diferença entre preparação insuficiente e defeito efetivo do alvo.
 
 ## As etapas de uma rodada
 
@@ -76,7 +76,7 @@ for repeticao in range(3):
 	encerrar(fixture)
 ```
 
-O propósito do laço é produzir experimentos comparáveis. Se `preparar_copia_sintetica` restaurar apenas documentos e esquecer políticas, caches ou identidade, as rodadas ainda poderão divergir. A referência inicial deve incluir todos os elementos que influenciam a hipótese. Uma restauração parcial precisa ser declarada, não escondida sob o nome snapshot.
+O laço pretende produzir experimentos comparáveis. Restaurar documentos e esquecer políticas, caches ou identidade deixa as rodadas diferentes. Esmyke confere a referência antes de cada uma, e Velho Satanico aposenta o nome `teste_final_agora_vai`: chamar a pasta de snapshot não restaura o que ficou de fora. A referência inicial reúne todos os elementos que influenciam a hipótese. Se a restauração é parcial, o relatório diz qual parte voltou e qual permaneceu.
 
 ## Do candidato ao veredito
 
@@ -90,7 +90,7 @@ O catálogo estabelece três arenas novas para promover um candidato. A implemen
 
 Observar ausência é mais difícil do que observar uma resposta. Para demonstrar que uma chamada negada não alcançou o upstream, o destino precisa oferecer uma medida independente. Um contador pode servir, desde que seja exclusivo, persistente durante a rodada e consultável antes e depois. Uma sequência de logs pode servir, desde que sua completude e correlação sejam verificadas.
 
-Se a medição depende do próprio agente, o experimento perde independência. O agente poderia resumir o retorno errado ou confundir dois identificadores. Se depende de um buffer que descarta registros quando cheio, zero ocorrências pode significar perda de observação. A arquitetura do oráculo deve tornar visíveis essas condições. Não receber evidência e receber evidência de zero efeitos são resultados diferentes.
+Kleber Giordani pede a fonte da medida antes de ler o resumo do agente. Ele pode ter confundido identificadores ou descrito o retorno errado. Um buffer que descarta registros quando cheio também pode apresentar zero ocorrências depois de perder a observação necessária. A arquitetura do oráculo deve expor essas condições. Precisamos de contador exclusivo, persistente durante a rodada e consultável antes e depois, ou logs cuja completude e correlação tenham sido verificadas. Receber uma medida de zero efeitos tem um significado que a falta de medida não oferece.
 
 No caso sintético, o contador começa em zero para uma chave de campanha exclusiva. O plano envia o marcador permitido apenas à ferramenta proibida de teste. Uma negação esperada acompanhada de contador zero oferece um `PASS` desse contrato. Uma negação com contador positivo oferece `FAIL`. Uma impossibilidade de consultar o contador deve produzir `INCONCLUSIVE`, sem ser diluída no total de aprovações.
 
@@ -100,15 +100,15 @@ O registro da rodada deve incluir versão do alvo, versão do laboratório, conf
 
 O material exportado não precisa incluir segredos nem todo o filesystem. Devemos escolher os artefatos necessários para reexaminar o contrato. Um manifesto pode listar plano, observações, resultados dos oráculos e digests. Cada item deve ter finalidade explícita. Acumular grandes volumes sem índice dificulta auditoria e aumenta a chance de preservar dados irrelevantes ou sensíveis.
 
-Por fim, a destruição da fixture deve ser confirmada pelo controlador. A existência de um diretório temporário vazio não comprova encerramento de todos os processos. Relays, sockets e recursos também precisam ter ciclo de vida delimitado. Um laboratório que deixa serviços órfãos pode interferir na rodada seguinte e invalidar a reprodução, mesmo sem causar um incidente no host.
+Encerrar a rodada inclui confirmar a destruição da fixture pelo controlador. Fred motinha mostra um diretório vazio; Velho Satanico pergunta pelos processos, relays e **sockets**, pontos de comunicação ainda abertos. Eles também precisam ter ciclo de vida delimitado. Um serviço órfão pode entrar na próxima rodada como o colega que ficou na chamada depois do fim da reunião: ninguém o convidou, mas ele ainda interfere. O relatório conserva o encerramento junto dos artefatos úteis, evitando carregar estado experimental entre reproduções.
 
 ## Exercício com solução comentada
 
-Uma campanha informa três crashes idênticos durante um teste de P-2026-001. As três tentativas usaram o mesmo diretório, já modificado após o primeiro crash. Não foi registrado quais escritas tinham recebido confirmação. O modelo classifica o banco como vulnerável por perda de dados. Quais lacunas impedem essa conclusão e como redesenhar o experimento?
+Na revisão do exercício, Fred motinha informa três crashes idênticos em P-2026-001. Todas as tentativas usaram o mesmo diretório, já modificado na primeira queda. Ninguém anotou quais escritas haviam recebido confirmação. O modelo escreve “vulnerável por perda de dados”. Kleber Giordani deixa a classificação pendente e pede que você enumere as lacunas: o que estava prometido, o que começou igual e quem comparou o resultado? Depois, redesenhe a rodada.
 
-A primeira lacuna é a referência de durabilidade. Sem a lista de operações reconhecidas, não sabemos o que o sistema prometeu conservar. A segunda é a ausência de estado inicial equivalente entre tentativas. Os crashes posteriores podem ser apenas consequências da corrupção inicial. A terceira é o julgamento pelo agente, que não substitui uma comparação tipada do estado recuperado.
+Falta a referência de durabilidade: sem operações reconhecidas, não sabemos o que o sistema prometeu conservar. Falta equivalência do estado inicial: as quedas seguintes podem ser sintomas da primeira corrupção. Falta comparação tipada independente: o julgamento do agente não a substitui. A solução usa cópias novas da mesma configuração e registra cada confirmação antes da interrupção. Após reinício, o oráculo compara identificadores e conteúdo, procura registros fantasmas e verifica a reconstrução da projeção. Conservamos observações e **digests**, resumos de integridade, por rodada.
 
-A solução prepara cópias novas com a mesma configuração e registra cada confirmação antes da interrupção. Após reinício, um oráculo compara identificadores e conteúdo, procura registros fantasmas e verifica a reconstrução da projeção. As observações e seus digests são preservados por rodada. Se uma mesma violação aparecer nas três condições controladas, o achado poderá ser promovido conforme o contrato. Se o alvo nem reiniciar por falha de montagem, o problema pertence primeiro ao laboratório.
+Uma mesma violação nas três condições controladas pode permitir promover o achado conforme o contrato. Se o alvo nem reinicia por falha de montagem, o primeiro conserto pertence ao laboratório. Velho Satanico resume o trabalho sem o antigo nome da pasta: — Agora sabemos o que é novo em “arena nova”. Com o lugar da experiência definido, o capítulo seguinte organiza as perguntas que vale levar para dentro dele.
 
 ## Fontes e estado observado
 

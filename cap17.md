@@ -1,13 +1,13 @@
 # Da observação na borda ao fato recebido pelo servidor
 
-O sistema que protocola P-2026-001 escreve uma linha em um arquivo local. A linha informa a operação, mas não chega imediatamente ao servidor central. A máquina pode ficar sem rede, o arquivo pode ser rotacionado e o formato pode mudar depois de uma atualização. Antes de discutir índices e agentes, precisamos acompanhar como essa observação se torna um registro que pode ser enviado, reconhecido e auditado.
+Gotardo vê a confirmação na aplicação local e pergunta por que o escritório central ainda não sabe da retificação. Fred motinha sacode o cabo de rede com o cuidado que reserva a equipamentos que não entende. Esmyke abre o arquivo: a linha existe, mas não viajou. No cenário fictício de P-2026-001, a conexão pode cair, o arquivo pode ser rotacionado e o formato pode mudar. Antes de procurar o documento no índice, precisamos acompanhar como a observação vira um registro enviado, reconhecido e auditável.
 
-O Heraclitus-Forge atua nessa fronteira de ingestão. Ele possui formatos de borda, conectores, runner, quarentena e ponte para o HeraclitusDB. A fronteira é importante: um LSN de borda não deve ser confundido com o LSN do servidor. A observação local e sua confirmação central são acontecimentos relacionados, com identidades e condições de persistência próprias.
+O Heraclitus-Forge trabalha nessa entrada: formatos de borda, conectores, *runner* — o executor das regras —, quarentena e ponte para o HeraclitusDB. Velho Satanico chama a atenção para os dois recibos: um fato pode estar registrado localmente sem confirmação central. O LSN da borda e o LSN do servidor pertencem a histórias relacionadas, com identidades e persistência próprias. Usar o mesmo nome de marcador não torna os números intercambiáveis.
 
 
 ## A fronteira entre observar e registrar
 
-Uma anotação feita por um observador e uma entrada admitida no registro central ocupam lugares diferentes na história. Essa separação oferece uma maneira simples de compreender a ingestão: a origem declara algo, o transporte leva a declaração e o receptor decide se ela satisfaz seu contrato. Um sensor ou agente situado longe do servidor pode trabalhar com conexão intermitente e relógio diferente.
+Gotardo anota um atendimento no caderno enquanto o sistema está fora. A anotação existe, mas sua entrada no protocolo central ainda não ocorreu. A ingestão enfrenta a mesma separação: a origem declara, o transporte leva a declaração e o receptor verifica o contrato de admissão. Um sensor ou agente distante pode observar com conexão intermitente e outro relógio. A história precisa conservar essas etapas, em vez de comprimi-las numa palavra como enviado.
 
 Essa dificuldade motiva separar tempo da observação, tempo do recebimento e identidade da mensagem. Se o mesmo aviso chega duas vezes porque a conexão caiu, a história não deve concluir automaticamente que o acontecimento ocorreu duas vezes. A confirmação recebida pela origem também precisa dizer qual etapa foi concluída.
 
@@ -15,19 +15,19 @@ Essa dificuldade motiva separar tempo da observação, tempo do recebimento e id
 
 _Edge_, ou borda, designa componentes próximos da fonte de dados ou do ambiente de execução, conforme a arquitetura. Um **envelope** reúne conteúdo e metadados necessários ao transporte e à interpretação. **UUID**, _Universally Unique Identifier_, designa uma família de identificadores cujo objetivo é permitir identificação sem um contador central para todos os participantes; suas propriedades dependem da versão e da geração adotadas.
 
-**Idempotência** significa que repetir uma operação com a mesma identidade e condições definidas não acrescenta um efeito de negócio diferente. Não é simplesmente receber o mesmo texto. Duas retificações iguais podem ser atos legítimos distintos, enquanto duas entregas da mesma retificação podem ser retransmissões. Por isso, a identidade do acontecimento e a identidade da tentativa de entrega devem ser examinadas separadamente.
+**Idempotência** permite repetir uma operação com a mesma identidade e condições definidas sem acrescentar outro efeito de negócio. Gotardo sabe que duas vias do mesmo pedido não são dois pedidos; também sabe que duas solicitações iguais podem ser atos distintos. Comparar apenas o texto não distingue essas situações. Precisamos examinar identidade da ocorrência e identidade da tentativa de entrega. A rede pode repetir a viagem sem que o domínio deva repetir o acontecimento.
 
 ## Uma linha não chega pronta ao domínio
 
-Uma linha de log pode conter o nome de um usuário, a operação executada e um horário da máquina. Nenhum desses campos é necessariamente suficiente para identificar o titular ou provar a autorização da operação. O parser reconhece uma forma; a regra do conector atribui significado aos campos. Se a origem mudou a mensagem, uma correspondência parcial pode interpretar o dado incorretamente. Por isso precisamos de casos positivos, negativos e observações desconhecidas.
+Esmyke encontra nome de usuário, operação e horário na linha. Isso não basta, por si, para identificar o titular nem comprovar autorização. O *parser*, o analisador do formato, reconhece a estrutura; a regra do conector atribui significado aos campos. Kleber Giordani pede também casos negativos e desconhecidos. Se a aplicação mudou a mensagem, reconhecer metade do padrão pode produzir uma interpretação convincente e errada. A linha precisa passar por mais do que uma semelhança de palavras.
 
 No processo sintético, uma linha informa alteração do beneficiário. Ela pode representar uma tentativa, uma solicitação aceita ou uma alteração efetivamente concluída. O conector deve preservar essa diferença quando a fonte a oferece. Transformar qualquer ocorrência da palavra alteração em retificação concluída cria um fato mais forte do que a observação permite. Um formato canônico não corrige automaticamente uma interpretação exagerada.
 
-O Forge exige identidades de tenant, datasource e sensor no caminho de ingestão descrito. O tenant ajuda a delimitar o contexto; o datasource identifica a fonte lógica; o sensor identifica o coletor. O caminho físico do arquivo pode mudar durante rotação e não substitui uma identidade estável. Usar um valor adivinhado compromete tanto isolamento quanto explicação da origem.
+No caminho descrito, o Forge exige `tenant`, `datasource` e `sensor`. Esmyke traduz: contexto isolado, fonte lógica e coletor. O arquivo pode mudar de nome na rotação sem que a fonte lógica tenha mudado. Gotardo compara com trocar a caixa do protocolo sem trocar o setor responsável. Inventar um desses identificadores para preencher a configuração pode misturar contextos ou romper a explicação da origem. Precisamos de nomes estáveis com significado definido.
 
 ## A história de borda
 
-O formato HDB2 e os registros HFB2 aparecem na implementação local do Forge. Eles preservam fatos e metadados de integridade. CRC-32C ajuda a detectar determinadas corrupções físicas; hashes e assinaturas sustentam verificações criptográficas com outro propósito. Esses mecanismos não devem ser tratados como sinônimos. Uma soma de verificação rápida não oferece a mesma evidência de autenticidade que uma assinatura validada com uma chave confiável.
+Kleber Giordani examina HDB2 e HFB2, formatos locais do Forge que conservam fatos e metadados de integridade. CRC-32C é uma soma de verificação útil para detectar determinadas corrupções físicas. Hashes e assinaturas têm outros propósitos criptográficos. Fred motinha quer chamar tudo de selo. Kleber Giordani pede que o relatório diga qual pergunta cada mecanismo responde: detectar dano nos bytes e verificar uma assinatura com chave confiável são evidências diferentes.
 
 Também precisamos delimitar o que a evidência cobre. Se alguém altera o arquivo de origem antes de o coletor observá-lo, a proteção do registro de borda não recupera por si só o texto anterior. Ela protege a representação que foi capturada e autenticada conforme o contrato. A integridade da fonte exige controles adicionais, como permissões, monitoração e coleta suficientemente próxima da emissão.
 
@@ -35,23 +35,23 @@ A figura mostra a observação, a persistência local e a confirmação central 
 
 ![O fato passa por interpretação e persistência de borda antes de receber confirmação do servidor central. {w=90%}](imagens/cap17-fluxo.png)
 
-Observe o retorno da confirmação. A ponte precisa saber qual evento central corresponde ao fato enviado. Sem esse retorno estável, uma repetição pode criar um novo evento e tornar impossível distinguir falha de transporte de nova ocorrência.
+Na figura, Gotardo acompanha a seta de volta: qual evento central corresponde àquele fato enviado? A ponte precisa conservar uma resposta estável. Sem essa associação, reenviar pode parecer nova ocorrência, e um painel vazio vira suspeita genérica sobre a plataforma. A confirmação liga as etapas do percurso; não é só uma luz verde. Ela permite perguntar se o problema está no transporte, na admissão ou numa projeção que ainda não avançou.
 
 ## O contrato da ponte
 
 `INTEGRATION_CONTRACT.md`, consultado localmente em `D:/DEV/Heraclitus-Forge`, descreve versões de envelope, fato e API. A igualdade esperada entre versões faz parte da validação. O documento também descreve exportação de uma fotografia privada do arquivo de borda e dos sidecars, verificação de integridade e emissão de JSONL em ordem de LSN. Esses passos não podem ser substituídos por copiar bytes de um arquivo ativo sem considerar coerência.
 
-A ponte valida campos e atestado antes do envio. O contrato utiliza uma chave idempotente derivada de `source_id`, LSN de borda e `fact_id`. Essa identidade é diferente da chave tripartite interna que o livro discute em outros contextos. Cada fronteira precisa explicar sua própria identidade para que a pessoa leitora não suponha que qualquer hash serve para deduplicar todo o percurso.
+Antes do envio, a ponte valida campos e atestado. Sua chave idempotente deriva de `source_id`, LSN da borda e `fact_id`. Esmyke sublinha os três porque essa identidade difere da chave tripartite interna discutida em outros contextos. Velho Satanico recomenda não dar a qualquer hash o cargo de deduplicador universal. Cada fronteira precisa declarar o que identifica uma ocorrência, quais repetições reconhece e quais campos devem permanecer estáveis.
 
-O checkpoint central é avançado depois do ACK. Se o processo cair depois do ACK e antes do checkpoint, a repetição deve recuperar o evento original conforme o contrato. Esse intervalo é normal em uma entrega pelo menos uma vez. O objetivo é que repetir seja seguro, não fingir que a rede garante uma única tentativa.
+O *checkpoint* central, marco de retomada da ponte, avança depois do **ACK**, a confirmação de recebimento prevista no contrato. Se a ponte cair depois do ACK e antes de salvar o marco, voltará a encontrar o mesmo fato. A repetição deve recuperar o evento original. Isso faz parte de entrega pelo menos uma vez. — A rede não prometeu uma única tentativa; nós precisamos tornar a repetição segura — explica Esmyke.
 
 ## Identidade do produtor e identidade do titular
 
-O contrato local distingue `attrs.producer` de `agent_id`. O produtor identifica o Forge; `agent_id` participa da unidade de proteção por titular e utiliza HMAC de uma identidade apropriada. `session_id` também recebe pseudonimização no percurso descrito. Misturar esses campos pode agrupar dados de pessoas distintas sob uma chave errada ou expor identificadores sensíveis em uma superfície que deveria minimizá-los.
+Kleber Giordani pede que Fred motinha não preencha `agent_id` com o nome do produto só porque fica fácil de reconhecer. O contrato distingue `attrs.producer`, que identifica o Forge, de `agent_id`, ligado à proteção por titular e calculado com HMAC de uma identidade apropriada. HMAC é um código de autenticação baseado em hash e segredo compartilhado. `session_id` também recebe pseudonimização no caminho descrito. Misturar esses papéis pode juntar dados de pessoas diferentes sob proteção errada ou expor identificadores em claro onde deveriam estar minimizados.
 
 HMAC não equivale a anonimização universal. Quem controla o segredo e possui candidatos de identidade pode produzir associações conforme o desenho. O objetivo técnico é evitar transportar determinados valores em claro e manter uma chave de agrupamento controlada. A política organizacional precisa definir acesso, rotação e retenção do segredo. Destruir ou perder esse segredo também pode afetar correlação e reprodução.
 
-No P-2026-001, o nome do beneficiário não deve aparecer em logs de diagnóstico só para facilitar um teste. O caso sintético permite usar identidades fictícias e observar a correlação sem dados reais. Quando uma fonte real for integrada, amostras precisam ser minimizadas e protegidas. Não é necessário publicar conteúdo bruto para demonstrar o funcionamento do parser.
+Para investigar a correlação de P-2026-001, Gotardo utiliza identidades fictícias do exemplo. Não precisamos despejar o nome de uma pessoa em cada log de diagnóstico. Kleber Giordani pede amostras minimizadas e protegidas antes de integrar fontes reais. Um teste de parser pode demonstrar reconhecimento, falha e vínculo de identidade sem publicar conteúdo bruto. A explicação da origem precisa ser rastreável e compatível com o acesso autorizado.
 
 ## Uma entrada controlada
 
@@ -67,9 +67,9 @@ Fora de loopback, o contrato descreve exigência de CA TLS e recomenda o perfil 
 
 ## Exercício com solução comentada
 
-A ponte enviou a retificação de P-2026-001, recebeu ACK e caiu antes de salvar o checkpoint. Depois de reiniciar, encontra o mesmo fato de borda. O operador propõe modificar `fact_id` para evitar erro de duplicata. Explique por que essa proposta está errada e qual informação precisa permanecer estável.
+A ponte envia a retificação, recebe ACK e cai antes do checkpoint. Ao voltar, encontra o mesmo fato. Fred motinha sugere trocar `fact_id` para o reenvio passar sem reclamação. Velho Satanico pergunta se ele também mudaria o número do recibo para tornar o pagamento inédito. Explique o risco e quais componentes da identidade precisam permanecer coerentes.
 
-A repetição deve usar a mesma identidade lógica, para que o servidor reconheça a tentativa já aceita. Modificar `fact_id` altera a chave idempotente e pode transformar o reenvio em um novo evento. O checkpoint atrasado não muda a ocorrência original. Source, posição de borda e identidade do fato precisam continuar coerentes com o contrato.
+O fato continua sendo o mesmo: o checkpoint atrasado não criou outra ocorrência. A repetição deve conservar a identidade lógica para que o servidor reconheça a tentativa aceita. Trocar `fact_id` muda a chave idempotente e pode criar um evento novo. Origem, posição da borda e identidade do fato precisam respeitar o contrato. Recuperamos o ACK ou reenviamos com a mesma chave, conferimos o resultado e só então avançamos o marco.
 
 A solução é recuperar o ACK ou reenviar com a mesma chave, verificar o resultado deduplicado e só então avançar o checkpoint. A projeção administrativa precisa observar um único efeito da retificação. Se a segunda tentativa produzir outro evento, é necessário investigar a implementação da identidade e seus limites, em vez de esconder o problema criando identificadores novos.
 
@@ -81,13 +81,13 @@ O fato de borda acrescenta sua identidade e posição. O servidor central devolv
 
 ### Repetição não é nova ocorrência
 
-Uma fonte pode emitir duas linhas iguais porque a mesma ação foi repetida pelo usuário. A rede também pode reenviar a mesma linha capturada. Esses casos exigem identidades diferentes ou iguais conforme a ocorrência lógica. Deduplicar apenas pelo texto pode eliminar uma segunda tentativa legítima. Usar sempre um identificador aleatório pode transformar toda repetição de transporte em nova ocorrência.
+Gotardo solicita uma ação duas vezes; a fonte emite duas linhas iguais. Em outro ensaio, a rede entrega duas vezes a mesma linha capturada. Texto igual não torna esses casos equivalentes. Deduplicar só pelo conteúdo pode apagar uma segunda ocorrência legítima; usar sempre um identificador aleatório pode multiplicar uma retransmissão. A identidade precisa representar a ocorrência lógica antes de tentar resolver as repetições do transporte.
 
 O contrato da ponte usa identidade de origem, posição e fato para construir idempotência. A decisão não dispensa a verificação do que esses campos representam. Se o arquivo de borda for recriado e reutilizar posições sem conservar identidade de origem apropriada, colisões podem aparecer. A recuperação precisa preservar ou renovar identidades com um procedimento definido.
 
 ### A fotografia usada para exportação
 
-Ler um arquivo que continua crescendo exige coerência entre dados e sidecars. O contrato prevê uma fotografia privada e validação. O exportador precisa trabalhar com um conjunto que faça sentido como unidade, em vez de combinar o conteúdo de um instante com a âncora de outro. Essa preocupação também aparece em backups e análises que abrem dados ativos fora do processo que os escreve.
+Fred motinha copia o arquivo ativo e depois busca os *sidecars*, arquivos auxiliares que guardam metadados. Esmyke verifica se o conjunto corresponde ao mesmo estado. O contrato prevê uma fotografia privada e validação porque conteúdo de um instante e âncora de outro podem não formar uma unidade coerente. A exportação deve operar sobre um conjunto consistente. O mesmo raciocínio aparece em backups e leituras externas de dados que continuam sendo escritos.
 
 Uma exportação incompleta não deve avançar o checkpoint central como se todos os fatos tivessem sido aceitos. A ponte precisa acompanhar a confirmação de cada etapa do lote conforme seu contrato. Quando um erro ocorre, o diagnóstico deve indicar o último fato confirmado e o próximo pendente. Essa informação é mais acionável do que uma mensagem genérica de falha de integração.
 
@@ -107,7 +107,7 @@ Isso não diminui a utilidade da integridade. Ela permite detectar determinadas 
 
 O aceite de uma fonte deve incluir amostras que representam sucesso, falha, truncamento e formato desconhecido. Também precisa verificar repetição após perda de ACK e persistência de checkpoint. Uma amostra exclusivamente feliz demonstra apenas reconhecimento de um caso. O contrato administrativo do processo exige que tentativa, conclusão e recusa continuem distintos.
 
-Depois da homologação, a observação de quarentena ajuda a detectar mudança da fonte. Crescimento inesperado de observações desconhecidas pode indicar atualização ou falha. A equipe deve revisar esse sinal e preservar amostras protegidas para investigação. A ingestão confiável é um processo contínuo de interpretação e confirmação, com evidência sobre cada fronteira, e não uma assinatura aplicada uma única vez no início.
+Gotardo volta a acompanhar a fonte depois da homologação. Um aumento de observações desconhecidas pode indicar mudança de formato ou falha; a quarentena ajuda a percebê-lo e a guardar amostras protegidas para investigação. A ingestão confiável exige continuar verificando interpretação e confirmação em cada fronteira. Fred motinha finalmente guarda o cabo de rede: sacudi-lo não explicava qual linha foi capturada, qual fato foi persistido nem qual evento o servidor aceitou.
 
 ## Fontes e limites da implementação
 

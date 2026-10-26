@@ -1,8 +1,16 @@
 # Registre dependências sem confundir declaração e causa
 
-A recomendação do agente para `P-2026-001` diz que a continuidade pode ser aprovada. O histórico contém protocolo, retificação de beneficiário e aprovação humana. O auditor quer saber quais desses registros alimentaram a recomendação. Ordenar acontecimentos por horário não responde. Dois atos próximos podem ser independentes. Um documento antigo pode ser decisivo. Uma entrada pode ter sido consultada sem aparecer no texto final.
+Fred motinha desenhou tantas setas no quadro que `P-2026-001` parecia ligado até ao pedido de manutenção do projetor. Kleber Giordani escolheu uma delas:
 
-Uma relação explícita entre eventos ajuda a tornar essa dependência investigável. O evento da recomendação pode referenciar os episódios que o sistema declarou usar como entradas. No HeraclitusDB, `Episode` possui um vetor `parents`, e o índice de grafo deriva adjacências dessas referências. Essa estrutura permite percorrer o histórico de proveniência. Entretanto, uma referência preservada continua sendo uma declaração produzida por uma integração. Sua completude e correção exigem controles adicionais.
+— Esta seta quer dizer o quê?
+
+— Que tem relação.
+
+— Qual relação?
+
+O agente havia recomendado continuidade. Protocolo, retificação e aprovação estavam no histórico, mas quais deles haviam alimentado a recomendação? “Tem relação” não respondia. Dois acontecimentos podiam estar próximos no tempo; um documento antigo podia ter sido decisivo; uma entrada podia ter sido lida sem aparecer na resposta final. Esmyke apagou uma seta e começou pela legenda.
+
+A recomendação pode referenciar os episódios declarados como entradas. No HeraclitusDB, `Episode` oferece o vetor `parents`, literalmente “pais”, e o índice de grafo deriva adjacências dessas referências. Isso permite percorrer uma história de proveniência. Gotardo não deixa o parentesco enganar a leitura: são vínculos técnicos declarados por uma integração. Precisamos de controles adicionais para avaliar se estão corretos e completos.
 
 Este capítulo evita a frase causalidade provada pelo grafo. O grafo registra relações cuja semântica precisa ser definida. Elas podem representar entrada usada, resposta a mensagem, correção ou autorização. Um mesmo campo de pais pode carregar dependências diferentes conforme o contrato. Para interpretar corretamente uma cadeia, precisamos conhecer esse contrato e as condições em que as referências foram capturadas.
 
@@ -11,11 +19,11 @@ Este capítulo evita a frase causalidade provada pelo grafo. O grafo registra re
 
 David Hume, que viveu de 1711 a 1776, foi um filósofo e historiador escocês associado ao empirismo, tradição que enfatiza a experiência no conhecimento. Sua importância para este tema está na investigação da inferência causal e do problema da indução: observar regularidades não fornece, por si só, uma demonstração de que elas continuarão ou de que uma conexão necessária foi estabelecida. [Referência histórica — Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/hume/), acesso em 1 out. 2026.
 
-Essa discussão ajuda a evitar uma confusão no software. Ver uma aprovação antes de uma recomendação não demonstra que a aprovação foi sua entrada. Um vínculo explícito pode registrar a dependência declarada pelo executor. Ainda precisamos verificar se a declaração corresponde ao caminho realmente executado. A reflexão filosófica orienta a pergunta, enquanto rastros e contratos oferecem a evidência técnica.
+Hume não precisa receber um login para nos ajudar a desconfiar de uma conclusão apressada. Ver aprovação antes de recomendação não demonstra que uma foi entrada da outra. O vínculo explícito registra a dependência declarada pelo executor; depois precisamos confrontá-la com o caminho efetivamente executado. A pergunta filosófica evita o salto. Rastros e contratos fornecem a evidência técnica.
 
 ## Arestas, DAG e dependência declarada
 
-Um **nó** representa uma entidade ou acontecimento em um grafo. Uma **aresta** representa uma relação; ela deve possuir significado definido. **DAG** abrevia _Directed Acyclic Graph_, ou grafo dirigido acíclico: as relações têm direção e não formam um percurso que retorna ao ponto inicial seguindo essa direção. A expressão **pai** de um evento indica uma referência anterior conforme o modelo adotado, sem atribuir automaticamente causalidade material.
+Esmyke reduz o desenho a **nós**, os acontecimentos ou entidades, e **arestas**, suas relações com significado definido. Se as relações têm direção e não formam um caminho que volta ao ponto inicial seguindo essa direção, temos um **DAG**, _Directed Acyclic Graph_, ou grafo dirigido acíclico. Um pai é uma referência antecedente conforme o modelo, não um atestado de causa material. O desenho fica menos parecido com uma teia e mais parecido com uma pergunta que alguém pode responder.
 
 Uma aresta entre recomendação e aprovação pode significar recebeu como entrada, citou no texto ou foi registrado depois. São três relações diferentes. Escolher uma legenda clara e preservar a identidade das entradas permite examinar a primeira. O desenho de uma seta, sozinho, não decide qual relação existiu.
 
@@ -23,7 +31,7 @@ Uma aresta entre recomendação e aprovação pode significar recebeu como entra
 
 Proximidade temporal diz que dois acontecimentos têm horários próximos ou posições próximas. Similaridade diz que seus conteúdos parecem relacionados sob uma métrica. Dependência declarada diz que um produtor registrou uma referência entre eles. Essas três relações podem coincidir, mas uma não implica automaticamente a outra. Um documento semelhante pode ajudar uma busca sem ter sido usado na decisão concreta.
 
-No processo sintético, o protocolo e a retificação compartilham o identificador do processo. A aprovação pode ter sido produzida a partir do protocolo original. A recomendação posterior pode usar tanto a aprovação quanto a retificação. A sequência no log permite localizar os atos. As referências de entrada explicam a estrutura declarada da decisão. Uma busca semântica pode encontrar outros processos, que não são seus ancestrais administrativos.
+Gotardo coloca o protocolo com Pessoa A de um lado e a retificação para Pessoa B de outro. Os dois compartilham o processo; a aprovação pode ter usado só o protocolo original; a recomendação posterior pode ter usado ambas as entradas. O log localiza a sequência de admissão. As referências explicam a estrutura declarada da decisão. Já um documento parecido, encontrado em outro processo, pode ajudar na busca sem virar ancestral administrativo do nosso. Ser vizinho no índice não dá direito a entrar na família do grafo.
 
 Essa separação também protege investigações de conclusões indevidas. Um acesso administrativo seguido de um vazamento não prova que o acesso causou o vazamento. Uma referência explícita melhora a evidência sobre o caminho informado pelo sistema, mas pode estar incompleta ou incorreta. O investigador precisa comparar identidades, registros de execução, políticas e fontes. O armazenamento preserva o material; a análise determina o alcance das conclusões.
 
@@ -35,13 +43,13 @@ semelhante_a(DocumentoAtual, DocumentoDeOutroProcesso)
 entrada_de(Retificacao, DecisaoDoAgente)
 ```
 
-Somente a terceira descrição pretende representar uso como entrada. Mesmo ela depende do produtor que capturou a relação. Se o agente consultou informação fora do caminho instrumentado, o grafo pode omitir uma entrada relevante. Um sistema com pais explícitos precisa controlar canais de acesso ou registrar suas limitações para não parecer uma explicação completa quando cobre apenas parte da execução.
+A terceira descrição diz que a retificação foi entrada da decisão. É a relação que queremos investigar, mas sua força depende de como foi capturada. Kleber Giordani pergunta se o agente podia buscar documentos por uma ferramenta fora do caminho instrumentado. Se podia, o grafo talvez não registre tudo. Precisamos controlar esses canais ou declarar o limite da coleta. Setas explícitas são úteis; setas completas exigem um trabalho adicional.
 
 ## Defina a direção das relações
 
 O vetor de pais do filho contém identificadores dos eventos que ele referencia como antecedentes. Assim, a recomendação aponta para a retificação e para a aprovação. O índice pode manter mapas em ambas as direções para facilitar consulta. Em `GraphIndex`, uma estrutura representa pai para filhos e outra filho para pais. As direções precisam ser mantidas claras em texto, figura e código.
 
-Uma consulta de ancestrais parte da decisão e percorre pais. Uma consulta de descendentes parte da retificação e encontra atos que a referenciaram. A primeira ajuda a explicar uma decisão. A segunda ajuda a avaliar impacto de uma correção. Confundir essas direções pode produzir um relatório que apresenta resultados como se fossem entradas ou entradas como se fossem efeitos.
+Kleber Giordani parte da decisão para os pais: quer explicar quais entradas a sustentaram. Gotardo parte da retificação para os filhos: quer saber quais atos podem ser afetados pela correção. A primeira consulta percorre **ancestrais**; a segunda, **descendentes**. Fred motinha havia invertido as setas para “ficar mais bonito”. Esmyke as devolve à direção correta antes que o relatório apresente uma consequência como se fosse sua própria entrada.
 
 O exemplo seguinte apresenta pais de uma decisão em um contrato didático. Os rótulos simplificados substituem IDs reais apenas para facilitar a leitura.
 
@@ -54,7 +62,7 @@ O exemplo seguinte apresenta pais de uma decisão em um contrato didático. Os r
 
 Esse campo informa referências, mas não mostra a função de cada entrada. A retificação pode ser um dado de conteúdo, enquanto a aprovação pode ser uma condição de autorização. Se essa distinção for relevante, o contrato de domínio precisa descrevê-la. Uma aplicação pode manter atributos específicos ou um acontecimento complementar. Não devemos supor que a lista genérica de pais contenha toda a semântica.
 
-Um vetor vazio também exige interpretação. Pode significar acontecimento inicial sem antecedentes conhecidos. Pode significar integração que não capturou relações. Pode indicar fonte externa cujo histórico não foi importado. O modelo deve distinguir esses casos quando a análise depender da completude. Vazio não deve ser automaticamente tratado como prova de autonomia causal.
+O agente entrega `parents` vazio. Fred motinha interpreta como decisão independente. Kleber Giordani oferece outras hipóteses: a integração não capturou relações; a fonte era externa; o acontecimento é inicial e não tem antecedentes conhecidos. O mesmo vazio pode esconder casos diferentes. Quando a completude importa, o contrato precisa distingui-los. Ausência de referências registradas não comprova ausência de entradas.
 
 ## Percorra o grafo com limites conhecidos
 
@@ -64,7 +72,7 @@ A figura usa o processo sintético para mostrar como uma decisão pode depender 
 
 ![A decisão do agente referencia a retificação e a aprovação, que mantêm suas próprias relações com o protocolo. {w=90%}](imagens/cap07-fluxo.png)
 
-A bifurcação da figura evita reduzir a história a uma fila. O log tem uma ordem de admissão, mas o grafo pode conter múltiplos antecedentes. Uma decisão pode combinar documento, política e autorização. A linearidade física de armazenamento não elimina essas relações. Ao mesmo tempo, acrescentar setas não garante que todos os antecedentes estejam disponíveis ou verificados.
+A bifurcação interessa a Gotardo: o processo nunca foi uma fila de uma folha só. Uma decisão pode combinar documento, política e autorização. O log mantém uma ordem de admissão, e o grafo preserva múltiplos antecedentes declarados. Essa combinação torna a história mais expressiva. Também deixa visível o trabalho de conferir se os antecedentes existem, estão disponíveis e foram capturados corretamente. O desenho não faz essa conferência em nosso lugar.
 
 Uma cadeia mínima pode ser útil para apresentação, mas pode omitir entradas secundárias importantes. Um relatório completo pode ser extenso. A aplicação deve escolher o recorte conforme a pergunta e indicar os critérios. Se busca apenas o caminho de uma retificação até a recomendação, não deve apresentar o resultado como o universo de informações consumidas pelo agente.
 
@@ -72,17 +80,17 @@ Uma cadeia mínima pode ser útil para apresentação, mas pode omitir entradas 
 
 Para tratar um grafo como acíclico, precisamos de regras que evitem ciclos ou de validação apropriada. Referências a eventos anteriores já admitidos podem ajudar nesse objetivo dentro de um histórico, mas o contrato real precisa ser examinado. Importações, referências pendentes e múltiplas bases acrescentam condições. A presença de `parents` em um tipo não prova que qualquer entrada do servidor tenha validação global completa de um DAG.
 
-O manuscrito original citava erros e mecanismos de rejeição de paradoxos sem demonstrar a implementação. Nesta edição, não atribuiremos esses nomes ao motor. Podemos descrever requisitos desejáveis de admissão, mas precisamos marcá-los como proposta quando não encontramos seu caminho real. Isso evita confundir uma propriedade do modelo com uma verificação efetivamente aplicada em toda execução.
+A presença do campo de pais não demonstra um mecanismo global de rejeição de ciclos ou de todo paradoxo possível. Requisitos de admissão são úteis, mas devem aparecer como propostas quando seu caminho real não foi localizado. A propriedade desejada do modelo precisa ser distinguida da verificação que o servidor efetivamente aplica. Um nome convincente de erro também não substitui esse exame.
 
 Uma política útil examina se o alvo existe, se pertence ao contexto autorizado e se a referência é coerente com o domínio. Outra permite alvo externo com identidade e origem explícitas. Outra admite uma referência pendente e impede certas decisões até sua resolução. As escolhas dependem do sistema. O importante é não apresentar uma referência não resolvida com a mesma certeza de uma referência conferida.
 
-Pais antigos também não são automaticamente suspeitos. A recomendação pode depender legitimamente de um protocolo produzido meses antes. Um limiar de distância temporal pode servir para triagem, mas não prova ataque. A classificação deve considerar tipo de relação, motivo e contexto. Uma regra que rejeita toda dependência distante poderia impedir justamente a preservação de processos longos que o sistema pretende apoiar.
+Fred motinha acha suspeita uma referência de meses atrás. Gotardo reconhece o documento: processos longos usam atos antigos o tempo todo. Um limite temporal pode orientar triagem, mas não prova ataque. Precisamos considerar tipo de relação, motivo e contexto. Rejeitar toda dependência distante apagaria da operação justamente a memória de que ela precisa.
 
 ## Registre a fronteira real de leitura do agente
 
 O agente pode receber uma lista de documentos selecionada por recuperação. Registrar apenas a pergunta e a resposta deixa a investigação incompleta. Registrar os IDs dos documentos ajuda, mas ainda precisamos das versões exatas. Registrar uma fronteira de projeção ajuda a saber o que estava disponível. Registrar a seleção ajuda a saber o que foi consumido. São informações complementares.
 
-Também precisamos identificar transformações. Um documento pode ser resumido antes de chegar ao modelo. O resumo pode omitir um trecho relevante. Se a decisão referencia somente o documento original, o relatório pode sugerir que o agente leu integralmente algo que recebeu apenas em resumo. O contrato deve preservar a versão da transformação ou o conteúdo apresentado quando isso for necessário para explicar a decisão.
+Esmyke descobre que o agente recebeu um resumo do documento, não o texto integral. Referenciar só o original faria o relatório parecer mais completo do que a leitura real. O resumo pode ter omitido o trecho decisivo. Quando isso importa para explicar a decisão, preservamos a versão da transformação ou o conteúdo apresentado ao modelo. Kleber Giordani quer saber o que chegou ao agente, não o que poderia ter chegado num mundo com mais contexto disponível.
 
 O mesmo vale para uma política. A aprovação pode ter sido permitida pela versão dois de uma regra. Depois, a organização publica a versão três. A decisão histórica deve continuar ligada à regra efetivamente aplicada. Reexecutar a versão atual e obter resultado diferente não prova adulteração do passado. Demonstra que a política mudou, o que pode ser esperado e precisa ser registrado.
 
@@ -90,9 +98,9 @@ Em um fluxo sensível, uma fronteira de execução pode impedir que o agente uti
 
 ## Analise completude como um requisito próprio
 
-Integridade de um conjunto não significa completude. Um arquivo pode ser íntegro e conter apenas parte dos acontecimentos. Uma prova pode mostrar que a retificação pertence a um segmento sem mostrar que todas as entradas da decisão foram capturadas. Uma exportação pode selecionar registros corretos e omitir outros relevantes. Por isso, completude precisa de mecanismos e critérios próprios.
+Fred motinha organiza três registros íntegros e anuncia uma história completa. Kleber Giordani tira da pasta uma folha que não entrou na seleção. Todos os arquivos entregues podem estar corretos e ainda faltar uma parte relevante. **Integridade** confere a representação em relação à referência; **completude** pergunta se o universo esperado foi coberto. Uma prova de inclusão da retificação não demonstra que todas as entradas da decisão foram capturadas. São perguntas diferentes, mesmo quando aparecem no mesmo relatório.
 
-Uma integração pode usar posições de origem para detectar lacunas. Pode registrar contagens e recibos. Pode comparar operações do sistema operacional com eventos publicados. Pode acompanhar referências não resolvidas. Esses mecanismos ajudam a avaliar cobertura, mas não substituem uma definição do universo esperado. Não podemos provar que nada falta sem dizer de qual fonte e de qual intervalo estamos falando.
+Fred motinha sugere comparar posições da origem para detectar lacunas e acompanhar contagens, recibos e referências não resolvidas. São mecanismos úteis de cobertura, desde que saibamos o universo esperado: qual fonte e qual intervalo estão sob análise? Não podemos dizer “nada falta” sem definir o conjunto do qual algo poderia estar faltando. Essa definição dá trabalho e torna o relatório verificável.
 
 Para `P-2026-001`, o universo pode ser todos os atos administrativos registrados pelo sistema de origem entre protocolo e decisão. Outra investigação pode incluir acessos e documentos externos. Os dois escopos têm custos diferentes. O relatório deve indicar qual foi capturado. Um diagrama com aparência completa não deve ocultar que certos canais ficaram fora da coleta.
 
@@ -100,17 +108,17 @@ Essa disciplina permite expressar resultados honestamente. Podemos afirmar que a
 
 ## Caso de falha com um pai ausente
 
-O evento da recomendação referencia a retificação e um documento complementar. A retificação está no log. O documento complementar foi registrado em outra base, mas sua identidade foi copiada sem contexto. O índice local não encontra o alvo. Uma interface desenha a seta e exibe o nome informado pelo agente. Um auditor interpreta a figura como cadeia integralmente verificada.
+Na falha do pai ausente, o evento aponta para a retificação e para um documento complementar de outra base. A identidade do documento foi copiada sem contexto. O índice local não encontra o alvo, mas a interface desenha uma seta firme, com um nome convincente. Fred motinha apresenta o quadro; Kleber Giordani pede para abrir o documento. A demonstração para ali. A seta representou uma referência declarada como se fosse uma dependência integralmente verificada.
 
 O erro está na apresentação e no contrato da referência. A seta deveria distinguir alvo resolvido e alvo pendente ou externo. O relatório deveria informar que a identidade não foi encontrada no recorte local. A investigação pode buscar a origem externa e conferir sua representação. Até lá, não deve afirmar que a dependência foi completamente comprovada.
 
-Apagar a referência para deixar o grafo limpo seria outro erro. A ausência faz parte da informação relevante. O sistema pode registrar uma resolução posterior, uma correção de identificador ou uma declaração de indisponibilidade. Preservar o problema permite explicar por que a reconstrução era limitada em determinado momento e como a equipe o tratou.
+Gotardo pede que a referência continue visível, com seu estado correto: externa, pendente ou não resolvida conforme o caso. Apagá-la para deixar o grafo limpo eliminaria uma informação importante sobre o limite da reconstrução. Mais tarde podemos registrar a resolução, corrigir o identificador ou declarar indisponibilidade. A história deve explicar o problema e seu tratamento, não apenas oferecer um desenho mais agradável.
 
 Um segundo caso ocorre quando um pai existe, mas pertence a outro processo. A existência do ID não garante pertinência. A validação precisa considerar o domínio e as permissões. Um agente pode ter selecionado documento semelhante, porém inadequado. O grafo ajuda a localizar a escolha, mas a avaliação de pertinência exige regra e conteúdo.
 
 ## Exercício de conclusões proporcionais
 
-A decisão do agente referencia a aprovação e a retificação. Uma consulta de ancestrais com profundidade um encontra ambos. A retificação referencia o protocolo, que não aparece no resultado. O sistema preserva hashes dos três registros. Quais conclusões podem ser tomadas e qual informação deve acompanhar o relatório?
+No exercício, Kleber Giordani pede ancestrais da decisão com profundidade um. A consulta encontra aprovação e retificação. O protocolo é pai da retificação e fica fora desse recorte. Há hashes preservados para os três registros. Fred motinha prepara a frase “o protocolo não participou”. Antes que ele a envie, explique o que a consulta demonstra e quais informações devem acompanhar o relatório.
 
 **Resposta comentada.** A consulta mostra os pais diretos declarados da decisão dentro do limite escolhido. A ausência do protocolo não significa ausência de relação; ele está além da profundidade consultada. Os hashes ajudam a conferir identidades sob referências confiáveis, mas não provam que as relações sejam completas ou que a decisão esteja correta. O relatório deve indicar profundidade, escopo, referências não resolvidas e semântica das relações.
 

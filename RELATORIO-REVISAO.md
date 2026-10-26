@@ -1,5 +1,7 @@
 # Relatório da revisão ampliada
 
+> Histórico da ampliação de 1 out. 2026. A revisão narrativa posterior, de 26 out. 2026, está em `REVISAO-DE-VOZ-HUMANA.md`; as contagens e validações atuais estão em `VALIDACAO-EDICOES.md`.
+
 Data de referência — 1 out. 2026.
 
 O manuscrito passou de 31 capítulos e 18,371 palavras para 32 capítulos e 77,776 palavras, contadas por separação de espaços nos arquivos `cap*.md`, incluindo exemplos e referências. A menor contagem final é 2,271 palavras. As contagens não incluem o prefácio nem auxiliares editoriais.

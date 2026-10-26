@@ -1,8 +1,8 @@
 # Consistência que pode ser explicada e verificada
 
-O protocolo do processo sintético P-2026-001 já foi registrado quando duas unidades recebem instruções diferentes. Uma solicita a retificação do beneficiário. A outra aprova o pagamento com o cadastro anterior. Se cada unidade confirmar sua operação sem consultar as demais, será necessário escolher posteriormente qual decisão prevalece. Essa escolha pode apagar uma intenção legítima ou produzir uma aprovação sem os requisitos necessários. O problema aparece antes de qualquer discussão sobre velocidade. Precisamos saber em qual ordem as operações foram aceitas e quais informações sustentaram cada resposta.
+Fred motinha levou cinco canecas para a reunião e anunciou que a equipe tinha quorum. Velho Satanico, o DBA, contou as pessoas e apontou para a cadeira vazia: — Caneca não vota. O bom humor acabou quando Gotardo, a servidora do protocolo, abriu duas telas do laboratório fictício. Uma unidade pedia a retificação do beneficiário de P-2026-001; outra aprovava o pagamento com o cadastro anterior. Se cada lado confirmasse sozinho, alguém teria de escolher depois qual decisão prevaleceria. Antes de disputar velocidade, precisávamos saber em qual ordem as operações haviam sido aceitas e que informação sustentava cada resposta.
 
-A consistência é um contrato observável. A aplicação precisa distinguir uma solicitação recebida, uma entrada replicada, uma entrada confirmada pelo consenso e uma projeção que já aplicou essa entrada. Chamar todos esses momentos de gravação esconde diferenças que reaparecem durante uma pane. Neste capítulo, vamos acompanhar o caminho entre a requisição e a leitura, sem assumir que um único marcador representa todas as etapas.
+Esmyke, a engenheira, escreveu quatro verbos no quadro: receber, replicar, confirmar e projetar. Gotardo reconheceu a diferença: receber uma solicitação no balcão não a torna aprovada. No banco, uma entrada pode ter chegado, ter sido copiada para outra réplica, ter obtido confirmação do consenso ou já estar aplicada na projeção da tela. Chamar tudo de gravação economiza palavras na reunião e cobra juros no plantão. Vamos acompanhar cada etapa com o marcador que lhe pertence.
 
 
 ## Raft e a busca por um consenso compreensível
@@ -15,25 +15,25 @@ Essa referência explica uma tradição técnica; não estabelece que o Heraclit
 
 Uma **réplica** conserva uma representação de dados em outro componente. **Consistência** descreve relações permitidas entre operações e respostas, e precisa de um modelo explícito. **Consistência eventual** admite divergência temporária e prevê convergência sob condições declaradas. **Linearizabilidade** exige que operações pareçam ocorrer em uma ordem única compatível com sua ordem observável em tempo real.
 
-Um **quorum** é um conjunto de participantes cujo tamanho e composição permitem tomar uma decisão segundo um protocolo. Uma **máquina de estados replicada** mantém cópias de um estado aplicando operações acordadas. No processo sintético, duas telas mostrando beneficiários diferentes podem indicar uma projeção atrasada, uma falha ou um comportamento permitido pelo contrato. Só chamar ambas de réplicas não responde qual dessas situações ocorreu.
+Um **quorum** é o conjunto de participantes cujo tamanho e composição permitem decidir segundo o protocolo. No Raft, importa alcançar a maioria apropriada; reunir máquinas numa lista não basta. Uma **máquina de estados replicada** aplica as operações acordadas para manter cópias de estado. Gotardo voltou às telas: — Então duas telas diferentes podem ser atraso, falha ou algo permitido? Podem. Precisamos do contrato e dos progressos observados para distinguir essas situações.
 
 ## Quando a rede separa as unidades
 
-Considere cinco participantes de um grupo de consenso. Uma maioria simples contém três participantes. Se a rede formar grupos de três e dois, a parte majoritária pode continuar conforme as condições do protocolo, enquanto a parte minoritária não consegue confirmar novas entradas. Isso não significa que todo pedido receberá um erro instantâneo e com um nome específico. O cliente pode observar redirecionamento, tentativa de eleição, indisponibilidade ou timeout. O contrato relevante é não informar sucesso como se uma confirmação tivesse ocorrido quando ela não ocorreu.
+Esmyke desenhou cinco participantes e cortou a rede em grupos de três e dois. A maioria simples tem três. Sob as condições do protocolo, esse lado pode continuar confirmando entradas; os dois isolados não conseguem confirmar novas entradas sozinhos. — Nem com prioridade no chamado? — perguntou Fred motinha. Nem assim. O cliente pode observar redirecionamento, eleição, indisponibilidade ou *timeout*, o esgotamento do prazo de espera. A resposta concreta varia; anunciar uma confirmação inexistente viola o contrato.
 
 Essa decisão troca disponibilidade de escrita por uma ordem comum durante a partição. Em outros problemas, aceitar operações independentes em diferentes regiões pode ser uma escolha legítima. Um contador aproximado de acessos e a aprovação de um benefício têm requisitos distintos. A arquitetura precisa partir desses requisitos; não devemos apresentar consistência eventual como defeito universal nem consenso como resposta universal.
 
-No P-2026-001, a retificação é enviada à unidade que ficou na minoria. O atendente vê a solicitação pendente. Enquanto isso, a maioria registra uma aprovação. Quando a rede retorna, não basta inserir silenciosamente a retificação antes da aprovação. O sistema precisa preservar a ordem efetivamente confirmada e permitir uma nova decisão de domínio, como revisar a aprovação. O protocolo de consenso organiza registros; ele não decide sozinho qual procedimento administrativo é válido.
+Gotardo envia a retificação pela unidade que ficou na minoria e vê o pedido pendente. A maioria, nesse intervalo, registra a aprovação. Quando a rede retorna, Esmyke não pode encaixar a retificação antes da aprovação só para arrumar a história. Precisamos conservar a ordem efetivamente confirmada e realizar a revisão de domínio que couber. Consenso organiza registros. A validade do procedimento administrativo depende das regras do processo e de quem tem autoridade para decidir.
 
 A figura apresenta essa separação entre conectividade e confirmação. As setas representam pedidos e respostas, não uma promessa de latência.
 
 ![Uma maioria pode confirmar entradas, enquanto a minoria precisa aguardar a recuperação da comunicação. {w=90%}](imagens/cap11-fluxo.png)
 
-Observe que o cliente precisa interpretar a ausência de resposta. Um timeout não prova que a entrada deixou de existir. A confirmação pode ter ocorrido antes de a resposta se perder. Essa ambiguidade explica por que repetição e idempotência fazem parte do mesmo desenho que o consenso.
+Na figura, acompanhe também a resposta de volta. Se ela se perder, a confirmação pode já ter ocorrido. — A tela ficou muda; o banco não assinou uma declaração de inocência — resume Velho Satanico. Um timeout informa que o cliente não recebeu a resposta no prazo. Para esclarecer o resultado sem duplicar efeitos, a repetição precisa conservar a identidade da operação: é a idempotência entrando na mesma conversa do consenso.
 
 ## O que o Raft coordena
 
-O crate `heraclitus-raft` contém a integração com OpenRaft, estruturas de máquina de estados e implementações de armazenamento. Em `consensus.rs`, aparecem tanto `MemRaftLog` quanto `EpisodeStateMachine`; em `durable.rs`, aparece `FileRaftLog`. A existência dessas alternativas exige atenção à configuração usada. Um ensaio com armazenamento em memória demonstra o protocolo, mas não demonstra recuperação durável após a perda do processo.
+Esmyke abre o *crate* `heraclitus-raft`, o pacote Rust que reúne essa parte do projeto. A integração usa OpenRaft e contém alternativas de armazenamento: `MemRaftLog` e `EpisodeStateMachine` aparecem em `consensus.rs`; `FileRaftLog`, em `durable.rs`. Kleber Giordani, a auditora, pergunta qual alternativa estava configurada. A pergunta muda o alcance da demonstração: executar com dados em memória pode mostrar o protocolo, mas não comprova recuperação durável depois que o processo desaparece.
 
 O líder coordena a proposta de entradas e sua replicação. Termos e identificadores de log ajudam a distinguir lideranças e posições. Uma entrada confirmada é aplicada à máquina de estados. Essa aplicação pode produzir o episódio no log da aplicação. O índice Raft e o LSN do episódio pertencem a camadas diferentes. Mesmo quando um fluxo permite correlacioná-los, o software não deve tratá-los como números intercambiáveis sem um contrato explícito.
 
@@ -43,7 +43,7 @@ O código de `EpisodeStateMachine` prevê persistência de metadados como posiç
 
 ## Confirmar não é disponibilizar em toda projeção
 
-A aprovação pode estar confirmada enquanto a projeção usada pelo painel ainda mostra o protocolo em análise. Nesse instante, a discrepância não prova que duas histórias foram confirmadas. Ela pode indicar apenas atraso de aplicação da projeção. Para diagnosticar o caso, precisamos da posição confirmada no log, da posição aplicada na máquina de estados e do progresso da projeção que respondeu à consulta.
+Gotardo recebe a confirmação e atualiza o painel. Nada muda. Fred motinha já procura uma expressão dramática para o incidente, mas Esmyke pede os marcadores: posição confirmada, posição aplicada na máquina de estados e progresso da projeção que respondeu. A aprovação pode estar confirmada enquanto a tela ainda mostra em análise. Isso pode ser atraso da projeção; a discrepância, sozinha, não prova que o grupo confirmou duas histórias incompatíveis.
 
 Uma leitura que precisa observar determinada escrita deve carregar esse requisito. A gramática de consulta oferece `REQUIRE LSN >=` como parte do contrato de consistência. Isso permite expressar uma precondição; não autoriza inventar um mecanismo de espera automática universal. O resultado pode ser recusado quando o backend ainda não atingiu a posição necessária. A aplicação precisa traduzir essa recusa para uma experiência compreensível, como informação ainda em atualização.
 
@@ -60,7 +60,7 @@ O exemplo usa a sintaxe encontrada em `gql.pest`. O rótulo e o atributo precisa
 
 ## Recuperação e composição do grupo
 
-Um participante que retorna precisa recuperar um estado compatível antes de servir leituras que dependam desse estado. O código contém construção e instalação de snapshots da máquina de estados. Um snapshot representa estado e metadados necessários para continuar a aplicação; não deve ser descrito automaticamente como transferência de segmentos HRKL e manifestos por um protocolo que não foi demonstrado.
+A réplica que volta da pane não recebe alta porque tornou a responder ao ping. Precisa recuperar estado compatível antes de servir leituras que dependem dele. O código contém construção e instalação de *snapshots*, fotografias do estado acompanhadas dos metadados necessários à continuidade. Kleber Giordani pede precisão: essa evidência não demonstra, por si, um protocolo de transferência de segmentos HRKL e manifestos. A fotografia precisa ser entendida pelo que efetivamente contém.
 
 Também precisamos planejar mudanças de composição. Substituir uma réplica não consiste apenas em copiar arquivos e alterar um endereço. O consenso precisa conhecer quais participantes fazem parte do grupo. Uma configuração incorreta pode afetar disponibilidade e comprometer as premissas sobre maiorias. Essa operação merece procedimento próprio, com observação dos participantes atuais, inclusão controlada e recuperação verificada.
 
@@ -68,23 +68,23 @@ No processo sintético, a unidade desconectada não deve emitir uma aprovação 
 
 ## Exercício com solução comentada
 
-Um cliente envia a retificação, recebe timeout e tenta novamente. A segunda resposta informa que o pedido já havia sido aceito. O painel permanece desatualizado por alguns instantes. Identifique três observações que precisam ser registradas para investigar o episódio sem confundir perda de resposta com perda de dados.
+Gotardo envia a retificação, recebe timeout e repete a solicitação. A segunda resposta informa que o pedido já havia sido aceito, mas o painel continua parado. — Agora temos um sucesso que parece erro e uma tela que parece ontem — diz ela. Quais três observações permitem investigar o caso sem confundir perda da resposta com perda dos dados?
 
-A primeira é a identidade estável da solicitação. Ela permite reconhecer a repetição e recuperar o resultado original. A segunda é o identificador ou posição devolvida pela confirmação, pois a ausência da primeira resposta não demonstra ausência de commit. A terceira é o progresso da projeção do painel. Com essas informações, conseguimos separar uma confirmação existente de uma consulta que ainda não a observa.
+Esmyke começa pela identidade estável da solicitação: ela liga as tentativas à mesma intenção. Em seguida, procura o identificador ou posição devolvida pela confirmação; faltar a primeira resposta não demonstra ausência de *commit*, a confirmação da entrada pelo consenso. Por fim, verifica o progresso da projeção do painel. Com esses três elementos, podemos encontrar uma operação confirmada que a leitura ainda não alcançou, sem descartar a hipótese de falha em qualquer etapa.
 
-Uma resposta incorreta seria reinserir a retificação com nova identidade para forçar o painel a mudar. Isso cria dois pedidos independentes e pode duplicar os efeitos de domínio. Outra seria anunciar que o cluster perdeu dados apenas porque a projeção está atrasada. A investigação deve seguir os marcadores de cada camada. O objetivo é explicar a experiência do usuário com evidência, preservando a possibilidade de uma falha real em qualquer uma delas.
+Fred motinha sugere mandar outro pedido para ver se a tela acorda. Gotardo conhece esse expediente do balcão: duas capas não resolvem o mesmo processo. Reinserir com identidade nova cria outra solicitação e pode duplicar efeitos. Também seria precipitado declarar perda de dados por causa do painel atrasado. A investigação deve seguir os marcadores de cada camada e explicar a experiência de quem enviou o pedido, em vez de trocar a incerteza por uma certeza improvisada.
 
 ## Transformar o contrato em observação operacional
 
 A primeira evidência útil para uma escrita é a resposta associada à identidade do pedido. Ela precisa permitir localizar o resultado sem depender de uma mensagem transitória do terminal. Durante uma investigação, a equipe deve reconstruir a sequência de tentativas, respostas e posições. Registrar apenas sucesso ou erro perde a ambiguidade dos timeouts. Também é inadequado registrar o payload completo quando ele contém dados sensíveis; a identidade técnica pode bastar para correlacionar o fluxo.
 
-O segundo conjunto de sinais pertence ao grupo de consenso. Liderança, composição, posição de confirmação e posição aplicada ajudam a explicar o que ocorreu. Esses sinais devem ser coletados de forma compatível com a versão implantada. Um painel que mostra apenas quantos processos estão vivos não demonstra maioria alcançável nem progresso da máquina de estados. Cinco processos ativos podem estar divididos pela rede ou incapazes de persistir.
+Na parede do plantão, cinco indicadores de processo estão verdes. Velho Satanico desenha uma linha entre dois grupos: — Cinco vivos também podem ser cinco incomunicáveis. Para avaliar o consenso, precisamos de liderança, composição, posição confirmada e posição aplicada, coletadas de modo compatível com a versão usada. A quantidade de processos ativos não demonstra maioria alcançável nem capacidade de persistir. O painel deve ajudar a localizar progresso, não apenas distribuir sinal verde.
 
 O terceiro conjunto pertence às projeções. A distância entre o corte exigido e o progresso disponível explica certas recusas de leitura. Não devemos comparar automaticamente números de camadas diferentes. Um índice Raft não é necessariamente um LSN de episódio, e um contador de linhas de uma projeção também não é esse LSN. A correlação precisa ser estabelecida pelo software ou pelo procedimento de diagnóstico.
 
 ### A falha durante a resposta
 
-Uma resposta de sucesso pode se perder depois da confirmação. O cliente deve preservar a identidade da operação e consultar ou repetir conforme o contrato. Para o atendente, a interface pode mostrar verificação em andamento e bloquear uma nova solicitação independente até esclarecer a primeira. O bloqueio de interface não substitui idempotência no servidor, pois outros clientes e reinícios podem repetir o envio.
+Quando o sucesso se perde no caminho de volta, Gotardo quer uma instrução útil: aguardar, verificar ou repetir? A interface pode mostrar verificação em andamento e impedir uma solicitação independente enquanto esclarece a primeira. O cliente conserva a identidade e segue o contrato de consulta ou repetição. Esse cuidado visual não substitui a idempotência no servidor: outros clientes, reconexões e reinícios também podem reenviar o pedido.
 
 No P-2026-001, a retificação precisa conservar o beneficiário solicitado e sua referência ao protocolo. Se a segunda tentativa enviar outro conteúdo com a mesma identidade, a aplicação deve tratar isso como conflito de uso da identidade, não como uma atualização silenciosa do pedido original. Uma chave idempotente tem significado precisamente porque identifica uma intenção estável. Reutilizá-la para intenções diferentes desfaz esse significado.
 
@@ -92,19 +92,19 @@ No P-2026-001, a retificação precisa conservar o beneficiário solicitado e su
 
 Uma nova liderança não deve ser interpretada como reinício da história. Os mecanismos do protocolo organizam a continuidade conforme o estado persistido e as entradas conhecidas. O operador precisa conferir recuperação dos participantes e composição vigente, sem forçar a aceitação de entradas em uma minoria apenas para recuperar disponibilidade. Atalhos operacionais podem invalidar as premissas que sustentavam a confirmação comum.
 
-A indisponibilidade de escrita também precisa de um procedimento de negócio. O protocolo pode ser recebido como solicitação pendente fora da confirmação final, desde que a organização diferencie essas situações. Não devemos emitir um recibo que declara aceitação canônica se o pedido ainda aguarda o sistema. A linguagem da interface participa do contrato, pois é ela que o usuário utilizará para tomar a próxima decisão.
+A rede continua fora e Gotardo precisa atender alguém. Pode haver um procedimento para receber uma solicitação pendente, desde que o recibo diga exatamente isso. Escrever confirmado para aliviar a fila transfere a pane para a pessoa que confiará no recibo. — A palavra aceita tem de sobreviver até amanhã — observa Kleber Giordani. O protocolo de negócio deve distinguir recepção e confirmação canônica com a mesma clareza exigida do banco.
 
 ### A falha de armazenamento
 
 Se uma réplica apresenta erro ao gravar, o diagnóstico precisa separar falha local de perda da capacidade de maioria. Um grupo pode continuar sob determinadas condições, mas a réplica defeituosa precisa de tratamento para retornar com estado coerente. Copiar um único arquivo de outra máquina sem os metadados correspondentes pode produzir uma recuperação enganosa. O procedimento deve respeitar os mecanismos de snapshot e persistência da implementação.
 
-Backups também precisam conservar contexto. A composição do grupo, os metadados Raft e a máquina de estados não são acessórios descartáveis quando o objetivo é retomar consenso. Uma restauração para investigação isolada tem requisitos diferentes de uma restauração que voltará ao grupo. A equipe deve definir qual objetivo está executando antes de abrir portas de rede e permitir atendimento a clientes.
+Na restauração, Velho Satanico encontra a pasta de dados e pergunta pelo restante da família: composição do grupo, metadados Raft e estado da máquina. Um backup precisa conservar esse contexto quando o objetivo é retomar consenso. Restaurar uma cópia para investigação isolada e fazê-la voltar ao grupo são tarefas diferentes. Antes de abrir rede para clientes, a equipe precisa declarar qual delas está executando e verificar o conjunto correspondente.
 
 ### Uma revisão de aceite
 
 O aceite do sistema deve incluir expectativas observáveis. Quando a minoria não alcança maioria, nenhuma escrita deve ser anunciada como confirmada por ela. Quando a resposta se perde, uma repetição estável deve permitir esclarecer o resultado. Quando uma projeção fica atrás, a leitura que exige progresso maior deve expor essa condição. Esses casos são mais úteis do que uma afirmação genérica de consistência forte sem situação concreta.
 
-O objetivo do aceite não é demonstrar ausência de toda falha possível. É verificar os contratos necessários ao uso pretendido e registrar as condições do experimento. Para P-2026-001, a ordem da retificação e da aprovação, a identidade das tentativas e o corte da decisão do agente precisam permanecer explicáveis. Esse critério permite avaliar um incidente com fatos de cada camada e localizar a próxima ação de recuperação.
+Kleber Giordani encerra o aceite com perguntas que cabem num incidente real: a minoria anunciou alguma escrita sem confirmação? A repetição preservou a intenção? A leitura explicou que estava atrasada? Para P-2026-001, precisamos reconstruir a ordem da retificação e da aprovação, as tentativas e o corte consultado pelo agente. Fred motinha recolhe as canecas. O quorum da reunião pode ir embora; a evidência do experimento precisa ficar, com suas condições e seus limites.
 
 ## Fontes e limites da implementação
 
