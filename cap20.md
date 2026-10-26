@@ -1,9 +1,10 @@
 # Operar a ingestão como serviço e recuperar seu progresso
 
-Fred motinha demonstrou a integração funcionando, fechou o terminal e foi embora satisfeito. Na manhã seguinte, Gotardo perguntou pela aprovação e pela retificação registradas durante a noite. O coletor havia ido embora junto. No cenário fictício de P-2026-001, executar como serviço resolve a dependência daquela sessão humana, mas ainda precisamos saber o que foi lido, persistido e entregue. A autonomia do processo começa justamente onde a memória do desenvolvedor deixa de ser um mecanismo de recuperação.
+Fred motinha fez uma demonstração perfeita. As mensagens cruzaram a rede, o painel respondeu e ele fechou o terminal para comemorar. Na manhã seguinte, Gotardo procurou a retificação da madrugada. O coletor havia encerrado o expediente junto com Fred.
 
-O Forge dispõe de um ingestor real e de um script de instalação de seu serviço no Windows. Vamos estudar esse caminho pelos arquivos e distinguir saúde do processo de saúde do fluxo. Velho Satanico conhece a armadilha: um serviço pode ficar ativo enquanto repete erro de autenticação ou não consegue escrever por falta de espaço. O indicador verde precisa vir acompanhado de progresso recuperável e sinais que expliquem onde o trabalho parou.
+Velho Satanico escreveu no quadro uma frase sem poesia: serviço precisa sobreviver à sessão de quem o iniciou. Esmyke acrescentou posições persistidas, novas tentativas, controle de pressão e observabilidade. Kleber Giordani quis identificar o ponto em que a origem entregara o evento e aquele em que o destino realmente confirmara sua admissão. Para `P-2026-001`, uma luz “ativo” não bastava se o progresso estivesse parado.
 
+O capítulo acompanha a ingestão depois que desaparece o conforto da demonstração. Reinícios, duplicatas, atrasos e filas fazem parte da operação normal. O desenho deve revelar a última observação lida, a última escrita reconhecida e o efeito de repetir uma entrega. O rio não para quando o operador fecha o notebook; a infraestrutura tampouco deveria parar sem deixar explicação.
 
 ## O serviço que precisa lembrar seu próprio progresso
 
@@ -118,6 +119,8 @@ Velho Satanico restaura uma cópia numa área isolada e verifica a leitura antes
 Um painel útil reúne progresso de leitura, persistência, entrega e projeção. Também mostra quarentena, erros e tempo desde a última atividade esperada. Se a fonte naturalmente fica silenciosa, ausência de atividade não significa falha. A regra de alerta deve considerar o comportamento da fonte, enquanto os marcadores ajudam a localizar onde parou um fluxo que deveria avançar.
 
 Gotardo percorre a cadeia inteira: retificação identificada na origem, persistida na borda, confirmada no servidor e interpretada na projeção apropriada. Cada condição pode ter acontecido num instante diferente. O painel de operação precisa explicar esses intervalos, inclusive quando uma fonte naturalmente silenciosa não deveria gerar alerta. Fred motinha fecha o terminal com o procedimento documentado. Agora a equipe sabe quais sinais observar quando ele não estiver presente para contar como a demonstração funcionou.
+
+Na demonstração seguinte, Fred motinha fechou o terminal de propósito. O serviço continuou, e o painel mostrou quando fora a última confirmação. Velho Satanico não chamou isso de prova de ausência de falhas; chamou de um começo decente de operação. Gotardo finalmente soube onde procurar quando a madrugada falasse com o sistema.
 
 ## Fontes e limites da implementação
 

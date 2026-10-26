@@ -1,22 +1,16 @@
 # Prefácio
 
-Fred motinha tinha uma notícia excelente. O processo estava aprovado, a tela estava verde e a apresentação cabia em seis slides. Na véspera, Gotardo corrigira o nome da beneficiária. Onde aparecia Pessoa A, agora aparecia Pessoa B. Segundo Fred motinha, o assunto estava resolvido.
+Há rios que parecem imóveis quando vistos da ponte. A água de agora, porém, não é a água que passou há um minuto. Os bancos de dados modernos sabem mostrar a superfície com velocidade admirável; a dificuldade começa quando alguém pergunta pelas águas anteriores.
 
-Kleber Giordani, responsável pela auditoria, pediu para ver os documentos usados na aprovação.
+No escritório fictício desta obra, Fred motinha tinha seis slides, uma tela verde e uma aprovação. Gotardo possuía o protocolo original de `P-2026-001`. Esmyke conhecia a aplicação. Velho Satanico sabia onde o banco guardava o estado. Kleber Giordani fez uma pergunta que atravessou as cinco certezas:
 
-— Estão aqui — disse ele, apontando para a tela.
+— Que informações estavam disponíveis no instante em que essa aprovação foi registrada?
 
-— Esses são os documentos de agora. Quais estavam aqui quando aprovaram?
+O nome da pessoa beneficiária mudara de Pessoa A para Pessoa B. A tela atual já exibia a retificação, mas uma decisão anterior precisava ser explicada segundo o conhecimento e as regras de seu próprio momento. Fred voltou os slides. Velho Satanico abriu o histórico. Nenhum deles podia reconstruir o passado a partir de um campo que contivesse apenas o último valor.
 
-Fred motinha voltou um slide. Depois voltou outro. A pergunta não estava na apresentação.
+A cena é inventada, assim como os personagens e os documentos. A dificuldade é real como problema de engenharia. Uma representação atual pode ser correta e insuficiente. Não é preciso acusar o banco relacional de mentira para reconhecer que um registro substituído não conserva, por si só, a justificativa da substituição. O HeraclitusDB nasce neste livro como investigação de um contrato mais exigente: acrescentar acontecimentos, conservar sua ordem sob regras declaradas, produzir estados derivados e permitir verificações com limites explícitos.
 
-Velho Satanico, responsável pelo banco, puxou uma cadeira.
-
-— A gente tem o resultado. Falta descobrir o caminho.
-
-Essa pequena cena é inventada. A dificuldade que ela encena é familiar a quem já precisou explicar um sistema depois que o expediente terminou. Uma tela pode estar correta hoje e contar muito pouco sobre ontem. O valor atual responde a uma pergunta. A história responde a outras. Quando só guardamos o valor, o passado passa a depender da memória de quem estava na sala. E a memória humana tem seus próprios problemas de disponibilidade, sobretudo depois de três reuniões seguidas.
-
-Este livro começa nessa cadeira puxada por Velho Satanico. Vamos abrir o registro, acompanhar as mudanças e perguntar o que cada mecanismo permite demonstrar. O HeraclitusDB é nosso objeto de estudo. Seu nome convida a pensar num rio: a informação chega, muda de contexto, encontra outras informações. A engenharia aparece quando precisamos explicar por onde essa água passou e quais marcas realmente ficaram.
+O livro NietzscheDB desceu ao abismo da cognição e perguntou que forma uma memória deve possuir para pensar. Nesta obra, voltamos à margem de outro problema: uma memória que muda deve conseguir contar como mudou. O rio é a imagem. O código e a evidência terão de fazer o trabalho.
 
 ## As pessoas que atravessam o rio
 
@@ -70,6 +64,6 @@ Se alguém mostrar um hash e disser que ele prova tudo, Kleber Giordani vai pedi
 
 O HeraclitusDB é um projeto independente. Sua existência não concede endosso governamental nem certificação automática. Nos capítulos sobre auditoria e soberania, a simulação permite estudar requisitos e mecanismos sem atribuir uma implantação institucional que as fontes não demonstraram.
 
-Voltemos à sala. Fred motinha ainda tem seis slides. Gotardo tem o registro da retificação. Esmyke quer saber qual versão a aplicação leu. Velho Satanico abre o histórico. Kleber Giordani pode finalmente fazer sua pergunta com alguma chance de receber uma resposta.
+Voltamos à sala, mas já não olhamos para o indicador verde do mesmo modo. Fred motinha conserva os seis slides; Gotardo, a retificação; Esmyke, o desenho da aplicação; Velho Satanico, a disciplina do registro; Kleber Giordani, a pergunta que nenhuma imagem bonita substitui.
 
-É por aí que vamos começar.
+**Se o rio muda, mostre o caminho da água.** É por essa margem que começamos.

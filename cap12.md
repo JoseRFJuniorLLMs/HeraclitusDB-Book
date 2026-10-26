@@ -1,9 +1,12 @@
 # Consultar o passado com cortes temporais explícitos
 
-Gotardo pôs dois documentos sobre a mesa e Esmyke trouxe dois calendários. Fred motinha perguntou se a auditoria duraria o dobro. — Depende de qual ontem você quer — respondeu Kleber Giordani. Na variação sintética de P-2026-001 deste capítulo, a retificação chega depois da aprovação, mas declara validade anterior. Uma pergunta procura o que estava registrado quando aprovaram. A outra procura qual beneficiário deve valer para aquela data depois da correção. Uma coluna chamada data não dá conta das duas.
+Gotardo pousou dois documentos sobre a mesa. Esmyke abriu dois calendários. Fred motinha, que já esperava uma auditoria longa, perguntou qual deles mostrava “ontem”. Kleber Giordani respondeu sem sorrir:
 
-As posições são ilustrativas: protocolo em 100, aprovação em 102, retificação em 104. O caso continua fictício. Esmyke pede que a decisão do agente informe o corte consultado; Kleber Giordani quer impedir que a reprodução use um documento recebido depois e atribua à execução antiga um conhecimento impossível. Velho Satanico chama isso de viajar no tempo sem pagar passagem. O banco não precisa viajar: precisa delimitar o que cada consulta podia enxergar.
+— Ontem segundo o mundo ou ontem segundo o que o sistema sabia?
 
+No cenário sintético de `P-2026-001`, uma retificação é registrada depois de uma aprovação, mas declara efeitos sobre uma data anterior. Uma consulta precisa escolher entre a validade afirmada pelo domínio e o momento em que a afirmação entrou no histórico. Confundir esses eixos permite que o sistema apresente como conhecido, no passado, um fato que só foi recebido depois.
+
+O capítulo abre duas janelas sobre o rio: o tempo daquilo que se declara e o tempo do registro da declaração. O corte por LSN impõe ainda sua própria fronteira, que não é um relógio de parede. A pergunta correta não se resolve procurando a coluna mais parecida com uma data; resolve-se nomeando as dimensões temporais e a versão das regras de reconstrução.
 
 ## Bancos temporais e as duas perguntas sobre o passado
 
@@ -38,7 +41,7 @@ Essa consulta expressa um corte anterior à retificação situada em 104. Ela n�
 
 ## Conhecimento e validade seguem eixos diferentes
 
-Neste exemplo, Pessoa A corresponde ao rótulo técnico Pessoa A e Pessoa B ao rótulo Pessoa B; ambas são personagens fictícias. O protocolo declara Pessoa A beneficiária desde o primeiro dia do mês. A retificação, recebida depois, afirma que Pessoa B era a beneficiária desde aquele mesmo dia. O conhecimento disponível na aprovação precisa continuar reproduzível. A validade revisada pode considerar a correção depois que ela entrou, conforme a regra de domínio, sem fingir que o escritório já a conhecia.
+Neste exemplo, Pessoa A e Pessoa B são rótulos fictícios, mantidos de forma consistente nos documentos e nos exercícios. O protocolo declara Pessoa A beneficiária desde o primeiro dia do mês. A retificação, recebida depois, afirma que Pessoa B era a beneficiária desde aquele mesmo dia. O conhecimento disponível na aprovação precisa continuar reproduzível. A validade revisada pode considerar a correção depois que ela entrou, conforme a regra de domínio, sem fingir que o escritório já a conhecia.
 
 Esse desenho é chamado bitemporal porque combina tempo de transação, relacionado ao registro, e tempo de validade, relacionado ao domínio. Não existe vantagem em usar essa palavra sem apresentar a pergunta concreta que cada eixo responde. Para auditar uma decisão, o corte de conhecimento é essencial. Para calcular um direito referente a um período, a validade pode ser essencial. Algumas perguntas precisam de ambos.
 
@@ -113,6 +116,8 @@ Para auditorias sensíveis à ordem de conhecimento, um corte de LSN explicitame
 Uma resposta responsável pode dizer que consultou os registros anteriores ao limite 104 e que não incluiu a retificação registrada em 104. Essa formulação é mais precisa que afirmar estado às quatorze horas sem esclarecer o relógio e o corte. Quando também usa validade, deve informar o instante selecionado e a regra de consolidação. A apresentação não precisa expor todos os detalhes internos, mas deve conservar o contexto para investigação.
 
 Kleber Giordani arquiva a decisão original e a posterior, com suas referências. Gotardo consegue explicar a Pessoa A e Pessoa B, dentro do exemplo fictício, em que momento a equipe soube da correção e como a revisão a considerou. Os dois calendários finalmente fazem sentido. Nenhum deles absolve uma regra errada ou decide sozinho o domínio; juntos, permitem examinar conhecimento, validade e procedimento sem apagar a história.
+
+Gotardo guardou os dois calendários. O primeiro explicava quando algo pretendia valer; o segundo, quando o sistema ficou sabendo disso. Kleber Giordani não escolheu um “ontem” favorito. Exigiu que cada resposta declarasse qual ontem estava sendo consultado.
 
 ## Fontes e limites da implementação
 

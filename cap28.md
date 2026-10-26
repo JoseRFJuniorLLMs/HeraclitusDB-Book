@@ -1,15 +1,16 @@
 # Usar uma API CRUD sem perder o histórico
 
-Gotardo abriu o cadastro de P-2026-001 para corrigir um endereço. Fred motinha abriu o mesmo processo para retificar o beneficiário. Os dois salvaram com a tranquilidade de quem apertou um botão conhecido. Quando compararam as telas, a correção de Gotardo havia sumido. Velho Satanico olhou para o botão “Salvar” e comentou: — A interface tem quatro verbos. O susto tem vários. A aplicação fictícia já oferece cadastro, consulta, edição e cancelamento; adotar um histórico canônico não pode exigir que todos os clientes sejam reescritos de uma vez. Precisamos conservar essa linguagem familiar e dar a cada operação um significado histórico preciso.
+Gotardo abriu `P-2026-001` para corrigir um endereço. Fred motinha abriu a mesma ficha para retificar o beneficiário. Cada um clicou “Salvar” com a tranquilidade de quem acredita que botões conhecem as intenções humanas. Minutos depois, uma das mudanças desaparecera da tela.
 
-Esmyke propõe começar por dentro. A tela pode continuar dizendo “Atualizar endereço”, enquanto o sistema registra uma correção com autor, motivo e referência à versão anterior. “Excluir” pode representar um cancelamento ou uma mudança de visibilidade, conforme a política. Gotardo não precisa aprender o formato do log para trabalhar. Precisa entender se a alteração foi aceita, se ficou pendente e por que apareceu um conflito. A interface continua familiar; o histórico deixa de depender da memória de quem estava na sala.
+Velho Satanico apontou a atualização concorrente. Esmyke escreveu no quadro “versão esperada” e “efeito registrado”. Kleber Giordani perguntou como distinguir um conflito legítimo de uma alteração não autorizada. Nenhum deles queria obrigar Gotardo a compreender o formato interno de um log para atender a próxima pessoa.
 
+Uma API CRUD pode continuar oferecendo verbos familiares, desde que seu contrato diga como cada comando se transforma em evento e como trata disputas entre versões. Atualizar não precisa significar reescrever a história; excluir pode exigir uma política de cancelamento e visibilidade. O capítulo enfrenta o encontro entre ergonomia de aplicação e rastreabilidade. O botão permanece. O que acontece atrás dele deixa de ser uma caixa-preta.
 
 ## Fielding e a arquitetura da Web
 
 Roy Thomas Fielding é um pesquisador e engenheiro de software que participou do desenvolvimento de tecnologias da Web e apresentou REST em sua tese de doutorado de 2000. Sua contribuição sistematizou um estilo arquitetural para sistemas distribuídos de hipermídia. REST não é apenas uma lista de métodos HTTP associados a operações de banco. [Tese de Fielding — Architectural Styles and the Design of Network-based Software Architectures](https://ics.uci.edu/~fielding/pubs/dissertation/), acesso em 1 out. 2026.
 
-Fielding ajuda a separar duas conversas que Fred motinha havia juntado: como a aplicação pede uma alteração e como o armazenamento conserva o que aconteceu. A solicitação de trocar Pessoa A por Pessoa B — `Pessoa A` por `Pessoa B` nos dados didáticos — pode produzir um evento de retificação e uma nova projeção. O verbo da interface não obriga o banco a apagar a versão anterior. Tampouco transformar uma lista de rotas em REST resolve, por si, a semântica histórica.
+Fielding ajuda a separar duas conversas que Fred motinha havia juntado: como a aplicação pede uma alteração e como o armazenamento conserva o que aconteceu. A solicitação de trocar o beneficiário de `Pessoa A` para `Pessoa B` pode produzir um evento de retificação e uma nova projeção. O verbo da interface não obriga o banco a apagar a versão anterior. Tampouco transformar uma lista de rotas em REST resolve, por si, a semântica histórica.
 
 ## CRUD, recurso, HTTP e idempotência
 
@@ -117,6 +118,8 @@ Retome a manhã de Gotardo e Fred motinha. Ambos editam P-2026-001 a partir da v
 Fred motinha identifica o que a ordem não respondeu: a segunda edição era válida sobre o estado produzido pela primeira? Precisamos de pré-condição ou de uma política de mesclagem. Se os campos forem independentes e a regra permitir, o servidor aceita explicitamente a composição. Se a retificação do beneficiário depender da versão completa aprovada, recusa a edição obsoleta e pede nova revisão. Guardar os dois pedidos permite examiná-los; não torna os dois compatíveis.
 
 A solução conserva versão esperada, argumentos e decisão de aceitação. A fronteira de concorrência impede conferir uma versão e gravar sobre outra sem perceber; a API devolve uma versão nova ou um conflito que o cliente consegue tratar. Gotardo continua usando a tela de edição. Fred motinha sabe por que precisa revisar o pedido. E Velho Satanico pode finalmente aposentar a explicação “foi o último que salvou”, que descrevia o susto, mas nunca foi uma regra de negócio suficiente.
+
+O botão “Salvar” continuou na tela. Por trás dele, versão esperada, política e evento passaram a ter nomes. Fred motinha descobriu que uma interface familiar não precisa esconder um histórico mutável; Gotardo descobriu que uma concorrência detectada é menos perigosa que uma correção silenciosamente perdida.
 
 ## Fontes
 

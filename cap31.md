@@ -1,9 +1,10 @@
 # Reconstrua uma história e verifique uma prova no laboratório
 
-Fred motinha distribuiu quatro cartões sobre a bancada: protocolo, retificação, aprovação e parecer do agente. Gotardo reconheceu o caminho de `P-2026-001`: Pessoa A, identificada como `Pessoa A`, aparecia primeiro; Pessoa B, `Pessoa B`, entrava na retificação. Kleber Giordani cobriu os dois últimos cartões com uma folha e perguntou quem constava ali antes da aprovação. A resposta parecia fácil. A dificuldade era fazer o programa responder à mesma pergunta e perceber quando alguém alterasse um cartão. Velho Satanico gostou da bancada: pela primeira vez em muitas páginas, ninguém poderia culpar a rede.
+Fred motinha distribuiu quatro cartões: protocolo, retificação, aprovação e parecer do agente. Gotardo identificou o percurso de `P-2026-001`: Pessoa A constava primeiro; Pessoa B apareceu na retificação. Kleber Giordani cobriu os cartões posteriores à aprovação e perguntou que estado deveria surgir da reconstrução naquele corte.
 
-Vamos investigar com um programa pequeno, local e sem conexão de rede. O diretório `exemplos` acompanha o livro e usa somente a biblioteca padrão do Python. Não precisamos instalar um servidor, configurar um **cluster**, conjunto de nós coordenados, nem obter credenciais. A bancada é um modelo didático em memória: não implementa HRKL, não chama a API do HeraclitusDB e não demonstra a durabilidade física do produto. Ela permite observar eventos, projeções, cortes históricos, raiz de integridade e prova de inclusão sem esconder as etapas numa máquina maior.
+Esmyke abriu o laboratório em Python. Velho Satanico conservou o arquivo original à parte antes que alguém confundisse experimentar com alterar a fonte. Os cartões virariam eventos JSONL; as regras, um redutor; as verificações, um exercício concreto. A bancada usaria SHA-256 e um formato didático, sem pretender implementar o HRKL nem certificar um sistema institucional.
 
+Chegamos à última margem com as mesmas cinco pessoas e uma pergunta melhor formulada. O que o arquivo registra? Qual parte foi selecionada? Que regra produziu a tela? O que a prova criptográfica confirma — e o que ela não pode saber? O laboratório existe para que o leitor pare de confiar apenas na narrativa, inclusive nesta, e comece a testar. A história não termina no botão “Executar”. Ela começa a fazer sentido quando outra pessoa consegue repetir o caminho.
 
 ## Um pequeno programa para tornar as ideias observáveis
 
@@ -19,7 +20,7 @@ A árvore de Merkle do exercício retoma a contribuição do pesquisador Ralph M
 
 ## Prepare um experimento que outra pessoa consiga repetir
 
-Esmyke apresenta os três instrumentos: `laboratorio.py` reconstrói estados e calcula material de integridade; `eventos.jsonl` guarda quatro eventos sintéticos; `test_laboratorio.py` verifica situações normais e falhas deliberadas. Pessoa A e Pessoa B dão nome à conversa, mas o arquivo conserva os rótulos `Pessoa A` e `Pessoa B`. Não há dados de pessoas reais nem cadastro institucional. Gotardo pode explorar os cartões sem que ninguém tenha seu atendimento alterado.
+Esmyke apresenta os três instrumentos: `laboratorio.py` reconstrói estados e calcula material de integridade; `eventos.jsonl` guarda quatro eventos sintéticos; `test_laboratorio.py` verifica situações normais e falhas deliberadas. Os nomes dos beneficiários são rótulos sintéticos (`Pessoa A` e `Pessoa B`), iguais nos cartões e no arquivo. Não há dados de pessoas reais nem cadastro institucional. Gotardo pode explorar os cartões sem que ninguém tenha seu atendimento alterado.
 
 Um interpretador Python 3.10 ou posterior permite executar os exemplos. A partir do diretório do livro, o comando seguinte lê a amostra e calcula a visão anterior ao LSN 3. No Windows, algumas instalações disponibilizam `py` em lugar de `python`; a diferença está no inicializador do interpretador, não no conteúdo do exercício.
 
@@ -39,7 +40,7 @@ Na reconstrução, o corte seleciona uma parte da história e o redutor aplica s
 
 ## Leia eventos antes de interpretar o estado
 
-Gotardo abre `eventos.jsonl` e lê uma linha por vez. Cada linha é um objeto independente; não precisamos envolver a sequência num grande vetor JSON para inspecioná-la. Ela também poderia editar o arquivo. A extensão JSONL não torna bytes imutáveis, assim como escrever “não apagar” na capa de uma pasta não instala uma fechadura. Usaremos essa possibilidade de edição para observar como uma mudança aparece na verificação.
+Gotardo abre `eventos.jsonl` e lê uma linha por vez. Cada linha é um objeto independente; não precisamos envolver a sequência num grande vetor JSON para inspecioná-la. Gotardo também poderia editar o arquivo. A extensão JSONL não torna bytes imutáveis, assim como escrever “não apagar” na capa de uma pasta não instala uma fechadura. Usaremos essa possibilidade de edição para observar como uma mudança aparece na verificação.
 
 O primeiro evento registra o protocolo. Vamos olhar apenas os campos essenciais para compreender a identidade e a transição.
 
@@ -123,13 +124,15 @@ Os resultados dessa suíte descrevem somente o laboratório. Eles não demonstra
 
 ## Resolva três investigações sobre a mesma história
 
-Kleber Giordani retoma a pergunta do começo: quem era a beneficiária imediatamente antes da aprovação? Escolha o corte antes de executar. A aprovação ocupa o LSN 3, então o corte 3 aplica os eventos 1 e 2: `Pessoa B`, Pessoa B, ainda em análise. Corte 2 mostraria `Pessoa A`; corte 4 já incluiria a aprovação. Mostre essa regra no relatório. A outra pessoa precisa conferir sua escolha, não adivinhar o que você quis dizer com “antes”.
+Kleber Giordani retoma a pergunta do começo: quem era a beneficiária imediatamente antes da aprovação? Escolha o corte antes de executar. A aprovação ocupa o LSN 3, então o corte 3 aplica os eventos 1 e 2: `Pessoa B`, ainda em análise. Corte 2 mostraria `Pessoa A`; corte 4 já incluiria a aprovação. Mostre essa regra no relatório. A outra pessoa precisa conferir sua escolha, não adivinhar o que você quis dizer com “antes”.
 
 Agora Velho Satanico devolve o cartão do parecer. Numa cópia da lista, acrescente o evento com LSN 5, mesmo identificador e mesmo conteúdo. Espere uma única recomendação na projeção. Depois mude o texto dessa cópia e conserve o identificador: o programa deve recusar a reconstrução. A resposta comentada separa entrega repetida de revisão de conteúdo. Uma revisão legítima precisaria de outro evento identificado; não seria uma retransmissão disfarçada.
 
 Gotardo formula a terceira investigação: a prova aprovada demonstra que Pessoa B é a beneficiária correta no mundo real? Não. Ela relaciona bytes a uma raiz, e o evento pode ter registrado informação incorreta. A correção cadastral exigiria documentos de origem, regras do domínio e responsáveis pela verificação. A autenticidade da raiz exigiria confiança externa. Conservar uma afirmação e demonstrar seu conteúdo continuam sendo trabalhos diferentes, mesmo quando todos os testes da bancada passam.
 
 Antes de recolher os cartões, anote a versão do interpretador, a amostra, o corte, o estado obtido e a raiz observada. Registre também as propriedades que ficaram fora do experimento. Kleber Giordani quer que outra pessoa consiga repetir o caminho; Fred motinha quer comparar as previsões que trocaram no início. Para levar as perguntas ao produto, localize o registro real, a fronteira de confirmação, o **backend**, componente que executa a consulta, e o verificador apropriado, com versões e configurações. A bancada termina aqui. O hábito de conferir a história pode acompanhar você no próximo sistema.
+
+No fim da bancada, os quatro cartões continuavam na ordem original. A projeção mudava conforme o corte; a prova respondia à pergunta criptográfica para a qual fora construída; a correção do mundo real permanecia outra investigação. Fred motinha guardou os slides e abriu o código. O rio não lhe dera uma verdade pronta. Dera um caminho que podia ser repetido.
 
 ## Fontes e continuidade do estudo
 

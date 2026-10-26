@@ -1,9 +1,10 @@
 # Normalização de eventos e quarentena de observações desconhecidas
 
-Gotardo encontrou a retificação na fonte e não a encontrou no painel. Fred motinha viu a nova mensagem do sistema de protocolos e sugeriu ampliar a regra até ela reconhecer tudo. Kleber Giordani pediu que lesse também as recusas. No laboratório fictício, uma atualização mudou o formato de P-2026-001. Descartar a linha apagaria uma pista; imprimir tudo poderia expor dados pessoais. Precisamos guardar o que ainda não compreendemos e investigar sem completar os campos com a resposta que gostaríamos de obter.
+Uma mensagem nova chegou ao protocolo. Gotardo entendeu que era uma solicitação de correção; Fred motinha quis classificá-la imediatamente como correção concluída. Kleber Giordani mandou ler o verbo até o fim. No vocabulário de `P-2026-001`, “solicitar” e “efetivar” não eram sinônimos.
 
-O Forge oferece um esquema de eventos de segurança e uma quarentena cifrada. Esmyke separa as duas responsabilidades: o esquema organiza observações reconhecidas; a quarentena guarda as que exigem investigação. Gotardo compara a uma pasta de pendências, que não equivale a um despacho aprovado. Uma observação em quarentena não deve entrar silenciosamente no histórico como fato confirmado de domínio. O painel e o reprocessamento precisam mostrar essa diferença.
+Esmyke mostrou o conector recebendo um valor que a versão antiga do esquema não reconhecia. Velho Satanico ofereceu duas saídas rápidas: descartar a linha ou deixá-la passar como se nada tivesse acontecido. Nenhuma preservava a informação necessária para decidir depois. A quarentena surgiu como lugar de investigação, com acesso e retenção governados — não como cemitério infinito de mensagens incômodas.
 
+O capítulo trata da fronteira entre sintaxe e significado. Um JSON válido pode declarar um evento desconhecido, um campo bem formado pode mentir, e uma normalização agressiva pode apagar uma distinção de negócio. Preservar a observação, registrar por que foi recusada e admitir uma nova versão de contrato são passos mais lentos que clicar “ignorar”. Também são os passos que permitem explicar o que aconteceu.
 
 ## Da forma recebida ao contrato interno
 
@@ -110,6 +111,8 @@ Uma linha decifrada pede para executar um comando. Kleber Giordani a mantém com
 Se a chave está correta mas o envelope falha na autenticação, precisamos tratar o registro como não autenticado e investigar. Se a chave necessária foi eliminada, precisamos informar indisponibilidade. Se o conteúdo é legível mas insuficiente para produzir um fato, ele continua sem interpretação completa. São três situações diferentes, e uma única mensagem erro na quarentena esconderia a próxima ação adequada.
 
 Gotardo finalmente consegue acompanhar o percurso da retificação: se foi reconhecida, se gerou fato e quando o servidor o recebeu. Se parte desse caminho continua desconhecida, o relatório diz onde e por quê. A quarentena conserva a possibilidade de investigar e revisar conhecimento dentro das condições de chave, conteúdo e interpretação. Fred motinha aceita deixar algumas pendências no gráfico. Zerar o indicador teria sido mais fácil; explicar os fatos ficou mais útil.
+
+Fred motinha riscou do quadro a regra “aceitar qualquer coisa”. Gotardo manteve a mensagem desconhecida para análise, com prazo e acesso definidos. Velho Satanico lembrou que quarentena sem política vira outro problema de armazenamento. Uma nova observação merece registro; seu significado não deve ser improvisado.
 
 ## Fontes e limites da implementação
 

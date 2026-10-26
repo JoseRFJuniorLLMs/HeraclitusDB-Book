@@ -1,9 +1,10 @@
 # Análises sobre o histórico com orçamento de recursos
 
-Kleber Giordani quer saber quantos processos tiveram retificação depois da aprovação. Fred motinha abre o painel, que mostra um processo por vez, e começa a contar com os dedos. Gotardo lhe oferece uma calculadora; Velho Satanico pergunta de quem eles pretendem tomar a memória do servidor. No laboratório fictício, percorrer todo o histórico no horário de pico pode disputar CPU e memória com novas gravações. A pergunta exige uma superfície analítica e um orçamento de trabalho, além de disposição para contar.
+Kleber Giordani perguntou quantos processos haviam sido retificados depois da aprovação. Fred motinha abriu a tela de consulta individual e começou a contar. Gotardo ofereceu uma calculadora. Velho Satanico perguntou quantos leitores simultâneos o servidor suportaria se todo relatório nascesse daquela mesma tela.
 
-P-2026-001 é o caso sintético que nos ajuda a conferir a regra. Para chegar a um agregado, precisamos de vários processos e critérios para associar protocolo, aprovação e retificação. Esmyke interrompe a contagem de Fred motinha: uma linha de evento não corresponde necessariamente a um processo. Uma integração pode repetir envios ou registrar observações distintas do mesmo ato. Antes de anunciar um total, precisamos declarar o que, exatamente, entra na conta.
+Esmyke transformou a pergunta em um percurso analítico: percorrer muitos eventos, selecionar colunas, agregar valores, registrar o corte e devolver um resultado que pudesse ser reproduzido. A história de `P-2026-001` continuava útil, mas agora fazia parte de uma população de eventos sintéticos. O contrato de consulta transacional não era automaticamente o melhor contrato de análise.
 
+O capítulo distingue trabalho operacional de trabalho analítico sem anunciar uma guerra entre eles. Layout colunar, lotes, formatos como Parquet e caminhos de execução com menos cópias podem reduzir custos em cenários específicos. Mas uma otimização que perde a posição do histórico ou monopoliza a memória do serviço cobra a conta depois. A pergunta deixa de ser “quantos por segundo?” e passa a incluir “com que recursos, com qual corte e sob qual concorrência?”.
 
 ## Da linha operacional à análise por colunas
 
@@ -109,6 +110,8 @@ Campos JSON serializados em `attrs_json` também exigem atenção ao processamen
 O uso de notebooks e ferramentas externas precisa de autenticação e transporte apropriados à superfície exposta. Bytes Arrow IPC e um serviço gRPC Flight completo são contratos diferentes. O operador deve testar a interoperabilidade do cliente escolhido, incluindo comportamento de tickets inválidos, cortes e erros. A documentação de conexão precisa apontar para a interface realmente implantada.
 
 No relatório, Kleber Giordani registra quais eventos entraram, até qual corte, com quais regras e limites. Se faltou conteúdo ou houve recusa por orçamento, isso participa da interpretação. Fred motinha enfim apresenta o total com sua unidade e seu alcance, e Gotardo consegue conferir a classificação de P-2026-001. O número ganhou utilidade porque conseguimos explicar de onde veio, o que mede e em quais condições pode ser reproduzido.
+
+A contagem por dedos terminou quando Esmyke entregou uma consulta mensurável. Gotardo recebeu o número e também o corte temporal. Kleber Giordani recebeu os critérios para reproduzi-lo. Velho Satanico recebeu algo que raramente aparece num slide: um orçamento explícito de recursos.
 
 ## Fontes e limites da implementação
 

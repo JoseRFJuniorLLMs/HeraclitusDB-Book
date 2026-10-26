@@ -1,9 +1,10 @@
 # Um estudo de caso simulado de auditoria pública
 
-Gotardo chegou à reunião da instituição pública fictícia com duas versões do mesmo documento. Havia marcado a primeira como “recebida” e a segunda como “retificada”; alguém havia chamado ambas de “final”. — O documento pode ter duas versões. O final está exagerando — comentou ela. Na simulação de P-2026-001, havia troca de beneficiário, solicitação de liberação e aprovação pendente. Kleber Giordani precisava reconstruir o registro diante da suspeita de que alguém com privilégio técnico tentara mudar a sequência apresentada à auditoria. O estudo procura limites da evidência e controles necessários antes de qualquer implantação real.
+Gotardo trouxe duas versões do mesmo documento para a reunião da instituição fictícia. Uma havia sido recebida; a outra, retificada. Ambas apareciam numa lista chamada “versão final”. Fred motinha perguntou se poderiam apagar a palavra “final” e seguir. Kleber Giordani quis ir além: quem viu qual versão quando a recomendação foi registrada?
 
-Todo o cenário deste capítulo é simulado, inspirado em problemas gerais de auditoria pública. Não representa implantação na AGU, no STF ou em outro órgão. Nomes de scripts ou comentários que mencionem instituições não comprovam contratação, operação ou homologação. Também não apresentamos números de ataques, latência ou taxa de bloqueio que não tenham sido medidos. A utilidade do caso está no método de investigação, não em uma alegação de sucesso institucional.
+No exercício `P-2026-001`, Pessoa A e Pessoa B são apenas rótulos sintéticos. Ainda assim, a simulação precisa respeitar a diferença entre exibir o cadastro atual, demonstrar o que se sabia no momento da aprovação e avaliar se o ato seguiu a regra correspondente. Esmyke traçou a sequência de eventos; Velho Satanico verificou o que poderia ser recuperado; Gotardo traduziu a explicação para a linguagem de quem aguardaria atendimento.
 
+Este capítulo não relata uma implantação na AGU, no STF ou em qualquer órgão real. Ele testa perguntas que uma auditoria pública poderia fazer, separando mecanismo técnico de competência institucional e validade jurídica. O rio dos registros é útil porque permite voltar às margens anteriores; não porque substitua a responsabilidade de quem decide.
 
 ## O documento como registro de uma responsabilidade
 
@@ -117,6 +118,8 @@ No exercício, o pacote contém intenção administrativa e resultado de exporta
 Podemos afirmar que existem fundações do protocolo e um cenário de exportação documentado. A garantia universal continua sem demonstração. Rastreamos handlers, sincronização da intenção e exigência do token, além dos possíveis caminhos alternativos; testamos crash e reconstrução da idempotência. O tipo ajuda a organizar a chamada. Seu significado depende de quem o produz, quando o produz e de como o executor o exige. Velho Satanico fecha a revisão com uma tarefa localizável para cada ligação que falta.
 
 O piloto proposto usa destino sintético idempotente e sequência explícita. Cada janela de falha recebe teste e observação independente. O relatório distingue protótipo e código upstream, listando integrações pendentes. Gotardo finalmente devolve ao processo suas duas versões bem identificadas. O próximo capítulo leva essa mesma disciplina à tela comum de edição: como corrigir um cadastro sem apagar o caminho que explica a correção?
+
+A instituição fictícia recebeu um pacote capaz de mostrar atos, versões e lacunas. Não recebeu uma sentença automática. Gotardo podia explicar o histórico à pessoa interessada; Kleber Giordani podia apontar as verificações disponíveis e as pendências. A tecnologia ampliava a responsabilidade de esclarecer, não a substituía.
 
 ## Fontes
 

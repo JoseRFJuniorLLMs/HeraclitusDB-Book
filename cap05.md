@@ -1,13 +1,13 @@
 # Ordene registros sem inventar causalidade global
 
-O relógio da parede marcava dez horas. O notebook de Fred motinha estava alguns minutos adiantado; o telefone de Gotardo já tinha recebido a retificação, mas o servidor ainda não. No quadro, a aprovação de `P-2026-001` aparecia antes dela. Velho Satanico perguntou qual dos quatro queria ser o dono do tempo. Ninguém se candidatou.
+Três relógios discordavam na mesa. O notebook de Fred motinha estava adiantado; o posto de Gotardo já vira a retificação; o servidor ainda esperava a entrega. Na tela de `P-2026-001`, uma aprovação parecia ter ocorrido antes de algo que outra testemunha jurava ter visto primeiro.
 
-A aprovação chegou primeiro ao servidor, embora a fonte declarasse que a retificação fora produzida antes. “Qual aconteceu primeiro?” agora precisava de complemento: produzido na fonte, recebido pelo conector, admitido no log ou usado como entrada de outro ato? Sem esse complemento, todos poderiam responder certo e discordar a tarde inteira.
+— Qual relógio vamos obedecer? — perguntou Fred.
+— Primeiro, diga qual pergunta queremos responder — devolveu Esmyke.
 
-Esmyke mantém os relógios na conversa, mas tira deles a tarefa de resolver tudo. Máquinas divergem, mensagens atrasam e fontes podem fornecer horários errados. Uma posição no log ordena a admissão naquele histórico. Não revela sozinha a ocorrência no mundo nem transforma vizinhos em causa e efeito. Um relógio híbrido acrescenta monotonicidade e contexto temporal sob seu contrato. Ainda assim, nenhum contador recebe onisciência por ser um inteiro grande.
+Velho Satanico escreveu LSN ao lado do registro. Kleber Giordani anotou HLC e uma palavra incômoda: causalidade. A posição em um log fornece a ordem definida por aquele registro; um relógio híbrido coordena informações físicas e lógicas segundo regras próprias; uma dependência causal exige evidência ou relação explícita. São respostas distintas, ainda que todas possam caber numa coluna chamada “tempo”.
 
-Este capítulo separa essas noções para que o leitor possa formular consultas precisas. A distinção é importante na operação, na investigação e na decisão do agente. Quando a equipe diz antes, precisa indicar antes em qual eixo. Quando diz causado por, precisa indicar qual relação foi registrada ou qual inferência está sendo feita. O armazenamento pode ajudar a preservar essas informações, sem fornecer uma cronologia universal por simples numeração.
-
+O rio de Heráclito tem margens, mas não carrega um relógio universal preso à nascente. Neste capítulo, a equipe aprende a formular afirmações temporais pequenas e verificáveis. Uma ordem que o sistema garante vale mais do que uma simultaneidade impossível vendida em letras grandes.
 
 ## Lamport e a ordem que não depende de relógios perfeitos
 
@@ -105,6 +105,8 @@ Kleber Giordani escreve uma fila para o exercício: protocolo no LSN quarenta, a
 **Resposta comentada.** No primeiro histórico, a ordem de admissão é protocolo, aprovação, retificação e recomendação. A recomendação declara dependência das duas entradas citadas. A validade da retificação diz algo sobre o domínio e precisa ser interpretada conforme sua fonte e regra. O LSN dois do outro log não pode ser comparado diretamente aos números do primeiro. Nenhuma dessas posições, isoladamente, prova ordem global de ocorrência ou causa física.
 
 Para avaliar se a aprovação considerou a retificação, precisamos das entradas efetivamente lidas, não apenas da validade retroativa. Para avaliar a recomendação, os pais fornecem uma trilha declarada, mas a confiança na completude depende da integração. O exercício ensina a formular conclusões proporcionais à evidência. Uma análise que reconhece o que falta é mais útil do que uma cronologia artificialmente certa.
+
+Os relógios da sala continuaram discordando. Esmyke não os acertou por decreto; etiquetou os tempos e os contratos. Gotardo descobriu que uma pergunta com a fronteira correta pode valer mais do que um horário com seis casas decimais. O passado não ficou simples, mas ficou interrogável.
 
 ## Referências e unidades adotadas
 

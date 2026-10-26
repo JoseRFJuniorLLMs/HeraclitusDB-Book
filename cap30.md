@@ -1,9 +1,10 @@
 # Qualificar uma plataforma que conserva a história
 
-Velho Satanico chegou ao último ensaio com uma cópia de segurança e um cronômetro. Fred motinha sugeriu melhorar o roteiro: em vez de parar o relógio quando os arquivos terminassem de copiar, só encerraríamos a medição quando Gotardo conseguisse consultar o processo `P-2026-001`. Kleber Giordani acrescentou mais uma condição: o resultado precisava estar certo. — É um cronômetro exigente — comentou Velho Satanico. Era justamente o instrumento de que precisávamos. Depois de tantos mecanismos, faltava descobrir quais promessas a equipe conseguiria sustentar diante de uma falha.
+Velho Satanico chegou ao último ensaio com uma cópia de segurança e um cronômetro. Fred motinha propôs medir até a restauração dos arquivos. Gotardo pediu que a contagem só terminasse quando pudesse consultar `P-2026-001` outra vez. Kleber Giordani acrescentou a verificação do histórico e da fronteira de confiança. Esmyke anotou tudo como critério de aceitação.
 
-O percurso trouxe documentos, retificações, aprovações e decisões de agentes. Conservar essa história ajuda a explicar os acontecimentos registrados, mas o valor da plataforma depende da coleta, do armazenamento, das projeções e dos efeitos. Um log íntegro ainda pode conter informação falsa. Uma assinatura válida pode acompanhar uma decisão indevida. Uma consulta ao passado pode usar uma projeção atrasada. Antes de entregar o sistema a quem espera atendimento, precisamos transformar essas diferenças em critérios observáveis.
+A equipe já conhecia as palavras que costumavam decorar relatórios: alta disponibilidade, integridade, desempenho, segurança. Agora cada palavra precisava de um cenário, uma observação e um resultado que outra pessoa conseguisse contestar ou reproduzir. Se o sistema reiniciasse, mas a projeção tivesse saltado eventos, não haveria recuperação completa para aquela pergunta. Se um teste falhasse por defeito da bancada, não seria honesto chamá-lo de vulnerabilidade do produto.
 
+A conclusão técnica do livro não é um selo de perfeição. É a disciplina de delimitar o que foi ensaiado, quais versões participaram e que riscos ainda permanecem abertos. O rio continuará trazendo acontecimentos. A plataforma qualificada é a que admite suas margens e sabe dizer onde estão.
 
 ## Qualificação como acumulação de perguntas respondidas
 
@@ -114,6 +115,8 @@ Na última ficha, Kleber Giordani propõe um caso à equipe e a você. Há teste
 Fred motinha responde primeiro: os testes Python dizem algo sobre o exemplo didático; o smoke, sobre os contratos exercitados naquele alvo e configuração. Shadow permite avaliar uma política, mas não demonstra seu bloqueio. Ainda faltam integração HSM, **enforcement**, aplicação efetiva dos controles, e executor autônomo qualificado. Kleber Giordani concorda. A resposta ganhou precisão sem precisar de um carimbo maior.
 
 A solução delimita um piloto sintético e constrói sua matriz. Exercita persistência e restore no motor real, demonstra topologia do gateway, verifica políticas e aprovações, qualifica executores e observa efeitos independentes. Integra confiança institucional quando for requisito e documenta privacidade e custódia. Só depois amplia o escopo, preservando lacunas em vez de substituí-las por linguagem de certeza.
+
+Quando o último teste terminou, ninguém carimbou “perfeito” no projeto. Velho Satanico guardou a lista de falhas ainda abertas; Fred motinha guardou as medições; Gotardo guardou o roteiro de consulta recuperável. Kleber Giordani guardou o que poderia ser demonstrado. A equipe descobriu que qualidade é uma obrigação contínua.
 
 ## Fontes e próximos passos
 

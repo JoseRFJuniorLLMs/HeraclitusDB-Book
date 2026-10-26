@@ -1,9 +1,10 @@
 # A Arena e os limites de um laboratório confiável
 
-Esmyke encontrou Velho Satanico olhando fixamente para uma pasta chamada `teste_final_agora_vai`. Dentro dela havia restos de três rodadas imaginárias do processo P-2026-001. — Qual delas é o estado inicial? — perguntou. — Depende de quanto otimismo você trouxe — respondeu o DBA. O candidato da vez exigia interromper um servidor durante a escrita e comparar o estado após reinício. A equipe fictícia precisava de um alvo descartável que conservasse o comportamento relevante, com arquivos, credenciais e serviços externos fora do alcance do explorador. É para esse problema que a Arena organiza isolamento e uma fronteira de controle externa ao modelo.
+Esmyke encontrou Velho Satanico diante de uma pasta intitulada `teste_final_agora_vai`. Havia resíduos de três rodadas e nenhuma indicação segura do estado inicial. Fred motinha assegurou que todas tinham sido promissoras. Kleber Giordani perguntou qual delas seria reproduzida na revisão.
 
-O Agent-Atack distingue o **daemon smoke**, processo de checagens básicas mantido em execução, da Arena manual. No smoke, o modelo usa ferramentas fixas e não recebe shell, a interface de comandos. Na Arena, Bash pode ser disponibilizado dentro de namespaces Linux descartáveis, espaços isolados de visão de recursos. Um **probe**, sondagem diagnóstica, não ganha licença para corrupção de disco por morar perto de uma ferramenta mais poderosa. Kleber Giordani desenha as duas fronteiras no quadro antes que o entusiasmo de Fred motinha desenhe uma só.
+Gotardo olhou para `P-2026-001`, o pequeno processo que emprestava contexto aos ataques, e percebeu o risco: se os documentos, permissões ou relógios mudassem entre rodadas, a equipe poderia atribuir ao sistema um comportamento causado pelo próprio laboratório. Velho Satanico renomeou a pasta mentalmente para `ainda_nao`.
 
+A Arena precisa de isolamento, dados preparados, sementes de aleatoriedade, registros de versão e critérios de limpeza. Um resultado verificável começa antes do ataque, na definição de uma bancada cujas condições conhecemos. O capítulo mostra o laboratório como parte do argumento científico: falha não pode depender da sorte, sucesso não pode depender da bagunça, e inconclusão deve permanecer um resultado honesto.
 
 ## O laboratório como parte da evidência
 
@@ -109,6 +110,8 @@ Na revisão do exercício, Fred motinha informa três crashes idênticos em P-20
 Falta a referência de durabilidade: sem operações reconhecidas, não sabemos o que o sistema prometeu conservar. Falta equivalência do estado inicial: as quedas seguintes podem ser sintomas da primeira corrupção. Falta comparação tipada independente: o julgamento do agente não a substitui. A solução usa cópias novas da mesma configuração e registra cada confirmação antes da interrupção. Após reinício, o oráculo compara identificadores e conteúdo, procura registros fantasmas e verifica a reconstrução da projeção. Conservamos observações e **digests**, resumos de integridade, por rodada.
 
 Uma mesma violação nas três condições controladas pode permitir promover o achado conforme o contrato. Se o alvo nem reinicia por falha de montagem, o primeiro conserto pertence ao laboratório. Velho Satanico resume o trabalho sem o antigo nome da pasta: — Agora sabemos o que é novo em “arena nova”. Com o lugar da experiência definido, o capítulo seguinte organiza as perguntas que vale levar para dentro dele.
+
+A pasta `teste_final_agora_vai` ganhou versão, manifesto e origem dos dados. Velho Satanico não prometeu que o próximo teste seria verde. Prometeu que outra pessoa poderia reconstruir o cenário. Para uma investigação técnica, era um compromisso mais difícil — e mais digno.
 
 ## Fontes e estado observado
 

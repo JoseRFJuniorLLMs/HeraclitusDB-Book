@@ -1,9 +1,10 @@
 # Projeções que podem ser reconstruídas com segurança
 
-Kleber Giordani encontrou a retificação na pasta, Gotardo viu aprovado no painel e Fred motinha pronunciou a palavra corrupção com solenidade de filme policial. Velho Satanico pediu que ninguém prendesse o banco antes de ouvir o índice. No escritório fictício, P-2026-001 continua sendo nosso processo de ensaio. A tela pode estar atrasada, a regra pode interpretar mal a retificação ou a projeção pode ter voltado incompleta de uma restauração. Cada hipótese pede uma investigação diferente; apagar arquivos agora só diminuiria nossas chances de saber qual delas ocorreu.
+A pasta de Gotardo continha a retificação; o painel de Fred motinha ainda mostrava uma situação anterior. Kleber Giordani suspeitou de corrupção. Velho Satanico pediu que ninguém decretasse o fim do banco antes de consultar o índice de progresso.
 
-Esmyke abriu duas janelas: numa, os registros do log; noutra, a representação preparada para o painel. A projeção transforma eventos em algo útil à leitura: lista de pendências, grafo de relações ou índice textual. Esses resultados podem nascer das mesmas entradas sem serem a mesma estrutura. — A ficha pode estragar sem a pasta desaparecer — reconheceu Gotardo. Essa distinção permite reconstruir a representação quando ainda conservamos fonte e regras suficientes.
+Esmyke mostrou o log de `P-2026-001` e a posição até a qual a projeção havia trabalhado. Havia diferença entre “o evento foi admitido” e “esta tela já incorporou o evento”. Gotardo, que precisava atender alguém e não explicar arquitetura, perguntou quanto tempo a defasagem poderia durar e como a interface a indicaria.
 
+Uma visão materializada acelera perguntas repetidas, mas vive sob um contrato de atualização. Seu conteúdo depende do corte, da versão do redutor e das fontes auxiliares. O capítulo explica como reconstruir, trocar e observar projeções sem fingir sincronia instantânea. Se o rio segue correndo, o painel deve dizer de qual margem observou a água — e até onde conseguiu vê-la.
 
 ## A ficha de consulta como materialização da história
 
@@ -112,6 +113,8 @@ Na projeção de P-2026-001, uma comparação de amostra deve conferir vínculos
 O tempo de replay cresce com o material necessário e com o custo da regra. Checkpoints podem reduzir o trecho a percorrer, mas trazem o custo de armazenar e validar snapshots. A retenção precisa definir quais checkpoints e eventos permanecerão disponíveis. Um checkpoint sem o trecho posterior pode representar apenas um passado; um trecho sem a regra compatível pode não reconstruir o mesmo resultado.
 
 Velho Satanico escreve dois objetivos no procedimento: voltar a atender rapidamente e reproduzir uma interpretação histórica. Eles se sobrepõem, mas pedem materiais diferentes. O primeiro pode exigir snapshots e coordenação; o segundo, regras antigas e suas dependências. Kleber Giordani devolve a ficha ao processo com a versão identificada. A expressão reconstruível ganhou conteúdo: sabemos o que conservar, o que verificar e em quais condições a representação pode voltar.
+
+O painel deixou de parecer desonesto quando passou a declarar até onde havia avançado. Kleber Giordani ainda podia cobrar uma defasagem menor; Gotardo podia atender com a informação sobre seu corte. A transparência não eliminou o atraso. Eliminou a pretensão de que atraso e inexistência fossem a mesma coisa.
 
 ## Fontes e limites da implementação
 

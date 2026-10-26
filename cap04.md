@@ -1,15 +1,12 @@
 # Conheça o HRKL v6 sem confundir história e arquivo
 
-Velho Satanico apareceu com dois arquivos e a expressão serena de quem já sabia qual discussão viria. Ambos guardavam os acontecimentos de `P-2026-001`; um ocupava menos espaço. Fred motinha comparou os hashes dos arquivos, encontrou diferença e anunciou adulteração. Gotardo observou que também tinha a mesma história em pasta larga e pasta estreita, embora nenhuma das duas tivesse ganhado um algoritmo.
+Velho Satanico trouxe duas cópias de uma história. Ambas continham os acontecimentos de `P-2026-001`; uma era menor, a outra incluía um envelope físico diferente. Fred motinha calculou os hashes, encontrou resultados distintos e proclamou uma fraude. Kleber Giordani pediu calma.
 
-— Antes de condenar a pasta — disse Esmyke —, vamos separar o que foi contado de como foi guardado.
+— Estamos comparando a história lógica ou os bytes do arquivo?
 
-Protocolo, retificação, aprovação e decisão precisam sobreviver à gravação e à reabertura. Também queremos comprimir segmentos antigos sem trocar a identidade dos acontecimentos.
+Esmyke desenhou a fronteira entre evento, serialização, quadro físico e segmento. Gotardo reconheceu a diferença: dois conjuntos de folhas podem registrar a mesma sequência de atos sem serem o mesmo objeto material. O HRKL v6 entra no livro nesse ponto, não como sigla de prestígio, mas como um contrato de armazenamento que precisa especificar versões, comprimentos, verificações e tratamento de erro.
 
-Essa é uma fronteira central do HRKL v6. A sequência lógica pode continuar a mesma quando sua representação física muda. O arquivo **RAW**, na disposição original sem o empacotamento, e o **PACKED**, empacotado em blocos comprimidos, podem codificar os mesmos registros com bytes diferentes. A equivalência precisa ser conferida antes da troca de geração. Ter sido produzido pelo mesmo programa não é certificado de equivalência: o programa também pode estar errado.
-
-O código consultado organiza essa separação em módulos próprios. O registro canônico define identidade lógica. A raiz lógica resume uma sequência de registros. A codificação física organiza bytes. O manifesto descreve gerações e estados. Estruturas auxiliares aceleram a leitura. Neste capítulo, seguiremos essas fronteiras em vez de apresentar um cabeçalho fictício como representação de disco.
-
+A corrente do rio não flutua fora da matéria. Ela passa por bytes, buffers, offsets e decisões de recuperação. Para investigar um arquivo, precisamos saber o que seu formato promete, o que uma verificação detecta e o que ela não demonstra. O preço dessa precisão é abandonar frases vagas como “é o mesmo dado” até definir o sentido de “mesmo”.
 
 ## Do significado do ato à representação em bytes
 
@@ -104,6 +101,8 @@ Velho Satanico devolve os dois arquivos do começo como exercício. O RAW conté
 **Resposta comentada.** A mudança de digest físico é esperada quando a representação muda. Ela não indica, sozinha, adulteração. A raiz lógica igual sustenta equivalência sob o codec e o procedimento de verificação corretos, mas não substitui validação do objeto, do manifesto e da publicação. Precisamos conferir origem, destino, versão, namespace e estado das gerações. A comparação deve usar a raiz recalculada a partir do destino, não apenas um valor copiado de um cabeçalho.
 
 Uma extensão pergunta se a geração RAW pode ser apagada imediatamente. A resposta depende das condições de coleta. A geração PACKED precisa estar publicada e verificada, leitores antigos precisam ser considerados e o invariante da última cópia capaz de reconstrução deve continuar verdadeiro. Essa análise transforma compactação de uma simples operação de arquivo em um protocolo de ciclo de vida.
+
+Depois de comparar os dois arquivos, Fred motinha desistiu de chamar toda diferença binária de fraude. Kleber Giordani não pediu menos rigor; pediu um rigor melhor especificado. Uma história, sua representação e o compromisso sobre bytes são três objetos que podem se relacionar sem se confundir.
 
 ## Referências de implementação
 

@@ -1,5 +1,7 @@
 # HeraclitusDB — O banco que não esquece
 
+> **Edição narrativa complementar (26/10/2026):** esta branch reescreve as aberturas e os fechos dos 32 capítulos, revisa prefácio, dedicatória e concordância do elenco. Consulte [o manuscrito reunido](MANUSCRITO-INTEGRAL-REVISAO.md) e [o relatório editorial](REVISAO-NARRATIVA-ELENCO.md). Os PDFs e EPUBs existentes ainda correspondem à versão anterior desta passagem e precisarão ser recompostos.
+
 Manuscrito em 32 capítulos, com a voz narrativa inspirada no livro NietzscheDB: histórias de uma equipe fictícia, personagens recorrentes, humor de trabalho e termos em inglês explicados em português. O conteúdo conserva contexto histórico, diagramas e exercícios comentados. A revisão segue as orientações editoriais fornecidas em `editora-guidelines`.
 
 ## Livro completo

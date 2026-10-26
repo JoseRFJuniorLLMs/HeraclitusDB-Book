@@ -1,15 +1,12 @@
 # Preserve a história antes de calcular o estado
 
-Gotardo pôs a pasta de treinamento sobre a mesa e perguntou quem, afinal, tinha sido aprovado. Fred motinha, analista e dono de uma apresentação com seis slides, apontou para a tela: Pessoa B. Gotardo, servidora do protocolo com experiência suficiente para desconfiar de telas muito tranquilas, abriu a primeira folha: Pessoa A. Na ponta da mesa, Kleber Giordani, a auditora, fez a pergunta que derrubou os seis slides sem tocar no projetor:
+Gotardo entrou na sala com uma pasta que pesava menos que a dúvida que carregava. Na capa de `P-2026-001`, o nome de Pessoa B. No protocolo original, Pessoa A. Fred motinha, orgulhoso de seis slides impecáveis, mostrou a tela verde: aprovado. Kleber Giordani não olhou para a cor; procurou a versão que a decisão havia utilizado.
 
-— E quem aparecia quando a aprovação foi dada?
+— Quem estava registrado quando a aprovação aconteceu? — perguntou.
 
-O silêncio durou o tempo de Velho Satanico, o administrador de banco de dados — DBA, na sigla inglesa —, pousar a xícara. Esmyke, a engenheira da equipe, já puxava uma cadeira para examinar os registros. Kleber Giordani, responsável pela segurança, fechou o compartilhamento da tela antes que alguém tentasse resolver o mistério distribuindo a pasta inteira. A nossa história começa assim: seis profissionais competentes diante de uma pergunta que um campo atualizado não consegue responder.
+Velho Satanico deixou a xícara no pires. Esmyke abriu o caderno de engenharia. Durante um instante, a sala teve cinco pessoas, três respostas e nenhuma prova. A tela mostrava o presente com uma convicção que a história não autorizava. O problema não era decidir se Pessoa A ou Pessoa B tinha razão; era recuperar o percurso dos registros, as autorizações e a informação disponível em cada etapa.
 
-O processo sintético se chama `P-2026-001`. Pessoa A é a beneficiária que os exemplos técnicos chamam de **Pessoa A**; Pessoa B corresponde a **Pessoa B**. Esses rótulos permanecerão nos códigos, nas figuras e no laboratório. O protocolo informa Pessoa A, recebe um documento e segue para análise. Depois chega uma retificação para Pessoa B; há uma aprovação e uma recomendação automatizada. Na tela atual, beneficiária e situação cabem em dois campos. Para explicar a decisão anterior, porém, precisamos saber quais alterações, documentos e regras estavam disponíveis e qual versão chegou ao agente. Uma transação confirmada não fornece sozinha essa história.
-
-Este escritório, sua equipe, as beneficiárias e os documentos são fictícios. As cenas encenam problemas de engenharia; não relatam uma implantação ou um procedimento oficial de organização real. Você vai acompanhar a equipe estudando o HeraclitusDB, com a familiaridade de quem já conhece aplicações, transações e estruturas de dados, mas talvez ainda não tenha construído um armazenamento orientado a eventos. O objetivo é aprender a preservar história, reconstruir consultas e avaliar evidências. E, se possível, voltar para casa sem uma reunião extra para explicar o que a reunião anterior decidiu.
-
+Este é um caso inteiramente fictício, criado para acompanhar o leitor. Pessoa A e Pessoa B são rótulos sintéticos, preservados nos códigos, diagramas e exercícios. Esmyke trabalha na engenharia; Velho Satanico cuida da persistência; Gotardo conhece o protocolo; Fred motinha analisa as demandas; Kleber Giordani examina segurança e evidências. São cinco personagens, com funções distintas e falhas humanas reconhecíveis. O livro começa onde a tela termina: na pergunta sobre o passado que não pode ser respondida por um único campo atualizado.
 
 ## Heráclito e a pergunta sobre permanência
 
@@ -106,11 +103,13 @@ Outro risco é assumir que todo índice perdido é trivialmente recuperável. Re
 
 ## Exercite a diferença entre valor e história
 
-Gotardo distribui quatro cartões para encerrar o encontro. No primeiro, o protocolo informa Pessoa A, Pessoa A. No segundo, uma aprovação referencia esse protocolo. No terceiro, a retificação informa Pessoa B, Pessoa B. No quarto, o agente recomenda continuidade após ler a retificação. A tela atual mostra Pessoa B e aprovado. Fred motinha fica com a tarefa de responder, sem usar o slide: quais cartões explicam se a primeira aprovação analisou Pessoa B? E quais explicam se a recomendação posterior a analisou?
+Gotardo distribui quatro cartões para encerrar o encontro. Nesta variação do exercício, o primeiro cartão protocola Pessoa A; o segundo registra uma aprovação que referencia esse protocolo; o terceiro contém a retificação para Pessoa B. No quarto, o agente recomenda continuidade após ler a retificação. A tela atual mostra Pessoa B e aprovado. Fred motinha fica com a tarefa de responder, sem usar o slide: quais cartões explicam se a primeira aprovação analisou Pessoa B? E quais explicam se a recomendação posterior a analisou?
 
 **Resposta comentada.** A primeira pergunta exige o protocolo e a aprovação, incluindo a referência à versão analisada. A retificação posterior não muda retroativamente a entrada daquela aprovação. A segunda pergunta exige a recomendação, a retificação e o contexto de leitura registrado. A projeção atual serve como acesso rápido, mas não substitui essas referências. Se o contexto de leitura estiver ausente, a resposta correta é reconhecer a limitação, não inferir a entrada a partir do estado atual.
 
 Você pode aplicar a mesma pergunta aos requisitos do seu sistema: que dado será necessário para explicar cada decisão, e em qual instante ele deve ser capturado? Depois entram produtor, validação e consulta. É melhor descobrir isso agora do que procurar, meses depois, uma informação cuja única existência foi numa variável temporária. Variável temporária não comparece à auditoria, por mais convites que a equipe envie.
+
+Ao fechar a pasta, Gotardo percebeu que já não bastava perguntar “quem está na tela?”. Fred motinha reformulou: “Qual acontecimento fez essa tela existir?”. Era uma pergunta menos confortável e muito mais útil. Kleber Giordani guardou os dois enunciados: um descrevia estado; o outro abria a investigação da história.
 
 ## Referências e limites da leitura
 

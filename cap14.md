@@ -1,9 +1,12 @@
 # Recuperação multimodal sem confundir relevância com verdade
 
-Gotardo lembrava de correção cadastral. O documento dizia alteração de titular. Fred motinha ofereceu procurar por qualquer coisa parecida e recebeu de Kleber Giordani uma pergunta curta: parecida com qual processo? No laboratório fictício, a retificação de P-2026-001 não pode desaparecer porque usamos outras palavras, nem ser substituída por um texto semelhante de outro beneficiário. Precisamos combinar pistas, respeitar autorização e conferir identidade. A busca ajuda a encontrar; o encontro ainda precisa ser examinado.
+Gotardo pediu a retificação de `P-2026-001`. A busca textual não encontrou a expressão exata; uma busca vetorial ofereceu documentos semanticamente próximos; o grafo apontou relações explícitas. Fred motinha quis somar tudo e chamar o primeiro resultado de verdade. Kleber Giordani cobriu a tela com uma folha.
 
-Esmyke divide o trabalho entre texto, vetores e relações. O texto encontra correspondências de termos; vetores aproximam representações numéricas; o grafo segue conexões modeladas. A fusão combina as listas de candidatos. — Uma comissão de palpites? — provoca Velho Satanico. Uma combinação de sinais úteis, com contratos verificáveis. Nenhum canal, nem a soma deles, certifica que o documento é verdadeiro ou que basta para autorizar a aprovação.
+— Antes de ordenar, quem pode ver cada documento? E depois de ordenar, quem garante que ele é a evidência certa?
 
+Esmyke explicou que palavras, embeddings e arestas respondem a critérios diferentes. A fusão pode melhorar a recuperação, mas não transforma semelhança em autoria, autorização ou correção factual. Velho Satanico lembrou que até um índice excelente pode envelhecer enquanto a história recebe novos eventos.
+
+O capítulo percorre BM25, busca aproximada, grafos e combinação de rankings como ferramentas para encontrar candidatos. Depois vem o trabalho menos fotogênico: medir qualidade, respeitar cortes temporais e não expor resultados proibidos nos próprios títulos. A memória pode oferecer pistas. A prova ainda precisa ser construída.
 
 ## A busca combina tradições de recuperação diferentes
 
@@ -107,6 +110,8 @@ Um teste negativo pode consultar P-2026-001 com um principal sem acesso ao docum
 O agente recebe a lista e Fred motinha pergunta se o score basta. *Score* é uma pontuação; não é uma explicação do conteúdo. Esmyke fornece identidades, trechos e referências, além das limitações da execução. Se o canal vetorial falhou e só o texto respondeu, isso precisa ficar claro. O agente deve conseguir avaliar o material que realmente recebeu, e a equipe deve conseguir separar erro de recuperação de erro na resposta produzida.
 
 A avaliação final compara tanto rankings quanto respostas produzidas com os documentos. Podemos ter uma recuperação adequada e uma geração que interpreta a retificação de modo errado. Podemos ter uma recuperação incompleta e um agente que reconhece a insuficiência. Separar essas camadas permite corrigir o componente responsável e evitar a promessa de recuperação perfeita que nenhum conjunto pequeno de exemplos sustenta.
+
+Fred motinha encontrou a retificação correta depois de combinar pistas. Kleber Giordani pediu a versão, a autorização e a origem. A busca ajudara a formular o caminho; não havia encerrado a investigação. Uma boa lanterna ilumina a prova, mas não a inventa.
 
 ## Fontes e limites da implementação
 

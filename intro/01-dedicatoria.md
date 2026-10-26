@@ -1,3 +1,3 @@
 # Dedicatória
 
-*A Lais Electra, Coraline Ximenes e Elizabeth Bedoya, com carinho e gratidão.*
+*Às minhas filhas, Lais Electra, Coraline Ximenes e Elizabeth Bedoya, dedico este livro com todo o meu amor.*

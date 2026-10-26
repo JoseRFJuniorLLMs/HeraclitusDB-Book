@@ -1,13 +1,10 @@
 # Escolha CPU e GPU com medidas reproduzíveis
 
-Fred motinha apareceu com a foto de uma GPU antes de aparecer com uma medida. A busca de documentos semelhantes a `P-2026-001` estava lenta, e a placa tinha ventoinhas suficientes para sugerir uma solução. Velho Satanico perguntou onde se gastava o tempo. Fred motinha apontou para a palavra “lenta” no chamado.
+Fred motinha chegou ao laboratório com uma fotografia de uma GPU e nenhuma medição. Velho Satanico perguntou onde `P-2026-001` perdia tempo. Fred apontou para um chamado escrito “está lento”; Esmyke pediu as etapas da consulta. Gotardo, impaciente com qualquer espetáculo que não encurtasse a espera na tela, ligou o cronômetro.
 
-Esmyke começou pelo percurso: disco, decodificação, filtros, distâncias, recuperação de documentos, fila. Se o custo estivesse em outra etapa, a GPU talvez apenas aguardasse mais depressa. Gotardo queria a consulta pronta; a foto da placa podia esperar.
+A busca podia gastar tempo em serialização, transferência, índice, filtro, rede ou montagem da resposta. Uma placa veloz não apaga a soma desses custos. Kleber Giordani acrescentou outra exigência: preservar o conjunto de dados, a qualidade dos resultados e as condições de comparação, para que “mais rápido” não significasse “respondeu outra coisa”.
 
-O HeraclitusDB inclui um índice HNSW implementado no próprio **crate**, pacote de código Rust, e o separa do log canônico. O **workspace**, conjunto de pacotes do projeto, declara edição Rust 2021 e inclui um pacote de GPU. Isso permite discutir organização e opções; não comprova compilação em qualquer máquina ou taxa de consultas. Desempenho precisa de ambiente, dados, parâmetros e procedimento.
-
-CPU e GPU entram como opções de execução para uma tarefa definida. Uma CPU pode servir bem a muitas consultas; uma GPU pode beneficiar lotes e certos cálculos paralelos. Transferência, memória, concorrência e manutenção entram na conta. Vamos medir o serviço inteiro que a aplicação recebe e preservar os mesmos contratos de histórico e decisão em cada caminho. O investimento começa pela pergunta de Gotardo, não pela quantidade de ventoinhas.
-
+O capítulo é um julgamento por medidas. CPU, SIMD e GPU são instrumentos, não credos. A equipe vai distinguir latência de vazão, média de cauda e ganho de microbenchmark de ganho percebido pela aplicação. Quando os números chegarem, Fred poderá comemorar uma otimização real. Até lá, a fotografia fica na parede como a GPU mais barata do projeto.
 
 ## A especialização de máquinas e a medida do trabalho
 
@@ -120,6 +117,8 @@ Esmyke substitui a foto da GPU por uma conta de exercício: a consulta leva cem 
 **Resposta comentada.** Nesse exemplo, a alteração aumenta o tempo total em duas unidades. A aceleração local não melhora a consulta. A investigação deve examinar recuperação e filtros, que dominam o custo, e verificar se lotes ou residência de dados mudariam o cenário. Os valores são didáticos. Não descrevem uma medida do HeraclitusDB e não estabelecem que GPU será inadequada em outra carga.
 
 Também seria necessário avaliar memória, concorrência e qualidade. Uma mudança que economiza tempo de documentos pode alterar disponibilidade de conteúdo ou introduzir cache desatualizado. Uma mudança de filtros pode comprometer autorização. O exercício reforça que desempenho deve ser tratado junto aos contratos de correção e história.
+
+A fotografia da GPU permaneceu na parede do laboratório. Fred motinha acrescentou abaixo uma tabela de medições, desta vez com qualidade e percentis. Gotardo preferiu a segunda decoração: ela dizia quanto tempo precisaria esperar. O desempenho deixara de ser uma ideia e passara a ser um experimento.
 
 ## Referências e fronteira das conclusões
 

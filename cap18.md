@@ -1,9 +1,10 @@
 # Conectores assinados e a administração da confiança
 
-Fred motinha colocou o pacote novo na mesa de revisão e anunciou: assinado, portanto aprovado. Kleber Giordani perguntou quem confiava na chave; Gotardo perguntou por que retificação recusada havia virado concluída na amostra. O silêncio foi mais rápido que o download. No laboratório fictício, o conector de P-2026-001 ganhou uma atualização que também altera uma regra antiga. Precisamos conhecer o publicador, verificar os bytes e revisar a interpretação. A assinatura ajuda numa parte desse trabalho.
+Fred motinha ergueu um pacote de conector assinado como se fosse um diploma de bom comportamento. Kleber Giordani pediu a origem da chave; Gotardo perguntou por que a nova versão chamava uma retificação recusada de concluída. O pacote continuava assinado. A confiança, nem tanto.
 
-O *registry*, o catálogo de artefatos do Forge, organiza pacotes e verificação. Vamos separar autenticidade do pacote, confiança na chave e qualidade semântica do conector. Kleber Giordani reserva uma coluna para cada pergunta no parecer. Um pacote legitimamente assinado ainda pode carregar regra errada ou maliciosa quando o processo de publicação foi comprometido. A cadeia de suprimentos reúne etapas e responsáveis; usar criptografia numa delas não encerra a investigação das demais.
+Esmyke separou três atos: produzir uma versão, verificar sua autenticidade e autorizar sua utilização em determinada fonte. Velho Satanico lembrou que chaves expiram, mudam de custódia e precisam ser revogadas. A assinatura ajuda a identificar o que foi distribuído, mas não concede acerto semântico ao código que interpreta `P-2026-001`.
 
+Este capítulo segue a cadeia da confiança com o cuidado que ela exige. Assinaturas, HMAC, criptografia autenticada e políticas de implantação têm papéis distintos. O sistema precisa saber em que autoridade confia, para qual finalidade e com qual versão. A prova criptográfica evita certas substituições; os testes de negócio evitam outras. Confundi-las é oferecer a um erro perfeitamente assinado uma cadeira na produção.
 
 ## Diffie e Hellman e a separação entre chaves
 
@@ -110,6 +111,8 @@ Se uma adaptação for necessária, ela deve produzir uma versão revisada, com 
 Um conector defeituoso pode ter produzido fatos semanticamente errados com integridade criptográfica válida. A correção deve explicar esse diagnóstico. O histórico pode conservar os fatos anteriores e registrar novas interpretações ou decisões de revisão. A assinatura antiga continua informando quais bytes foram usados, mas não passa a certificar a correção administrativa que os testes posteriores refutaram.
 
 Gotardo devolve P-2026-001 à revisão: a retificação recusada não pode continuar consolidada como concluída depois da descoberta. A equipe precisa identificar processos afetados, janela da versão defeituosa e regra corrigida. O histórico conserva os fatos anteriores e a explicação da correção. Fred motinha atualiza sua frase inicial: o pacote tem assinatura válida e ainda precisa passar pelo aceite semântico. Agora a assinatura participa de uma confiança que conseguimos administrar.
+
+O conector voltou para a revisão, embora continuasse com assinatura válida. Kleber Giordani considerou isso uma vitória da engenharia. Gotardo queria que “concluído” voltasse a significar concluído. A assinatura protegeu o pacote contra certas trocas; o teste de domínio protegeu a interpretação contra um erro perfeitamente autêntico.
 
 ## Fontes e limites da implementação
 
