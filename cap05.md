@@ -1,5 +1,13 @@
 # Ordene registros sem inventar causalidade global
 
+> “Um homem com um relógio sabe que horas são. Um homem com dois relógios nunca tem certeza.”
+>
+> — Lei de Segal, ditado popularizado no século XX
+
+> “Percebi uma verdade muito simples: não era só eu que estava preocupado. Meu adversário também estava.”
+>
+> — Mikhail Tal
+
 O relógio da parede marcava dez horas. O notebook de Fred motinha estava alguns minutos adiantado; o telefone de Gotardo já tinha recebido a retificação, mas o servidor ainda não. No quadro, a aprovação de `P-2026-001` aparecia antes dela. Velho Satanico perguntou qual dos quatro queria ser o dono do tempo. Ninguém se candidatou.
 
 A aprovação chegou primeiro ao servidor, embora a fonte declarasse que a retificação fora produzida antes. “Qual aconteceu primeiro?” agora precisava de complemento: produzido na fonte, recebido pelo conector, admitido no log ou usado como entrada de outro ato? Sem esse complemento, todos poderiam responder certo e discordar a tarde inteira.
@@ -66,6 +74,8 @@ O método `observe` incorpora um valor remoto pelo máximo. O comentário de imp
 
 A escolha tem uma consequência que Kleber Giordani quer deixar visível: um carimbo remoto muito adiantado pode empurrar o relógio lógico para a frente da parede. A operação precisa monitorar o desvio e decidir políticas na fronteira de confiança. O comentário assume um modelo não bizantino para a replicação mencionada — isto é, não cobre um participante malicioso manipulando carimbos como se fosse apenas uma falha comum. O HLC organiza tempo sob premissas; não é um serviço universal de hora confiável.
 
+Duas correções recentes mostram que essas premissas são levadas a sério. O `now` deixou de somar um ao valor máximo de sessenta e quatro bits: agora satura, porque voltar a zero quebraria a ordenação da qual depende a busca por `AS OF TIMESTAMP`. E, desde outubro, o consenso carimba o `ts_hlc` no momento de aplicar cada entrada, igual em todos os nós, com a regra `max(carimbo anterior + 1, relógio da entrada)`. Antes, cada réplica podia carimbar a mesma entrada com seu próprio relógio. Fred motinha perguntou se isso não era só um detalhe. Kleber Giordani respondeu que três réplicas com três horários para o mesmo fato não são um detalhe; são três depoimentos.
+
 ## Relacione ordem, dependência e validade
 
 A figura mostra os eixos que devem permanecer separados. A posição do log organiza admissão. O HLC oferece um carimbo monotônico conforme o mecanismo. Os pais registram dependências declaradas. A validade descreve o intervalo atribuído ao acontecimento no domínio.
@@ -106,8 +116,10 @@ Kleber Giordani escreve uma fila para o exercício: protocolo no LSN quarenta, a
 
 Para avaliar se a aprovação considerou a retificação, precisamos das entradas efetivamente lidas, não apenas da validade retroativa. Para avaliar a recomendação, os pais fornecem uma trilha declarada, mas a confiança na completude depende da integração. O exercício ensina a formular conclusões proporcionais à evidência. Uma análise que reconhece o que falta é mais útil do que uma cronologia artificialmente certa.
 
+> **Lance de Kleber.** O relógio de xadrez tem dois mostradores, e nenhum deles marca a hora do mundo: cada um mede apenas o tempo de um jogador. A ordem da partida não vem dos relógios; vem do número do lance na planilha. O lance 23 das brancas vem depois do lance 22 das pretas, esteja o relógio adiantado, atrasado ou parado por falta de pilha. Nem Bobby Fischer, que patenteou um relógio com acréscimo de tempo a cada lance, tentou sincronizar os jogadores com o horário oficial. — Então o número do lance é o LSN? — perguntou Fred motinha. — Do tabuleiro, sim — respondeu Kleber. — Do mundo, não. O mundo tem outros tabuleiros.
+
 ## Referências e unidades adotadas
 
-Consulta local de 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. O layout, os métodos e o comentário sobre desvio estão em [crates/heraclitus-core/src/hlc.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/hlc.rs). O uso de LSN e HLC no registro RAW aparece em [crates/heraclitus-log/src/v6/raw.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/raw.rs).
+Releitura de 25 de novembro de 2026 da release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. O carimbo determinístico no apply está em `crates/heraclitus-raft/src/consensus.rs`. O layout, os métodos e o comentário sobre desvio estão em [crates/heraclitus-core/src/hlc.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-core/src/hlc.rs). O uso de LSN e HLC no registro RAW aparece em [crates/heraclitus-log/src/v6/raw.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/raw.rs).
 
-Os campos de validade e pais pertencem a [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/event.rs). O deslocamento para comparar períodos está em [crates/heraclitus-log/src/v6/gc.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/gc.rs). Não simulamos relógios nem replicação durante a revisão. Os exemplos numéricos são didáticos e não alegam causalidade global ou tempo certificado.
+Os campos de validade e pais pertencem a [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-core/src/event.rs). O deslocamento para comparar períodos está em [crates/heraclitus-log/src/v6/gc.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/gc.rs). Não simulamos relógios nem replicação durante a revisão. Os exemplos numéricos são didáticos e não alegam causalidade global ou tempo certificado.

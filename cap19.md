@@ -1,5 +1,13 @@
 # Normalização de eventos e quarentena de observações desconhecidas
 
+> “O bom dos padrões é que existem muitos para escolher.”
+>
+> — Andrew S. Tanenbaum, *Computer Networks*, 1981
+
+> “O peão passado é um criminoso que deve ser mantido sob chave e cadeado. Medidas brandas, como a vigilância policial, não bastam.”
+>
+> — Aron Nimzowitsch, *Meu sistema*, 1925
+
 Gotardo encontrou a retificação na fonte e não a encontrou no painel. Fred motinha viu a nova mensagem do sistema de protocolos e sugeriu ampliar a regra até ela reconhecer tudo. Kleber Giordani pediu que lesse também as recusas. No laboratório fictício, uma atualização mudou o formato de P-2026-001. Descartar a linha apagaria uma pista; imprimir tudo poderia expor dados pessoais. Precisamos guardar o que ainda não compreendemos e investigar sem completar os campos com a resposta que gostaríamos de obter.
 
 O Forge oferece um esquema de eventos de segurança e uma quarentena cifrada. Esmyke separa as duas responsabilidades: o esquema organiza observações reconhecidas; a quarentena guarda as que exigem investigação. Gotardo compara a uma pasta de pendências, que não equivale a um despacho aprovado. Uma observação em quarentena não deve entrar silenciosamente no histórico como fato confirmado de domínio. O painel e o reprocessamento precisam mostrar essa diferença.
@@ -111,6 +119,8 @@ Se a chave está correta mas o envelope falha na autenticação, precisamos trat
 
 Gotardo finalmente consegue acompanhar o percurso da retificação: se foi reconhecida, se gerou fato e quando o servidor o recebeu. Se parte desse caminho continua desconhecida, o relatório diz onde e por quê. A quarentena conserva a possibilidade de investigar e revisar conhecimento dentro das condições de chave, conteúdo e interpretação. Fred motinha aceita deixar algumas pendências no gráfico. Zerar o indicador teria sido mais fácil; explicar os fatos ficou mais útil.
 
+> **Lance de Kleber.** Fred motinha recebeu uma planilha antiga em que um lance aparecia como “e9”. Como o tabuleiro só vai até a oitava fileira, ele propôs normalizar para “e8”, “que é o mais parecido”. Kleber Giordani explicou que isso seria promover um peão por aproximação. Um lance ilegível ou impossível não se corrige por palpite: fica marcado e separado até que outra fonte — a planilha do adversário, a transmissão, o relatório do árbitro — permita reconstruí-lo. Nimzowitsch queria o peão passado trancado a chave; Kleber quer o lance desconhecido em quarentena. Fred quer que alguém, algum dia, lhe dê razão. O pedido também foi registrado, em quarentena.
+
 ## Fontes e limites da implementação
 
-Foram consultados localmente `D:/DEV/Heraclitus-Forge/rust/src/quarantine.rs`, `README.md` e `rust/crates/heraclitus-security-schema/schema/security_event.proto`. Não foi fixado hash Git do Forge. O caso administrativo é uma modelagem sintética e não pressupõe que todo fato de processo use o esquema de segurança. Não foram decifrados arquivos reais nem executado reprocessamento nesta revisão.
+Foram consultados localmente `D:/DEV/Heraclitus-Forge/rust/src/quarantine.rs`, `README.md` e `rust/crates/heraclitus-security-schema/schema/security_event.proto`. Não foi fixado hash Git do Forge. O caso administrativo é uma modelagem sintética e não pressupõe que todo fato de processo use o esquema de segurança. Não foram decifrados arquivos reais nem executado reprocessamento nesta revisão. O código do Forge não faz parte do repositório do HeraclitusDB e não foi relido na revisão de 25 de novembro de 2026. O plano de homologação desse repositório (`docs/md/PLANO-HOMOLOGACAO-FORGE.md`) registra como concluídas a cifra por titular de conteúdo, atributos e embeddings, a pseudonimização de `actor.id` e `session_id` por HMAC com domínios separados, e a cifra e autenticação da quarentena, sem dados pessoais em respostas e logs.

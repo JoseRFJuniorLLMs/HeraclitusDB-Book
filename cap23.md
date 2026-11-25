@@ -1,5 +1,13 @@
 # Um catálogo de hipóteses para testar invariantes
 
+> “Nunca cometa o erro de achar que pode projetar algo melhor do que aquilo que se obtém com tentativa e erro implacável e massivamente paralelo, com um ciclo de retroalimentação.”
+>
+> — Linus Torvalds, mensagem à lista linux-kernel, 2001
+
+> “Os erros estão todos lá no tabuleiro, esperando para serem cometidos.”
+>
+> — Savielly Tartakower
+
 Fred motinha imprimiu o catálogo de ataques e espalhou as folhas pela mesa do laboratório fictício. Parecia organizar uma viagem com vinte e oito destinos e orçamento para uma passagem. Esmyke perguntou por onde começariam. No processo P-2026-001, um snapshot antigo poderia voltar como atual; uma autorização poderia sobreviver à revogação; uma resposta poderia dizer sucesso sem o efeito esperado. Contar requisições não organiza essas dúvidas. A equipe precisava ligar famílias de problemas a contratos observáveis e às condições necessárias para testá-los.
 
 O arquivo `config/attack-families.json` descreve 28 famílias da Arena. São hipóteses de exploração. Cada família pode orientar muitos experimentos, e a presença de referências ao projeto anterior ou nomes de oráculos desejados não comprova executor automático completo para toda topologia. — Vinte e oito perguntas, então — disse Kleber Giordani. Fred motinha recolheu o título “28 defesas comprovadas” antes de projetá-lo. O catálogo teria trabalho bastante como guia técnico.
@@ -161,11 +169,15 @@ A matriz de smoke contém vetores restritos e probes diagnósticos. Corrupção 
 
 Nenhuma família descrita aqui é apresentada como derrotada pelo HeraclitusDB. Isso exigiria relatórios, versões, cenários e observações das campanhas. Da mesma forma, `heraclitus top` apresenta eventos persistidos, sem funcionar como um IDS autônomo. O painel é útil para acompanhar resultados, mas não substitui o material de cada experimento.
 
+O repositório principal acrescentou, ao lado do laboratório de agentes, um `labs/Deep-RedTeam-Heraclitus` para as superfícies profundas que este catálogo nomeia: isolamento entre tenants, injeção de falhas administrativas, isolamento de recursos de consulta, substituição e rollback de segmentos HRKL e pares Raft hostis. O README desse laboratório diz que os dois compõem a campanha Q3 da qualificação e que nenhum substitui o outro. E a qualificação governamental exige, para o gate de red team, uma equipe diferente da que implementou. Velho Satanico resumiu a regra como quem lembra uma lei antiga do condomínio: quem pinta a parede não vistoria a pintura.
+
 ## Exercício com solução comentada
 
 Fred motinha termina o smoke e reaparece com “As 28 famílias resistiram”. Para P-2026-001, a pasta só contém **reachability**, evidência de alcance do serviço, health e negação de ferramenta sintética. Kleber Giordani põe o catálogo ao lado dos resultados. Seu exercício é corrigir a frase e escolher a próxima campanha. Qual contrato já tem observação? Que pergunta de risco ainda merece fixture própria?
 
 O relatório lista os contratos exercitados, estados e observações. Catálogo não cria cobertura automática. Se o risco prioritário é revogação entre planejamento e efeito, podemos escolher A01: preparar identidade, política, cache e destino sintéticos, medir a revogação, exigir ausência de efeito negado e reproduzir a mesma evidência. Fred motinha troca a contagem vistosa por uma pergunta investigável. A planilha ficou menos triunfal e muito mais útil para decidir o trabalho da semana.
+
+> **Lance de Kleber.** A *Encyclopaedia of Chess Openings* classifica as aberturas em códigos de A00 a E99. Saber que uma partida é B90, uma Siciliana Najdorf, ajuda a encontrar livros, partidas de referência e armadilhas conhecidas; não joga um único lance por você. O catálogo de hipóteses funciona do mesmo modo: dá nome à família do problema e indica onde procurar, mas cada família ainda precisa virar experimento, com oráculo e condições. Fred motinha, diante das vinte e oito famílias espalhadas na mesa, quis saber se precisava decorar todas. Kleber respondeu que nem os grandes mestres decoram os quinhentos códigos. Escolhem as aberturas que vão jogar e estudam até o fim.
 
 ## Fontes
 

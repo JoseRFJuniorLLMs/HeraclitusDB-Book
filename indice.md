@@ -1,6 +1,6 @@
 # Índice de leitura
 
-A numeração apresentada corresponde à ordem de composição. Os arquivos preservam seus identificadores originais `cap00` a `cap30`, e `cap31` acrescenta o laboratório.
+A numeração apresentada corresponde à ordem de composição. Os arquivos `cap00` a `cap30` preservam seus identificadores originais; `cap31` e `cap32` formam a Parte IX, e `cap33` contém o laboratório.
 
 ## Abertura do livro
 
@@ -413,9 +413,41 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Exercício com solução comentada
     - Fontes e próximos passos
 
+### Parte IX — O tabuleiro do governo — Utilidade prática e lacunas declaradas
+
+32. [Leve a história preservada ao serviço público](cap31.md)
+    - O Estado faz event sourcing há séculos sem saber o nome
+    - Uma pergunta, um mecanismo, uma norma
+    - O benefício, a retificação e o fantasma de cinco anos atrás
+    - A folha de pagamento e o reajuste que chega de ré
+    - Contratos, aditivos e a arte de não reescrever o passado
+    - Cadeia de custódia com artigo de lei
+    - Decisão automatizada e o direito de saber o que o robô leu
+    - Transparência sem despejar o log no portal
+    - Integração com o legado sem big bang
+    - Um piloto de noventa dias com começo, meio e relatório
+    - Quanto custa e quem paga a conta
+    - Exercício com solução comentada
+    - Fontes
+
+33. [Reconheça o que o HeraclitusDB ainda não tem](cap32.md)
+    - Uma lista de ausências também é evidência
+    - Maturidade, comunidade e o fator ônibus
+    - Implantações que faltam e medições que começaram
+    - Administração privilegiada com quatro olhos opcionais
+    - ICP-Brasil, HSM e carimbo do tempo em estado de requisito
+    - Consenso, réplicas e componentes experimentais
+    - LGPD, eliminação e o paradoxo do banco que não esquece
+    - Achados de auditoria ainda abertos
+    - O que o governo vai perguntar e o que o código já responde
+    - Quem audita os auditores
+    - Transforme ausências em roteiro
+    - Exercício com solução comentada
+    - Fontes
+
 ### Laboratório complementar
 
-32. [Reconstrua uma história e verifique uma prova no laboratório](cap31.md)
+34. [Reconstrua uma história e verifique uma prova no laboratório](cap33.md)
     - Um pequeno programa para tornar as ideias observáveis
     - JSONL, CLI, hash e assertiva
     - Prepare um experimento que outra pessoa consiga repetir

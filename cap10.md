@@ -1,5 +1,13 @@
 # Escolha CPU e GPU com medidas reproduzíveis
 
+> “Teoria e prática às vezes entram em choque. E, quando isso acontece, a teoria perde. Todas as vezes.”
+>
+> — Frase atribuída a Linus Torvalds, lista linux-kernel
+
+> “Não acredito em psicologia. Acredito em bons lances.”
+>
+> — Bobby Fischer
+
 Fred motinha apareceu com a foto de uma GPU antes de aparecer com uma medida. A busca de documentos semelhantes a `P-2026-001` estava lenta, e a placa tinha ventoinhas suficientes para sugerir uma solução. Velho Satanico perguntou onde se gastava o tempo. Fred motinha apontou para a palavra “lenta” no chamado.
 
 Esmyke começou pelo percurso: disco, decodificação, filtros, distâncias, recuperação de documentos, fila. Se o custo estivesse em outra etapa, a GPU talvez apenas aguardasse mais depressa. Gotardo queria a consulta pronta; a foto da placa podia esperar.
@@ -81,7 +89,9 @@ Gotardo espera uma consulta interativa; Fred motinha quer processar um lote notu
 
 Kleber Giordani acrescenta à compra os itens que não saem na foto: drivers, bibliotecas, imagens de execução, compatibilidade e observabilidade. São custos de manutenção que podem valer a pena se o benefício medido justificar. CPU e GPU não precisam de torcida organizada. Precisam de carga, requisito e evidência suficientes para uma decisão que a equipe consiga operar depois.
 
-O workspace do HeraclitusDB contém `heraclitus-gpu`, mas sua simples presença não comprova o caminho acelerado usado por uma consulta específica. Para descrever sua atuação, seria necessário examinar funcionalidades, integração e condições de seleção. Este capítulo não atribui ao módulo uma capacidade universal nem relata testes com dispositivo. A discussão estabelece critérios para uma avaliação posterior.
+O workspace do HeraclitusDB contém `heraclitus-gpu`, e a releitura da v3.0.6 mostra como ele foi desenhado para não decidir nada sozinho. A GPU calcula distâncias em lote e devolve uma lista curta de candidatos; a CPU refaz a conta em precisão dupla e dá a palavra final. Antes de ordenar, cada distância aproximada passa por uma quantização, para que diferenças de ponto flutuante abaixo de um certo quantum não troquem a ordem dos candidatos de uma placa para outra. O despacho real fica atrás da funcionalidade de compilação `gpu`, desligada por padrão, e se autovalida contra a referência da CPU no hardware. Há também uma confissão útil no comentário do módulo: uma cópia da métrica que se dizia idêntica à original tinha divergido em silêncio, e a equivalência passou a ser provada por teste. Fred motinha perguntou se então a GPU era só uma ajudante. Velho Satanico respondeu que era uma ajudante muito rápida, que nunca assina o laudo.
+
+Este capítulo continua sem relatar testes com dispositivo. A discussão estabelece critérios para uma avaliação no seu ambiente.
 
 ## Monte um benchmark que possa ser repetido
 
@@ -92,6 +102,8 @@ As métricas precisam de interpretação. Vazão é quantidade de operações po
 Fred motinha prepara a comparação: CPU com leitura fria, GPU com tudo já em memória. Velho Satanico pede condições equivalentes. **Cache** é uma memória de reaproveitamento; aquecido significa que os dados úteis já estão lá. Também precisam coincidir filtros, recuperação de documentos e concorrência, ou as diferenças devem ficar explícitas. Uma carga de um cliente não representa automaticamente muitos clientes. O gráfico não pode resolver essas divergências escolhendo uma cor para cada máquina.
 
 O repositório possui ensaios de desempenho do log e do índice, úteis como pontos de entrada para avaliação. Sua existência não demonstra, sozinha, valores de recall, consultas por segundo ou percentis de latência. Não executamos nem verificamos uma campanha correspondente nesta revisão. Para relatar números como resultados do projeto, precisamos dos comandos, ambiente, carga e saídas que os sustentem.
+
+Desde outubro, o próprio projeto publica alguns desses números, e eles ensinam mais pelo método do que pelo valor. O soak noturno da carga `mixed`, com cerca de cem mil eventos, mostrou que a consulta por agente passava de 23 para 557 milissegundos de mediana entre 9,6 mil e 81,8 mil eventos, porque percorria o log inteiro quando o agente aparecia em todos os segmentos. A busca vetorial ordenada por distância caiu de 855 para 67 milissegundos de mediana depois que passou a calcular o top-k exato sobre os vetores já residentes no índice. A memória dos índices foi de 4 198 para 3 476 bytes por evento, medida com um alocador contador. As notas da v3.0.5 separam com cuidado o que foi medido no soak, o que foi medido por índice e o que está só coberto por testes. E o soak da v3.0.4 continuava reprovado por deriva do percentil 99, com o diagnóstico publicado ao lado. Kleber Giordani gostou mais do relatório reprovado do que de muitos aprovados que já leu: ele dizia onde doía. Esses valores pertencem àquela carga e àquele hardware; o seu ambiente precisa medir os seus.
 
 ## Preserve identidade e contexto em todos os caminhos
 
@@ -121,8 +133,10 @@ Esmyke substitui a foto da GPU por uma conta de exercício: a consulta leva cem 
 
 Também seria necessário avaliar memória, concorrência e qualidade. Uma mudança que economiza tempo de documentos pode alterar disponibilidade de conteúdo ou introduzir cache desatualizado. Uma mudança de filtros pode comprometer autorização. O exercício reforça que desempenho deve ser tratado junto aos contratos de correção e história.
 
+> **Lance de Kleber.** Os dois motores de xadrez mais conhecidos discordam sobre hardware. O Stockfish roda principalmente em CPU, com uma rede neural pequena e eficiente; o Leela Chess Zero depende de GPU para avaliar uma rede muito maior. Ambos jogam muito melhor que Fred motinha, e as competições entre motores precisam discutir com cuidado qual máquina cada um recebe, porque comparar programas em hardwares diferentes é fácil de fazer e difícil de interpretar. Fred perguntou qual dos dois era mais rápido. Kleber perguntou: rápido medindo o quê, em qual máquina e em qual posição? Fred guardou a foto da GPU na carteira, como lembrança de uma época mais simples.
+
 ## Referências e fronteira das conclusões
 
-Consulta local em 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. O índice, marcas de visita, parâmetros e caches estão em [crates/heraclitus-index-vector/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-index-vector/src/lib.rs). A configuração do workspace e seus membros aparecem em [Cargo.toml](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/Cargo.toml).
+Releitura em 25 de novembro de 2026 da release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. A arbitragem pela CPU e a quantização estão em `crates/heraclitus-gpu/src/lib.rs`; os números citados vêm de `docs/md/RELEASE_NOTES_v3.0.5.md` e `docs/qualification/SOAK-NIGHTLY-2026-10-20-DIAGNOSTICO.md`, relatórios do projeto que esta revisão não reexecutou. O índice, marcas de visita, parâmetros e caches estão em [crates/heraclitus-index-vector/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-index-vector/src/lib.rs). A configuração do workspace e seus membros aparecem em [Cargo.toml](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/Cargo.toml).
 
-O arquivo [crates/heraclitus-index-vector/benches/hnsw_search.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-index-vector/benches/hnsw_search.rs) existe como ponto de ensaio posterior. Não executamos compilação, benchmark, inspeção de assembly ou avaliação em GPU. Não reproduzimos números de desempenho como fatos. A presença de mecanismos no código sustenta a descrição estrutural; a adequação de hardware permanece uma questão a medir no ambiente escolhido.
+O arquivo [crates/heraclitus-index-vector/benches/hnsw_search.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-index-vector/benches/hnsw_search.rs) existe como ponto de ensaio posterior. Não executamos compilação, benchmark, inspeção de assembly ou avaliação em GPU. Não reproduzimos números de desempenho como fatos. A presença de mecanismos no código sustenta a descrição estrutural; a adequação de hardware permanece uma questão a medir no ambiente escolhido.

@@ -485,19 +485,54 @@
 <li>31.15 Fontes e próximos passos</li>
 </ul>
 </li>
-<li class="toc-part"><strong>Laboratório complementar</strong></li>
-<li>32 Reconstrua uma história e verifique uma prova no laboratório
+<li class="toc-part"><strong>Parte IX — O tabuleiro do governo — Utilidade prática e lacunas declaradas</strong></li>
+<li>32 Leve a história preservada ao serviço público
 <ul class="toc-section">
-<li>32.1 Um pequeno programa para tornar as ideias observáveis</li>
-<li>32.2 JSONL, CLI, hash e assertiva</li>
-<li>32.3 Prepare um experimento que outra pessoa consiga repetir</li>
-<li>32.4 Leia eventos antes de interpretar o estado</li>
-<li>32.5 Aplique um corte e acompanhe cada transição</li>
-<li>32.6 Trate repetição sem aceitar contradição</li>
-<li>32.7 Separe uma mudança nos bytes de uma mudança na confiança</li>
-<li>32.8 Execute testes que possam derrubar uma hipótese</li>
-<li>32.9 Resolva três investigações sobre a mesma história</li>
-<li>32.10 Fontes e continuidade do estudo</li>
+<li>32.1 O Estado faz event sourcing há séculos sem saber o nome</li>
+<li>32.2 Uma pergunta, um mecanismo, uma norma</li>
+<li>32.3 O benefício, a retificação e o fantasma de cinco anos atrás</li>
+<li>32.4 A folha de pagamento e o reajuste que chega de ré</li>
+<li>32.5 Contratos, aditivos e a arte de não reescrever o passado</li>
+<li>32.6 Cadeia de custódia com artigo de lei</li>
+<li>32.7 Decisão automatizada e o direito de saber o que o robô leu</li>
+<li>32.8 Transparência sem despejar o log no portal</li>
+<li>32.9 Integração com o legado sem big bang</li>
+<li>32.10 Um piloto de noventa dias com começo, meio e relatório</li>
+<li>32.11 Quanto custa e quem paga a conta</li>
+<li>32.12 Exercício com solução comentada</li>
+<li>32.13 Fontes</li>
+</ul>
+</li>
+<li>33 Reconheça o que o HeraclitusDB ainda não tem
+<ul class="toc-section">
+<li>33.1 Uma lista de ausências também é evidência</li>
+<li>33.2 Maturidade, comunidade e o fator ônibus</li>
+<li>33.3 Implantações que faltam e medições que começaram</li>
+<li>33.4 Administração privilegiada com quatro olhos opcionais</li>
+<li>33.5 ICP-Brasil, HSM e carimbo do tempo em estado de requisito</li>
+<li>33.6 Consenso, réplicas e componentes experimentais</li>
+<li>33.7 LGPD, eliminação e o paradoxo do banco que não esquece</li>
+<li>33.8 Achados de auditoria ainda abertos</li>
+<li>33.9 O que o governo vai perguntar e o que o código já responde</li>
+<li>33.10 Quem audita os auditores</li>
+<li>33.11 Transforme ausências em roteiro</li>
+<li>33.12 Exercício com solução comentada</li>
+<li>33.13 Fontes</li>
+</ul>
+</li>
+<li class="toc-part"><strong>Laboratório complementar</strong></li>
+<li>34 Reconstrua uma história e verifique uma prova no laboratório
+<ul class="toc-section">
+<li>34.1 Um pequeno programa para tornar as ideias observáveis</li>
+<li>34.2 JSONL, CLI, hash e assertiva</li>
+<li>34.3 Prepare um experimento que outra pessoa consiga repetir</li>
+<li>34.4 Leia eventos antes de interpretar o estado</li>
+<li>34.5 Aplique um corte e acompanhe cada transição</li>
+<li>34.6 Trate repetição sem aceitar contradição</li>
+<li>34.7 Separe uma mudança nos bytes de uma mudança na confiança</li>
+<li>34.8 Execute testes que possam derrubar uma hipótese</li>
+<li>34.9 Resolva três investigações sobre a mesma história</li>
+<li>34.10 Fontes e continuidade do estudo</li>
 </ul>
 </li>
 </ul>

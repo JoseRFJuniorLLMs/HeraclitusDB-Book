@@ -1,12 +1,20 @@
 # Compare bancos pelo contrato que precisam cumprir
 
+> “Programadores ruins se preocupam com o código. Bons programadores se preocupam com as estruturas de dados e suas relações.”
+>
+> — Linus Torvalds, mensagem à lista de discussão do Git, 2006
+
+> “Quando encontrar um bom lance, procure um melhor.”
+>
+> — Frase atribuída a Emanuel Lasker
+
 Fred motinha chegou com três alternativas no mesmo slide: PostgreSQL, MongoDB e HeraclitusDB. Havia setas, cores e uma palavra “modernização” que ocupava quase um quarto da tela. Velho Satanico perguntou qual era o defeito. Fred motinha respondeu que o futuro era orientado a documentos. Gotardo ergueu a pasta de `P-2026-001`:
 
 — O meu problema de ontem continua orientado à pergunta da Kleber Giordani.
 
 Era preciso consultar a situação depressa, guardar as versões, comprovar integridade ou fazer as três coisas? Enquanto ninguém separasse essas necessidades, a comparação só escolheria qual logotipo ficava maior no slide.
 
-Esmyke escreveu o percurso no quadro: protocolo com Pessoa A, identificada como Pessoa A; retificação para Pessoa B, Pessoa B; aprovação de uma versão; recomendação do agente. A ferramenta deve responder ao contrato desse percurso. Mostrar a beneficiária atual é uma tarefa. Explicar as entradas da aprovação anterior é outra. Exportar uma prova verificável acrescenta representação, referência de confiança e procedimento de conferência. As três podem conviver, mas precisam ser pedidas pelo nome.
+Esmyke escreveu o percurso no quadro: protocolo com Pessoa A; retificação para Pessoa B; aprovação de uma versão; recomendação do agente. A ferramenta deve responder ao contrato desse percurso. Mostrar a beneficiária atual é uma tarefa. Explicar as entradas da aprovação anterior é outra. Exportar uma prova verificável acrescenta representação, referência de confiança e procedimento de conferência. As três podem conviver, mas precisam ser pedidas pelo nome.
 
 Este capítulo examina as diferenças sem atribuir intenções a produtos. PostgreSQL e MongoDB não prometem que qualquer aplicação, com qualquer configuração, preservará toda a história. HeraclitusDB também não torna uma declaração verdadeira apenas por armazená-la. Cada sistema oferece mecanismos. A arquitetura da aplicação determina como esses mecanismos cumprem um contrato de negócio, e a operação determina se o contrato permanece válido durante falhas.
 
@@ -125,10 +133,12 @@ Fred motinha reescreve sua proposta: a tela de `P-2026-001` precisa responder de
 
 A resposta deve incluir critérios de verificação. Podemos pedir uma demonstração com protocolo, aprovação e retificação concorrentes. Podemos inspecionar os recibos e as entradas do agente. Podemos simular indisponibilidade do publicador e observar se a situação é comunicada. Esses são ensaios propostos para a arquitetura, não testes executados nesta revisão. Eles ajudam a transformar uma preferência por ferramenta em uma decisão justificável.
 
+> **Lance de Kleber.** Fred motinha queria saber qual é a melhor abertura do xadrez. Kleber Giordani respondeu com outra pergunta: para qual meio-jogo? A Siciliana costuma levar a posições agudas, cheias de tática; o Gambito da Dama, a lutas mais posicionais. Nenhuma das duas é “moderna” no sentido do slide de Fred: ambas têm séculos de história e continuam nos campeonatos porque cumprem contratos diferentes. Escolher banco pelo entusiasmo do momento é como escolher abertura porque alguém ganhou com ela numa transmissão ao vivo ontem: funciona até o adversário ter estudado a variante. Velho Satanico ergueu a caneca e ofereceu sua tradução livre de Torvalds para o caso: — Mostra a estrutura de dados. O resto é slide.
+
 ## Referências e escopo verificável
 
-A consulta local de 1 de outubro de 2026 usou o commit `e354a99c0651438981722600ddb5a0801a5c530d`. A descrição da fonte canônica e das estruturas derivadas utiliza [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/mod.rs) e [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/event.rs).
+A releitura de 25 de novembro de 2026 usou a release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. A descrição da fonte canônica e das estruturas derivadas utiliza [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/mod.rs) e [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-core/src/event.rs).
 
-As explicações sobre transações, MVCC e contratos documentais são fundamentos conceituais. Elas não constituem uma avaliação de versões específicas de PostgreSQL ou MongoDB. Uma implantação real precisa consultar a documentação da versão adotada e suas configurações. O [README do HeraclitusDB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/README.md) explicita seu posicionamento independente. Não há benchmark comparativo nem certificação de produtos neste capítulo.
+As explicações sobre transações, MVCC e contratos documentais são fundamentos conceituais. Elas não constituem uma avaliação de versões específicas de PostgreSQL ou MongoDB. Uma implantação real precisa consultar a documentação da versão adotada e suas configurações. O [README do HeraclitusDB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/README.md) explicita seu posicionamento independente. Não há benchmark comparativo nem certificação de produtos neste capítulo.
 
 A explicação de controle de concorrência pode ser aprofundada na [documentação oficial de MVCC do PostgreSQL](https://www.postgresql.org/docs/current/mvcc.html), que distingue versões observadas por transações do histórico de domínio mantido pela aplicação.

@@ -1,12 +1,20 @@
 # Integre memória adaptativa e preservação histórica
 
+> “E, se você olhar demoradamente para um abismo, o abismo também olha para dentro de você.”
+>
+> — Friedrich Nietzsche, *Além do bem e do mal*, 1886
+
+> “Você aprende muito mais com uma partida perdida do que com uma partida ganha.”
+>
+> — José Raúl Capablanca
+
 Na segunda-feira, Fred motinha pediu ao agente documentos semelhantes a `P-2026-001`. Na sexta, repetiu a pergunta e recebeu outros resultados. Ficou contente: o mecanismo de busca tinha melhorado. Ficou menos contente quando Kleber Giordani pediu para explicar a recomendação de segunda-feira.
 
 — A memória evoluiu — disse ele.
 
 — Ótimo. E o registro de segunda?
 
-Esmyke reconheceu as duas necessidades: deixar a memória de consulta aprender e conservar as entradas da decisão antiga. O processo continuava sendo o mesmo; a retificação de Pessoa A, Pessoa A, para Pessoa B, Pessoa B, não autorizava a busca atual a se passar pela busca de ontem.
+Esmyke reconheceu as duas necessidades: deixar a memória de consulta aprender e conservar as entradas da decisão antiga. O processo continuava sendo o mesmo; a retificação de Pessoa A para Pessoa B não autorizava a busca atual a se passar pela busca de ontem.
 
 Um índice congelado pode impedir melhorias. Um índice que muda sem deixar referências pode impedir investigação. A saída começa por dar a cada um seu trabalho: a memória adaptativa reorganiza representações para responder melhor; o registro histórico preserva o que aconteceu e quais entradas foram usadas. Velho Satanico dispensa a exigência de que a busca tenha amnésia ou memória perfeita. Pede algo mais executável: que nenhuma dessas responsabilidades fique implícita.
 
@@ -107,8 +115,10 @@ Para o exercício, Kleber Giordani deixa o protocolo, a retificação e a aprova
 
 Uma extensão do exercício é perguntar o que acontece se a política arquiva também o modelo. A análise histórica pode continuar pelo conteúdo e pela saída registrada, mas talvez não consiga repetir a geração vetorial. Essa limitação deve ser comunicada. O requisito determina se arquivar o modelo é obrigatório, opcional ou desnecessário. A arquitetura não deve prometer reprodução que sua política de retenção torna impossível.
 
+> **Lance de Kleber.** Kleber Giordani analisa suas partidas com um motor de xadrez e anota, ao lado de cada avaliação, a versão do programa. Fred motinha achou exagero até ver a mesma posição receber uma nota numa versão e outra bem diferente na seguinte. Ninguém mexeu nas peças; mudou a memória que as interpreta. — Se eu não anoto a versão, daqui a um ano vou achar que fui eu que melhorei — explicou ela. A avaliação do motor é uma opinião sofisticada sobre a posição, não um lance da partida. Com a memória adaptativa do agente acontece o mesmo: ela pode e deve evoluir, desde que a recomendação de segunda-feira continue sabendo qual motor a produziu.
+
 ## Referências e fronteira de verificação
 
-A consulta local de 1 de outubro de 2026 ao HeraclitusDB utilizou o commit `e354a99c0651438981722600ddb5a0801a5c530d`. Foram examinados [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/event.rs), com `ProductPoint` e `Episode`, e [crates/heraclitus-index-vector/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-index-vector/src/lib.rs), que identifica o índice como estado derivado.
+A releitura de 25 de novembro de 2026 ao HeraclitusDB utilizou a release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. Nesse código não há integração com o NietzscheDB; a única menção ao projeto é um comentário de teste em `heraclitus-manifold`. Foram examinados [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-core/src/event.rs), com `ProductPoint` e `Episode`, e [crates/heraclitus-index-vector/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-index-vector/src/lib.rs), que identifica o índice como estado derivado.
 
 Para NietzscheDB, a leitura local abrangeu `D:/DEV/NietzscheDB/README.md`, `Cargo.toml` e `rust-toolchain.toml`. Não executamos seu servidor, não auditamos todos os caminhos de persistência e não validamos alegações de incidentes. Essas limitações orientam a comparação. O capítulo descreve uma integração arquitetural possível, sem declarar que ela esteja pronta ou comprovada nos dois projetos.

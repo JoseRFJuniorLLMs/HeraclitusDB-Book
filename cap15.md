@@ -1,5 +1,13 @@
 # Análises sobre o histórico com orçamento de recursos
 
+> “Quando uma medida se torna uma meta, ela deixa de ser uma boa medida.”
+>
+> — Lei de Goodhart, na formulação de Marilyn Strathern, 1997
+
+> “O xadrez é a arte da análise.”
+>
+> — Mikhail Botvinnik
+
 Kleber Giordani quer saber quantos processos tiveram retificação depois da aprovação. Fred motinha abre o painel, que mostra um processo por vez, e começa a contar com os dedos. Gotardo lhe oferece uma calculadora; Velho Satanico pergunta de quem eles pretendem tomar a memória do servidor. No laboratório fictício, percorrer todo o histórico no horário de pico pode disputar CPU e memória com novas gravações. A pergunta exige uma superfície analítica e um orçamento de trabalho, além de disposição para contar.
 
 P-2026-001 é o caso sintético que nos ajuda a conferir a regra. Para chegar a um agregado, precisamos de vários processos e critérios para associar protocolo, aprovação e retificação. Esmyke interrompe a contagem de Fred motinha: uma linha de evento não corresponde necessariamente a um processo. Uma integração pode repetir envios ou registrar observações distintas do mesmo ato. Antes de anunciar um total, precisamos declarar o que, exatamente, entra na conta.
@@ -19,7 +27,7 @@ Apache Arrow oferece um formato colunar em memória e contratos de intercâmbio,
 
 ## O caminho implementado para o SQL
 
-Esmyke abre o pacote Rust `heraclitus-analytics`, que utiliza DataFusion e Apache Arrow. Em `LogAnalytics`, os episódios do log são materializados num `RecordBatch`, um lote de registros colunares, e registrados como tabela `events` numa `SessionContext`, o contexto da sessão. Velho Satanico aponta a etapa de preparação: o caminho observado acumula dados em memória. A presença de SQL não demonstra varredura direta de todos os segmentos selados sem materialização.
+Esmyke abre o pacote Rust `heraclitus-analytics`, que utiliza DataFusion e Apache Arrow. Em `LogAnalytics`, os episódios do log são materializados num `RecordBatch`, um lote de registros colunares, e registrados como tabela `events` numa `SessionContext`, o contexto da sessão. Velho Satanico aponta a etapa de preparação: o caminho observado acumula dados em memória. A presença de SQL não demonstra varredura direta de todos os segmentos selados sem materialização. A auditoria de 22 de outubro de 2026 confirmou a observação e lhe deu um código, SQL-01: as colunas são materializadas por inteiro antes da execução, dentro de cotas que impedem o crescimento sem limite, e a recomendação é passar a empurrar filtros para a leitura e processar em fluxo. No mesmo pacote existe um executor vetorizado próprio, bem documentado e testado, que abre com um aviso em maiúsculas: referência de pesquisa, não ligado ao caminho vivo. Nenhum handler do servidor o chama. Fred motinha encontrou o arquivo primeiro e já tinha preparado o slide “motor analítico próprio”. Esmyke leu a primeira linha em voz alta, e o slide voltou para a gaveta.
 
 O formato colunar agrupa valores de uma mesma coluna. Isso favorece operações que percorrem muitos valores semelhantes, como filtros e agregações, e reduz parte do trabalho de interpretar objetos linha a linha. A vantagem depende do plano, dos dados e das operações. Ela não elimina custo de conversão, alocação, leitura de conteúdo variável nem transferência de resultados.
 
@@ -110,6 +118,8 @@ O uso de notebooks e ferramentas externas precisa de autenticação e transporte
 
 No relatório, Kleber Giordani registra quais eventos entraram, até qual corte, com quais regras e limites. Se faltou conteúdo ou houve recusa por orçamento, isso participa da interpretação. Fred motinha enfim apresenta o total com sua unidade e seu alcance, e Gotardo consegue conferir a classificação de P-2026-001. O número ganhou utilidade porque conseguimos explicar de onde veio, o que mede e em quais condições pode ser reproduzido.
 
+> **Lance de Kleber.** O Lichess, servidor de xadrez livre, publica periodicamente sua base de partidas para download. Quem quer saber quantas partidas terminaram empatadas depois do lance 40 baixa o arquivo e faz a conta em outra máquina, em vez de varrer o banco do servidor no meio de milhares de partidas ao vivo. Kleber Giordani usa o exemplo sempre que alguém propõe uma consulta analítica no horário de pico. Fred motinha calculou, numa planilha, que seus empates aumentaram depois que começou a estudar. Kleber explicou que, antes, ele não empatava porque perdia. O número melhorou; a pergunta ainda precisava de denominador.
+
 ## Fontes e limites da implementação
 
-O [materializador analítico](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-analytics/src/lib.rs) e `crates/heraclitus-analytics/src/flight.rs` foram lidos na revisão `e354a99c0651438981722600ddb5a0801a5c530d`. Não foram executados benchmarks nesta revisão. A descrição trata mecanismos e limites observáveis no código, sem afirmar isolamento absoluto de recursos entre análise e gravação.
+O [materializador analítico](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-analytics/src/lib.rs) e `crates/heraclitus-analytics/src/flight.rs` foram relidos em 25 de novembro de 2026 na release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. O aviso sobre o executor vetorizado está no topo de `crates/heraclitus-analytics/src/vectorized.rs`, e os achados SQL-01 e FLT-01 em `docs/GPT-AUDITORIA-2026-10-22.md`. O `DoGet` do Flight passou a exigir autenticação e a ser auditado em 2 de outubro de 2026. Não foram executados benchmarks nesta revisão. A descrição trata mecanismos e limites observáveis no código, sem afirmar isolamento absoluto de recursos entre análise e gravação.

@@ -1,5 +1,13 @@
 # Operar a ingestão como serviço e recuperar seu progresso
 
+> “Portabilidade é para quem não consegue escrever programas novos.”
+>
+> — Linus Torvalds, debate com Andrew Tanenbaum no grupo comp.os.minix, 1992
+
+> “Até o rei mais preguiçoso foge desesperadamente diante de um xeque duplo!”
+>
+> — Frase atribuída a Aron Nimzowitsch
+
 Fred motinha demonstrou a integração funcionando, fechou o terminal e foi embora satisfeito. Na manhã seguinte, Gotardo perguntou pela aprovação e pela retificação registradas durante a noite. O coletor havia ido embora junto. No cenário fictício de P-2026-001, executar como serviço resolve a dependência daquela sessão humana, mas ainda precisamos saber o que foi lido, persistido e entregue. A autonomia do processo começa justamente onde a memória do desenvolvedor deixa de ser um mecanismo de recuperação.
 
 O Forge dispõe de um ingestor real e de um script de instalação de seu serviço no Windows. Vamos estudar esse caminho pelos arquivos e distinguir saúde do processo de saúde do fluxo. Velho Satanico conhece a armadilha: um serviço pode ficar ativo enquanto repete erro de autenticação ou não consegue escrever por falta de espaço. O indicador verde precisa vir acompanhado de progresso recuperável e sinais que expliquem onde o trabalho parou.
@@ -119,6 +127,8 @@ Um painel útil reúne progresso de leitura, persistência, entrega e projeção
 
 Gotardo percorre a cadeia inteira: retificação identificada na origem, persistida na borda, confirmada no servidor e interpretada na projeção apropriada. Cada condição pode ter acontecido num instante diferente. O painel de operação precisa explicar esses intervalos, inclusive quando uma fonte naturalmente silenciosa não deveria gerar alerta. Fred motinha fecha o terminal com o procedimento documentado. Agora a equipe sabe quais sinais observar quando ele não estiver presente para contar como a demonstração funcionou.
 
+> **Lance de Kleber.** No xadrez on-line, fechar a aba não pausa a partida: o relógio continua correndo, e quem some perde por tempo. Fred motinha descobriu isso da pior maneira, numa tarde em que saiu para buscar café no meio de uma partida rápida. Voltou com o café e com uma derrota. A coleta de eventos tem o mesmo temperamento: o mundo não espera o terminal do desenvolvedor reabrir. Ou o processo continua sozinho, sabendo de onde retomar, ou alguém precisará explicar no dia seguinte o que aconteceu durante a madrugada. Kleber sugeriu a Fred um serviço com *checkpoint*. Fred sugeriu um café com *checkpoint*. Os dois tinham razão, em domínios diferentes.
+
 ## Fontes e limites da implementação
 
-Foram consultados localmente `D:/DEV/Heraclitus-Forge/rust/src/bin/ingest.rs`, `windows/forge-ingest-service.ps1`, `README.md` e `INTEGRATION_CONTRACT.md`. Não foi fixado hash Git do Forge. O exemplo Windows se apoia no script existente. Um procedimento systemd deve ser verificado separadamente no ambiente Linux, sem assumir que toda instrução mencionada em propostas está implantada. Não foram instalados serviços nem realizados testes de rotação nesta revisão editorial.
+Foram consultados localmente `D:/DEV/Heraclitus-Forge/rust/src/bin/ingest.rs`, `windows/forge-ingest-service.ps1`, `README.md` e `INTEGRATION_CONTRACT.md`. Não foi fixado hash Git do Forge. O exemplo Windows se apoia no script existente. Um procedimento systemd deve ser verificado separadamente no ambiente Linux, sem assumir que toda instrução mencionada em propostas está implantada. Não foram instalados serviços nem realizados testes de rotação nesta revisão editorial. O código do Forge não foi relido na revisão de 25 de novembro de 2026, porque não faz parte do repositório do HeraclitusDB. Do lado do banco, a release v3.0.6 já traz o que este capítulo pede para o servidor: scripts de serviço e backup para Windows em `windows/`, unidade systemd e instalador em `packaging/`, pacotes `.deb` e `.rpm` gerados no CI, um chart Helm em `deploy/helm` e onze runbooks de operação em `docs/runbooks/`, de instalação a resposta a vulnerabilidade.

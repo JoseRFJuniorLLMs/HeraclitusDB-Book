@@ -1,5 +1,13 @@
 # Integrar memória cognitiva sem transformar hipótese em fato
 
+> “Qualquer tecnologia suficientemente avançada é indistinguível da magia.”
+>
+> — Arthur C. Clarke, *Perfis do futuro*, edição revista de 1973
+
+> “As máquinas têm cálculos. Nós temos entendimento. As máquinas têm instruções. Nós temos propósito.”
+>
+> — Garry Kasparov, palestra TED, 2017
+
 A memória encontrou um processo parecido com P-2026-001 e devolveu uma pontuação de 0,92. Fred motinha leu a sugestão inteira antes de comemorar: havia semelhança de nome, mas nenhum documento demonstrava que se tratava da mesma pessoa. Gotardo conhecia o problema do balcão: — Se nome parecido resolvesse identidade, minha agenda já teria fundido metade do bairro. Uma memória cognitiva pode encontrar relações úteis por proximidade semântica, pesos ou geometria. Precisamos aproveitar essa capacidade sem transformar uma aproximação em acontecimento confirmado.
 
 Esmyke desenha uma ponte no quadro: de um lado, HeraclitusDB conserva acontecimentos; do outro, uma memória cognitiva chamada NietzscheDB ajuda a procurar e interpretar. O desenho deste capítulo é uma arquitetura proposta. As fontes examinadas não demonstram uma ponte pronta e homologada, nem a reprodução bit a bit de todo um estado cognitivo, nem a integração operacional de todos os componentes. Vamos definir os contratos de fronteira que uma implementação futura precisaria satisfazer. A ponte ganha primeiro perguntas de engenharia; o tráfego real ainda precisaria ser construído e testado.
@@ -32,6 +40,8 @@ Esmyke separa três trabalhos que a equipe vinha chamando de reconstrução. A *
 O crate `heraclitus-views` exige aplicação determinística em LSN e evento, sem relógio de parede ou aleatoriedade não controlada. Esse contrato não pode ser atribuído automaticamente a qualquer motor cognitivo externo. Uma integração precisa dizer quais operações obedecem ao contrato de view e quais produzem artefatos versionados com equivalência medida. Reconstruível não significa necessariamente idêntico em todos os bytes.
 
 — Guardei os *prompts*, então consigo pedir a mesma resposta depois — propõe Velho Satanico. Fred motinha aponta a dependência que faltou: o **provider**, provedor remoto do serviço, pode trocar o modelo ou deixar de existir. Os *prompts* são as entradas e instruções enviadas, mas a amostragem e o ambiente também podem mudar. Para conhecer a resposta histórica, precisamos conservar a saída observada. Outra execução serve para comparar interpretações; não substitui aquilo que o sistema efetivamente produziu no passado.
+
+O HeraclitusDB já traz duas peças que seguem essa disciplina, sem depender do NietzscheDB. A consolidação do `heraclitus-distill`, ativada por uma funcionalidade opcional do servidor, agrupa embeddings de episódios e, para cada grupo estável, grava um fato derivado como **novo evento** do tipo `FactDerived`, com a lista dos episódios de origem; o tipo `Fact` exige que essa lista nunca seja vazia. A consolidação nunca roda em paralelo consigo mesma e tem limite de fatos por execução. Já o `heraclitus-activation` calcula a ativação de nível base do modelo ACT-R, uma medida de quão recente e frequente é o acesso a uma memória, com atualização de custo constante e sem tarefa de fundo. A ativação é estado derivado: muda a ordem das sugestões, não o que aconteceu. Kleber Giordani resumiu as duas para Fred motinha: uma escreve hipóteses com nota de rodapé; a outra decide quem fala primeiro, mas não quem tem razão.
 
 ## Um contrato de consumo do histórico
 
@@ -123,6 +133,8 @@ Fred motinha começa pela pergunta que impediu a pressa na abertura: o que o sco
 
 A solução conserva sugestão, proveniência e limitação. Uma investigação pode buscar fontes independentes e registrar confirmação ou refutação por outro evento. O gateway guarda proposta e decisão, sem deixar o agente criar um rótulo factual que dispense a política. A memória continua útil para encontrar caminhos; a equipe continua responsável por saber aonde eles levam. Gotardo pode agradecer a indicação sem tratar cada conhecido da agenda como se fosse a mesma pessoa.
 
+> **Lance de Kleber.** Bancos de partidas vivem um drama parecido com o deste capítulo: fundem homônimos. Dois jogadores com o mesmo nome viram uma pessoa só, com um rating estranho e um repertório que vai da Siciliana à Abertura do Bispo sem explicação. Há quem dedique horas a separar esses registros, conferindo federação, data de nascimento e torneios. A pontuação de 0,92 da memória cognitiva é o equivalente a “nomes parecidos”: uma boa pista para a investigação, nunca uma certidão de identidade. Gotardo comentou que sua agenda já teria fundido metade do bairro. Kleber contou que seu banco de partidas já fundiu dois Silva e um Souza, e nenhum dos três foi consultado.
+
 ## Fontes e natureza da proposta
 
-O contrato determinístico das projeções foi conferido em [heraclitus-views](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-views/src/lib.rs), e as fronteiras de ações em [gateway.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-agent-gateway/src/gateway.rs), consultados localmente em 1 de outubro de 2026. A integração NietzscheDB descrita é proposta conceitual. Não atribuímos a ela implementação, desempenho ou determinismo integral que não foram demonstrados nas fontes examinadas.
+O contrato determinístico das projeções foi conferido em [heraclitus-views](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-views/src/lib.rs), e as fronteiras de ações em [gateway.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-agent-gateway/src/gateway.rs), relidos em 25 de novembro de 2026 na release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`, junto com `crates/heraclitus-distill/src/lib.rs` e `crates/heraclitus-activation/src/lib.rs`. Não há código de integração com o NietzscheDB nesse repositório; a integração descrita é proposta conceitual. Não atribuímos a ela implementação, desempenho ou determinismo integral que não foram demonstrados nas fontes examinadas.

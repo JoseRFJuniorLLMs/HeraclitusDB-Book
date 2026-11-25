@@ -1,5 +1,13 @@
 # Projeções que podem ser reconstruídas com segurança
 
+> “Só há duas coisas difíceis em Ciência da Computação: invalidar cache e dar nome às coisas.”
+>
+> — Frase atribuída a Phil Karlton
+
+> “Um bom jogador tem sempre sorte.”
+>
+> — Frase atribuída a José Raúl Capablanca
+
 Kleber Giordani encontrou a retificação na pasta, Gotardo viu aprovado no painel e Fred motinha pronunciou a palavra corrupção com solenidade de filme policial. Velho Satanico pediu que ninguém prendesse o banco antes de ouvir o índice. No escritório fictício, P-2026-001 continua sendo nosso processo de ensaio. A tela pode estar atrasada, a regra pode interpretar mal a retificação ou a projeção pode ter voltado incompleta de uma restauração. Cada hipótese pede uma investigação diferente; apagar arquivos agora só diminuiria nossas chances de saber qual delas ocorreu.
 
 Esmyke abriu duas janelas: numa, os registros do log; noutra, a representação preparada para o painel. A projeção transforma eventos em algo útil à leitura: lista de pendências, grafo de relações ou índice textual. Esses resultados podem nascer das mesmas entradas sem serem a mesma estrutura. — A ficha pode estragar sem a pasta desaparecer — reconheceu Gotardo. Essa distinção permite reconstruir a representação quando ainda conservamos fonte e regras suficientes.
@@ -41,6 +49,8 @@ Restaurar traz de volta um estado já produzido. Fazer *replay* é reaplicar os 
 
 Esmyke prepara outra representação, separada da que atende consultas. Primeiro identifica projeção e versão, confere as entradas disponíveis e sua integridade, escolhe um corte e reconstrói. Kleber Giordani quer amostras e invariantes antes da promoção. Fred motinha pergunta se já pode atualizar a tela durante a obra. Mostrar uma projeção pela metade pode criar um estado enganoso; o procedimento precisa definir quando ela está validada e como substituirá a versão em uso.
 
+O contrato `View` oferece uma ferramenta para essa validação. Uma view pode expor `state_hash`, um resumo BLAKE3 canônico do seu estado derivado, que precisa sair idêntico bit a bit depois de apagar tudo e reconstruir do LSN 0, independentemente do número de threads ou da arquitetura da máquina. Se a reconstrução produz outro resumo, a regra não é determinística, e nenhuma promoção deveria acontecer até se descobrir por quê. Fred motinha propôs comparar só a quantidade de linhas. Esmyke lembrou que duas fichas podem ter o mesmo número de linhas e beneficiárias diferentes.
+
 O plano a seguir é pseudocódigo de operação. Ele descreve critérios de promoção, sem afirmar que existe um comando de linha de comando com esses nomes.
 
 ```text
@@ -55,11 +65,13 @@ Verificar invariantes significa conferir propriedades do domínio. Um processo n
 
 ## Ler a própria escrita
 
-Gotardo envia a retificação e espera vê-la. Sua expectativa é concreta, mesmo quando a arquitetura é assíncrona. O sistema pode aguardar a projeção, consultar uma superfície que já observe a confirmação ou informar que o painel ainda está em atualização. Cada saída depende do contrato. *Memtable* é uma estrutura de dados em memória e pode participar de caminhos específicos; combinar memtable e índices não deve ser atribuído como método universal a `ViewCoordinator` sem evidência.
+Gotardo envia a retificação e espera vê-la. Sua expectativa é concreta, mesmo quando a arquitetura é assíncrona. O sistema pode aguardar a projeção, consultar uma superfície que já observe a confirmação ou informar que o painel ainda está em atualização. Cada saída depende do contrato. *Memtable* é uma estrutura de dados em memória. No HeraclitusDB, ela guarda tudo o que está acima do marcador das views, e as consultas fundem o resultado da memtable com o das views, eliminando duplicatas pelo LSN; o crate declara a leitura da própria escrita como requisito de correção, não como cortesia. Essa fusão vale para os caminhos que a usam, e o requisito mínimo de LSN continua sendo a forma explícita de exigir uma posição.
 
 No repositório consultado, a gramática prevê um requisito mínimo de LSN. Seu efeito depende do backend responsável. Isso ajuda a impedir uma resposta apresentada como atual quando o requisito não foi alcançado. Não implica que toda projeção será sincronizada instantaneamente. Uma interface bem desenhada mostra a retificação aceita e informa que o painel consolidado ainda será atualizado, caso o contrato permita essa separação.
 
 Quando duas projeções precisam compor uma resposta, o corte compartilhado merece atenção. O grafo pode ter aplicado a aprovação e o índice textual ainda não. O sistema deve escolher uma posição que ambos consigam sustentar ou recusar a leitura que exige mais. Usar o maior marcador entre eles produz uma falsa impressão de atualização completa. O menor progresso relevante é uma referência conservadora para determinadas operações coordenadas.
+
+Projeções também ocupam memória, e a v3.0.5 passou a tratar isso como contrato. Cada índice estima seus bytes residentes, o servidor publica a métrica `heraclitus_index_resident_bytes` e pode aplicar um teto configurável. Com a política `reject_writes`, os appends de clientes recebem `RESOURCE_EXHAUSTED`, um erro que admite nova tentativa, enquanto a memória estiver acima do teto; escritas internas e replicação nunca são recusadas. Gotardo achou estranho um banco que recusa uma escrita. Velho Satanico achou estranho o contrário: um banco que aceita tudo até cair e depois não aceita mais nada.
 
 ## Evoluir a regra sem apagar a história
 
@@ -113,6 +125,8 @@ O tempo de replay cresce com o material necessário e com o custo da regra. Chec
 
 Velho Satanico escreve dois objetivos no procedimento: voltar a atender rapidamente e reproduzir uma interpretação histórica. Eles se sobrepõem, mas pedem materiais diferentes. O primeiro pode exigir snapshots e coordenação; o segundo, regras antigas e suas dependências. Kleber Giordani devolve a ficha ao processo com a versão identificada. A expressão reconstruível ganhou conteúdo: sabemos o que conservar, o que verificar e em quais condições a representação pode voltar.
 
+> **Lance de Kleber.** A tabela de classificação de um torneio é uma projeção, e das mais traiçoeiras. O critério de desempate Buchholz soma os pontos dos adversários que você enfrentou; por isso, seu desempate muda enquanto você toma café, porque os antigos adversários continuam jogando. Nenhum lance seu foi alterado; a interpretação derivada avançou. Quando a tabela pendurada na parede fica desatualizada, o árbitro não apaga resultados para fazê-la bater: recalcula a partir das partidas registradas. Fred motinha passou uma rodada inteira torcendo pelos adversários que o haviam derrotado. Foi o gesto mais altruísta do campeonato, e o motivo era o Buchholz.
+
 ## Fontes e limites da implementação
 
-O [ciclo de vida das views](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-views/src/lib.rs) sustenta a discussão sobre `View`, `ViewRegistry`, recuperação e marcadores. A revisão consultada é `e354a99c0651438981722600ddb5a0801a5c530d`. Os procedimentos de promoção e as regras administrativas são desenho didático. O roteiro de reconstrução é pseudocódigo, sem correspondência afirmada com um comando operacional existente. Não foi executada reconstrução nesta revisão.
+O [ciclo de vida das views](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-views/src/lib.rs) sustenta a discussão sobre `View`, `ViewRegistry`, recuperação e marcadores. A releitura de 25 de novembro de 2026 usou a release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`; a fusão da memtable está documentada em `crates/heraclitus-memtable/src/lib.rs`, e o teto de memória dos índices em `docs/md/RELEASE_NOTES_v3.0.5.md` e `docs/qualification/MEMORIA-INDICES-2026-10-21.md`. Os procedimentos de promoção e as regras administrativas são desenho didático. O roteiro de reconstrução é pseudocódigo, sem correspondência afirmada com um comando operacional existente. Não foi executada reconstrução nesta revisão.

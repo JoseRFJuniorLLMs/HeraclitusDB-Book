@@ -1,5 +1,13 @@
 # Usar uma API CRUD sem perder o histórico
 
+> “Se uma mudança faz programas de usuário quebrarem, é um bug no kernel. Nós nunca, JAMAIS, culpamos os programas de usuário.”
+>
+> — Linus Torvalds, mensagem à lista linux-kernel, 2012
+
+> “Jogue a abertura como um livro, o meio-jogo como um mágico e o final como uma máquina.”
+>
+> — Frase atribuída a Rudolf Spielmann
+
 Gotardo abriu o cadastro de P-2026-001 para corrigir um endereço. Fred motinha abriu o mesmo processo para retificar o beneficiário. Os dois salvaram com a tranquilidade de quem apertou um botão conhecido. Quando compararam as telas, a correção de Gotardo havia sumido. Velho Satanico olhou para o botão “Salvar” e comentou: — A interface tem quatro verbos. O susto tem vários. A aplicação fictícia já oferece cadastro, consulta, edição e cancelamento; adotar um histórico canônico não pode exigir que todos os clientes sejam reescritos de uma vez. Precisamos conservar essa linguagem familiar e dar a cada operação um significado histórico preciso.
 
 Esmyke propõe começar por dentro. A tela pode continuar dizendo “Atualizar endereço”, enquanto o sistema registra uma correção com autor, motivo e referência à versão anterior. “Excluir” pode representar um cancelamento ou uma mudança de visibilidade, conforme a política. Gotardo não precisa aprender o formato do log para trabalhar. Precisa entender se a alteração foi aceita, se ficou pendente e por que apareceu um conflito. A interface continua familiar; o histórico deixa de depender da memória de quem estava na sala.
@@ -9,7 +17,7 @@ Esmyke propõe começar por dentro. A tela pode continuar dizendo “Atualizar e
 
 Roy Thomas Fielding é um pesquisador e engenheiro de software que participou do desenvolvimento de tecnologias da Web e apresentou REST em sua tese de doutorado de 2000. Sua contribuição sistematizou um estilo arquitetural para sistemas distribuídos de hipermídia. REST não é apenas uma lista de métodos HTTP associados a operações de banco. [Tese de Fielding — Architectural Styles and the Design of Network-based Software Architectures](https://ics.uci.edu/~fielding/pubs/dissertation/), acesso em 1 out. 2026.
 
-Fielding ajuda a separar duas conversas que Fred motinha havia juntado: como a aplicação pede uma alteração e como o armazenamento conserva o que aconteceu. A solicitação de trocar Pessoa A por Pessoa B — `Pessoa A` por `Pessoa B` nos dados didáticos — pode produzir um evento de retificação e uma nova projeção. O verbo da interface não obriga o banco a apagar a versão anterior. Tampouco transformar uma lista de rotas em REST resolve, por si, a semântica histórica.
+Fielding ajuda a separar duas conversas que Fred motinha havia juntado: como a aplicação pede uma alteração e como o armazenamento conserva o que aconteceu. A solicitação de trocar `Pessoa A` por `Pessoa B` pode produzir um evento de retificação e uma nova projeção. O verbo da interface não obriga o banco a apagar a versão anterior. Tampouco transformar uma lista de rotas em REST resolve, por si, a semântica histórica.
 
 ## CRUD, recurso, HTTP e idempotência
 
@@ -76,6 +84,8 @@ A figura mostra que uma API familiar pode conservar um histórico de mudanças s
 
 A projeção apresenta o estado apropriado ao uso cotidiano. O histórico permite investigação e reconstrução. Esses caminhos compartilham identidade e contrato, mas têm responsabilidades diferentes. O cliente não precisa pedir replay completo para exibir a conta vigente. O auditor não deve depender apenas da tela atual para explicar a mudança da conta.
 
+O próprio HeraclitusDB mostra como ficam essas fronteiras numa API real. A interface gRPC da v3.0.6 tem sete operações: `Append`, `AppendBatch`, `Query`, `Recall`, `Subscribe`, `Snapshot` e `Admin`. Não há `Update` nem `Delete`; escrever é sempre acrescentar. A API REST é mínima e quase toda de leitura, e o comentário junto às rotas de casos dá a regra em uma linha: não há rota que altere um caso; o `POST` acrescenta um comando ao log, e o `GET` reconstrói o estado. Esses comandos levam `expected_revision`, para que duas edições concorrentes produzam um conflito explícito em vez de a última apagar a primeira, e `command_id`, para que repetir o mesmo comando devolva o resultado original. O exemplo mais próximo de um CRUD completo é o pequeno livro-razão H-VM, um armazenamento chave-valor sobre o log: `upsert` e `delete` viram eventos, e um checkpoint materializa o estado atual numa árvore Bᵋ. Fred motinha procurou o botão de apagar e encontrou um evento chamado apagar. Gotardo considerou isso a definição de maturidade institucional.
+
 A equipe ensaia as respostas que Gotardo receberá. Falta de aprovação, versão obsoleta, identidade inexistente e falha de armazenamento exigem tratamentos diferentes. Um resultado desconhecido no destino também não é uma exclusão concluída. Se o adaptador traduz tudo para HTTP 200 com “pedido processado”, Gotardo terá de descobrir a diferença por telefone. A compatibilidade deve conservar esses erros significativos, para que a interface não esconda justamente a semântica que o histórico procura explicar.
 
 ## Idempotência e efeitos externos
@@ -118,6 +128,8 @@ Fred motinha identifica o que a ordem não respondeu: a segunda edição era vá
 
 A solução conserva versão esperada, argumentos e decisão de aceitação. A fronteira de concorrência impede conferir uma versão e gravar sobre outra sem perceber; a API devolve uma versão nova ou um conflito que o cliente consegue tratar. Gotardo continua usando a tela de edição. Fred motinha sabe por que precisa revisar o pedido. E Velho Satanico pode finalmente aposentar a explicação “foi o último que salvou”, que descrevia o susto, mas nunca foi uma regra de negócio suficiente.
 
+> **Lance de Kleber.** O xadrez também tem seus quatro verbos, e nenhum deles apaga a história. Criar é começar a partida. Ler é olhar o tabuleiro. Atualizar é fazer um novo lance, nunca reescrever o anterior. E o mais próximo de um DELETE é o abandono, que também entra na planilha, com o resultado. Fred motinha perguntou o que acontece quando um árbitro anula uma partida. A anulação vira registro, com motivo e responsável; a partida anulada não desaparece do relatório do torneio. Velho Satanico apontou para a frase de Torvalds na epígrafe e ofereceu a versão do banco: — A gente também não quebra o cliente. Traduz o verbo dele em evento.
+
 ## Fontes
 
-O uso do log e das projeções foi conferido nos módulos de [views](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-views/src/lib.rs) e [engine](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-server/src/engine.rs), consultados localmente em 1 de outubro de 2026. A camada de compatibilidade e os exemplos deste capítulo são propostas didáticas de aplicação, não a declaração de novos endpoints já presentes no projeto.
+O uso do log e das projeções foi conferido nos módulos de [views](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-views/src/lib.rs) e [engine](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-server/src/engine.rs), relidos em 25 de novembro de 2026 na release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`; as operações gRPC estão em `crates/heraclitus-proto/proto/heraclitus.proto`, e as rotas REST, inclusive casos e H-VM, em `crates/heraclitus-server/src/rest.rs`. A camada de compatibilidade e os exemplos deste capítulo são propostas didáticas de aplicação, não a declaração de novos endpoints já presentes no projeto.

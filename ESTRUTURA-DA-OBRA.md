@@ -1,6 +1,6 @@
 # Estrutura da obra
 
-A divisão nas oito partes recupera a organização proposta pelo autor. A sequência temática dos capítulos 0 a 30 foi conservada. Os títulos da revisão priorizam a explicação e evitam apresentar como comprovadas garantias ou implantações sem evidência. O laboratório é um complemento após o epílogo.
+A divisão nas oito primeiras partes recupera a organização proposta pelo autor; a Parte IX foi acrescentada na revisão de 25 nov. 2026. A sequência temática dos capítulos 0 a 30 foi conservada. Os títulos da revisão priorizam a explicação e evitam apresentar como comprovadas garantias ou implantações sem evidência. O laboratório é um complemento após o epílogo.
 
 ## Parte I — O assassinato do estado — A queda da ficção mutável
 
@@ -57,9 +57,14 @@ A divisão nas oito partes recupera a organização proposta pelo autor. A sequ�
 - [Integrar memória cognitiva sem transformar hipótese em fato](cap29.md)
 - [Qualificar uma plataforma que conserva a história](cap30.md)
 
+## Parte IX — O tabuleiro do governo — Utilidade prática e lacunas declaradas
+
+- [Leve a história preservada ao serviço público](cap31.md)
+- [Reconheça o que o HeraclitusDB ainda não tem](cap32.md)
+
 ## Laboratório complementar
 
-[Reconstrua uma história e verifique uma prova no laboratório](cap31.md)
+[Reconstrua uma história e verifique uma prova no laboratório](cap33.md)
 
 ## Alterações de títulos e alcance
 

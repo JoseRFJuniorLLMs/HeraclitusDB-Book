@@ -1,5 +1,13 @@
 # Da observação na borda ao fato recebido pelo servidor
 
+> “Nunca subestime a largura de banda de uma perua cheia de fitas correndo pela estrada.”
+>
+> — Andrew S. Tanenbaum, *Computer Networks*, 1981
+
+> “Um peão isolado espalha melancolia por todo o tabuleiro.”
+>
+> — Savielly Tartakower
+
 Gotardo vê a confirmação na aplicação local e pergunta por que o escritório central ainda não sabe da retificação. Fred motinha sacode o cabo de rede com o cuidado que reserva a equipamentos que não entende. Esmyke abre o arquivo: a linha existe, mas não viajou. No cenário fictício de P-2026-001, a conexão pode cair, o arquivo pode ser rotacionado e o formato pode mudar. Antes de procurar o documento no índice, precisamos acompanhar como a observação vira um registro enviado, reconhecido e auditável.
 
 O Heraclitus-Forge trabalha nessa entrada: formatos de borda, conectores, *runner* — o executor das regras —, quarentena e ponte para o HeraclitusDB. Velho Satanico chama a atenção para os dois recibos: um fato pode estar registrado localmente sem confirmação central. O LSN da borda e o LSN do servidor pertencem a histórias relacionadas, com identidades e persistência próprias. Usar o mesmo nome de marcador não torna os números intercambiáveis.
@@ -44,6 +52,8 @@ Na figura, Gotardo acompanha a seta de volta: qual evento central corresponde à
 Antes do envio, a ponte valida campos e atestado. Sua chave idempotente deriva de `source_id`, LSN da borda e `fact_id`. Esmyke sublinha os três porque essa identidade difere da chave tripartite interna discutida em outros contextos. Velho Satanico recomenda não dar a qualquer hash o cargo de deduplicador universal. Cada fronteira precisa declarar o que identifica uma ocorrência, quais repetições reconhece e quais campos devem permanecer estáveis.
 
 O *checkpoint* central, marco de retomada da ponte, avança depois do **ACK**, a confirmação de recebimento prevista no contrato. Se a ponte cair depois do ACK e antes de salvar o marco, voltará a encontrar o mesmo fato. A repetição deve recuperar o evento original. Isso faz parte de entrega pelo menos uma vez. — A rede não prometeu uma única tentativa; nós precisamos tornar a repetição segura — explica Esmyke.
+
+O lado do banco tem seu próprio registro desse contrato. O plano de homologação guardado no repositório do HeraclitusDB descreve o envelope `forge-heraclitusdb/1`, o fato `operational-fact/1.0` e a API `heraclitus.v1`, e fixa um portão simples de enunciar: versão incompatível é rejeitada antes do primeiro `Append`. O mesmo plano marca como concluídas a idempotência persistida de forma atômica, o teste de queda entre o ACK e o marco de retomada e a preservação de raiz, assinatura e proveniência no destino; e deixa a última fase, a homologação pelo órgão, como responsabilidade compartilhada, com aprovação formal do jurídico, do encarregado de proteção de dados, da segurança e do dono do serviço. Fred motinha perguntou se a fase final podia ser marcada como “quase”. Gotardo respondeu que, em homologação, quase é sinônimo de não.
 
 ## Identidade do produtor e identidade do titular
 
@@ -109,6 +119,8 @@ O aceite de uma fonte deve incluir amostras que representam sucesso, falha, trun
 
 Gotardo volta a acompanhar a fonte depois da homologação. Um aumento de observações desconhecidas pode indicar mudança de formato ou falha; a quarentena ajuda a percebê-lo e a guardar amostras protegidas para investigação. A ingestão confiável exige continuar verificando interpretação e confirmação em cada fronteira. Fred motinha finalmente guarda o cabo de rede: sacudi-lo não explicava qual linha foi capturada, qual fato foi persistido nem qual evento o servidor aceitou.
 
+> **Lance de Kleber.** No xadrez por correspondência dos tempos do correio, cada cartão costumava repetir o último lance do adversário antes de trazer o novo. Era um recibo de papel: se a repetição não batesse, alguém tinha lido ou anotado errado, e a divergência aparecia antes de se acumular. Cartão extraviado não virava lance jogado; virava reclamação ao diretor do torneio, com datas de envio e de recebimento. Kleber Giordani joga assim há anos e acha estranho que tanta integração moderna confie numa linha de arquivo que ninguém confirmou ter recebido. Fred motinha, que sacudira o cabo de rede no começo do capítulo, perguntou se podia sacudir a caixa do correio. Não podia.
+
 ## Fontes e limites da implementação
 
-Foram consultados localmente `D:/DEV/Heraclitus-Forge/INTEGRATION_CONTRACT.md`, `README.md`, `rust/src/bin/ingest.rs`, `rust/src/hfb2.rs` e `bridge.py`. Não foi fixado um hash Git do Forge nesta revisão editorial. O [repositório HeraclitusDB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/tree/e354a99c0651438981722600ddb5a0801a5c530d) foi usado como referência da fronteira central. A descrição não afirma que uma assinatura prova a veracidade do mundo observado nem que qualquer coletor concorrente carece de controles de integridade.
+Foram consultados localmente `D:/DEV/Heraclitus-Forge/INTEGRATION_CONTRACT.md`, `README.md`, `rust/src/bin/ingest.rs`, `rust/src/hfb2.rs` e `bridge.py`. Não foi fixado um hash Git do Forge nesta revisão editorial. O [repositório HeraclitusDB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/tree/51aa95e4b30cbc383c720666ae51934a89b598b9) foi usado como referência da fronteira central. A descrição não afirma que uma assinatura prova a veracidade do mundo observado nem que qualquer coletor concorrente carece de controles de integridade.

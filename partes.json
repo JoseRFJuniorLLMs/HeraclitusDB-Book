@@ -86,7 +86,16 @@
         "cap29.md",
         "cap30.md"
       ]
+    },
+    {
+      "number": "IX",
+      "title": "O tabuleiro do governo",
+      "subtitle": "Utilidade prática e lacunas declaradas",
+      "chapters": [
+        "cap31.md",
+        "cap32.md"
+      ]
     }
   ],
-  "supplement": "cap31.md"
+  "supplement": "cap33.md"
 }

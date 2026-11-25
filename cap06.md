@@ -1,5 +1,13 @@
 # Reconstrua o estado com eventos e projeções
 
+> “A vida só pode ser compreendida olhando-se para trás, mas só pode ser vivida olhando-se para a frente.”
+>
+> — Søren Kierkegaard, *Diários*, 1843
+
+> “Até aqui, as brancas seguiram a análise conhecida. Mas agora cometem um erro fatal: começam a usar a própria cabeça.”
+>
+> — Frase atribuída a Siegbert Tarrasch
+
 Na primeira tentativa, Fred motinha sugeriu reler toda a história de `P-2026-001` a cada abertura da tela. Na segunda, sugeriu guardar só a última linha. Gotardo pediu a rapidez da segunda sem perder a explicação da primeira. Velho Satanico chamou aquilo de um requisito razoável, o que surpreendeu Fred motinha mais do que uma recusa.
 
 Esmyke mostrou o caminho: conservar protocolo, retificação, aprovação e decisão como acontecimentos, e calcular uma representação própria para consulta. Essa representação é a **projeção**. Ela pode ser salva e atualizada sem fazer a tela atravessar todo o histórico a cada visita.
@@ -117,8 +125,10 @@ Gotardo envia a mesma retificação, com a mesma identidade, depois de um **time
 
 Se duas mensagens têm a mesma identidade e conteúdos distintos, há conflito, não repetição equivalente. Se duas operações novas têm conteúdos iguais, podem ser ambas legítimas. A resposta correta preserva essas diferenças. O exercício é conceitual e não relata uma suíte executada neste capítulo.
 
+> **Lance de Kleber.** As colunas de xadrez dos jornais publicavam a partida lance a lance e, no meio, um diagrama com a posição depois de algum momento importante. O diagrama era uma projeção: prático, bonito e, de vez em quando, impresso com um bispo na casa errada. Quem tinha só o diagrama ficava com o erro. Quem tinha os lances reproduzia a partida no tabuleiro e encontrava o bispo no lugar certo. Velho Satanico chamou isso de *replay* com café da manhã. Fred motinha propôs guardar só os diagramas, “para economizar espaço”, e Kleber respondeu com a frase de Tarrasch que abre este capítulo, sem tirar os olhos do jornal.
+
 ## Referências e limites de implementação
 
-Consulta local em 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. A unidade de eventos é descrita em [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/event.rs). A condição derivada do índice aparece em [crates/heraclitus-index-vector/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-index-vector/src/lib.rs).
+Releitura em 25 de novembro de 2026 da release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. O contrato das views, inclusive o `state_hash` que precisa sair idêntico depois de apagar e reconstruir do LSN 0, está em [crates/heraclitus-views/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-views/src/lib.rs). A unidade de eventos é descrita em [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-core/src/event.rs). A condição derivada do índice aparece em [crates/heraclitus-index-vector/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-index-vector/src/lib.rs).
 
-A derivação de adjacências está em [crates/heraclitus-index-graph/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-index-graph/src/lib.rs). A separação das camadas é apresentada em [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/mod.rs). Os contratos de domínio, de deduplicação e de efeitos aqui propostos são didáticos. Não alegam implementação universal nem testes de integração executados.
+A derivação de adjacências está em [crates/heraclitus-index-graph/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-index-graph/src/lib.rs). A separação das camadas é apresentada em [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/mod.rs). Os contratos de domínio, de deduplicação e de efeitos aqui propostos são didáticos. Não alegam implementação universal nem testes de integração executados.

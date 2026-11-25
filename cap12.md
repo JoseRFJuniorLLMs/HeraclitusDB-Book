@@ -1,5 +1,13 @@
 # Consultar o passado com cortes temporais explícitos
 
+> “O passado nunca está morto. Ele nem sequer é passado.”
+>
+> — William Faulkner, *Réquiem para uma freira*, 1951
+
+> “Antes do final, os deuses colocaram o meio-jogo.”
+>
+> — Frase atribuída a Siegbert Tarrasch
+
 Gotardo pôs dois documentos sobre a mesa e Esmyke trouxe dois calendários. Fred motinha perguntou se a auditoria duraria o dobro. — Depende de qual ontem você quer — respondeu Kleber Giordani. Na variação sintética de P-2026-001 deste capítulo, a retificação chega depois da aprovação, mas declara validade anterior. Uma pergunta procura o que estava registrado quando aprovaram. A outra procura qual beneficiário deve valer para aquela data depois da correção. Uma coluna chamada data não dá conta das duas.
 
 As posições são ilustrativas: protocolo em 100, aprovação em 102, retificação em 104. O caso continua fictício. Esmyke pede que a decisão do agente informe o corte consultado; Kleber Giordani quer impedir que a reprodução use um documento recebido depois e atribua à execução antiga um conhecimento impossível. Velho Satanico chama isso de viajar no tempo sem pagar passagem. O banco não precisa viajar: precisa delimitar o que cada consulta podia enxergar.
@@ -38,7 +46,7 @@ Essa consulta expressa um corte anterior à retificação situada em 104. Ela n�
 
 ## Conhecimento e validade seguem eixos diferentes
 
-Neste exemplo, Pessoa A corresponde ao rótulo técnico Pessoa A e Pessoa B ao rótulo Pessoa B; ambas são personagens fictícias. O protocolo declara Pessoa A beneficiária desde o primeiro dia do mês. A retificação, recebida depois, afirma que Pessoa B era a beneficiária desde aquele mesmo dia. O conhecimento disponível na aprovação precisa continuar reproduzível. A validade revisada pode considerar a correção depois que ela entrou, conforme a regra de domínio, sem fingir que o escritório já a conhecia.
+Neste exemplo, Pessoa A e Pessoa B são rótulos técnicos de personagens fictícias. O protocolo declara Pessoa A beneficiária desde o primeiro dia do mês. A retificação, recebida depois, afirma que Pessoa B era a beneficiária desde aquele mesmo dia. O conhecimento disponível na aprovação precisa continuar reproduzível. A validade revisada pode considerar a correção depois que ela entrou, conforme a regra de domínio, sem fingir que o escritório já a conhecia.
 
 Esse desenho é chamado bitemporal porque combina tempo de transação, relacionado ao registro, e tempo de validade, relacionado ao domínio. Não existe vantagem em usar essa palavra sem apresentar a pergunta concreta que cada eixo responde. Para auditar uma decisão, o corte de conhecimento é essencial. Para calcular um direito referente a um período, a validade pode ser essencial. Algumas perguntas precisam de ambos.
 
@@ -114,6 +122,8 @@ Uma resposta responsável pode dizer que consultou os registros anteriores ao li
 
 Kleber Giordani arquiva a decisão original e a posterior, com suas referências. Gotardo consegue explicar a Pessoa A e Pessoa B, dentro do exemplo fictício, em que momento a equipe soube da correção e como a revisão a considerou. Os dois calendários finalmente fazem sentido. Nenhum deles absolve uma regra errada ou decide sozinho o domínio; juntos, permitem examinar conhecimento, validade e procedimento sem apagar a história.
 
+> **Lance de Kleber.** O rating de um enxadrista também tem dois calendários. Um torneio jogado em setembro pode entrar na lista de rating só meses depois, se o organizador demorar a enviar o relatório. Kleber Giordani adora a pergunta capciosa: qual era o rating de Fred motinha em 1º de outubro? O que a lista publicada naquele dia dizia, ou o que ela diria se o torneio atrasado já tivesse sido computado? As duas respostas são legítimas e diferentes. Fred, que perdera todas as partidas do torneio atrasado, declarou preferir a primeira. Kleber registrou a preferência e o motivo, nos dois eixos.
+
 ## Fontes e limites da implementação
 
-A [gramática de consultas](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-query/src/gql.pest) e `crates/heraclitus-query/src/backend.rs` sustentam a sintaxe e a fronteira exclusiva discutidas. A revisão consultada é `e354a99c0651438981722600ddb5a0801a5c530d`. Não foi executado um ensaio temporal neste trabalho editorial. Campos de negócio e posições do processo são ilustrativos e precisam ser adaptados à modelagem da aplicação.
+A [gramática de consultas](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-query/src/gql.pest) e `crates/heraclitus-query/src/backend.rs` sustentam a sintaxe e a fronteira exclusiva discutidas. A releitura de 25 de novembro de 2026 usou a release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`; a busca binária de `AS OF TIMESTAMP` está em `lsn_for_timestamp`, em `crates/heraclitus-server/src/engine.rs`, e o filtro de `VALID AT` sobre os campos nativos `valid_from` e `valid_to`, em `valid_at_matches`, em `crates/heraclitus-query/src/plan.rs`. Não foi executado um ensaio temporal neste trabalho editorial. Campos de negócio e posições do processo são ilustrativos e precisam ser adaptados à modelagem da aplicação.

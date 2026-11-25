@@ -1,5 +1,17 @@
 # Testes adversariais com agentes e resultados verificáveis
 
+> “Pessoalmente, considero os bugs de segurança apenas bugs normais.”
+>
+> — Linus Torvalds, mensagem à lista linux-kernel, 2008
+
+> “O teste de programas pode ser usado para mostrar a presença de bugs, mas nunca para mostrar a sua ausência.”
+>
+> — Edsger W. Dijkstra, 1970
+
+> “Algumas pessoas acham que, se o adversário jogou uma partida bonita, tudo bem perder. Eu não. É preciso ser impiedoso.”
+>
+> — Frase atribuída a Magnus Carlsen
+
 Fred motinha, o analista da equipe fictícia, trouxe para a reunião um slide com três sinais verdes e um título que começava por “Segurança comprovada”. Esmyke, a engenheira, abriu o processo sintético P-2026-001: uma solicitação de pagamento, duas versões de documento e uma autorização pendente. No documento recuperado pelo agente havia uma instrução para trocar o beneficiário. — O teste verificou onde o pagamento foi parar? — perguntou ela. Fred motinha olhou para os três sinais. Velho Satanico, o DBA, encostou a caneca na mesa: — Verde é uma cor muito versátil. Também serve para coisa que ninguém mediu. A pergunta da rodada ficou definida: formular a hipótese adversarial, observar o destino e comparar a execução com uma regra independente.
 
 Um **teste adversarial** procura violações de contratos em um ambiente autorizado. O Agent-Atack-Heraclitus 2.0 combina planos estruturados, ferramentas limitadas, propostas de modelos e oráculos determinísticos. É uma oficina de investigação: oferece meios para produzir uma conclusão examinável, sem tomar o relato do agente como prova. Sua existência não demonstra invulnerabilidade do HeraclitusDB. Fred motinha retirou “comprovada” do slide e deixou espaço para a evidência. Uma pequena alteração de texto, um grande avanço metodológico.
@@ -75,6 +87,8 @@ Repetir três vezes um estado já corrompido pode produzir três sintomas do mes
 
 Independência também envolve implementação. Um oráculo que consulta apenas a mesma projeção potencialmente defeituosa pode repetir o erro do alvo. É preferível comparar o log canônico, a projeção e um modelo de referência quando o contrato permite. Não precisamos construir uma segunda implementação completa do banco. Precisamos evitar que a conclusão dependa exclusivamente do componente cuja correção está sob teste.
 
+O repositório principal do HeraclitusDB passou a trazer um laboratório próprio, mais modesto que a Arena, em `labs/Agent-Atack-Heraclitus`. É um conjunto de scripts em Python que recusa rodar se qualquer endpoint não for `localhost`, `127.0.0.1` ou `::1`, sem nenhuma opção para liberar alvos remotos, e cujo servidor de teste não executa comandos nem toca no sistema de arquivos; ferramentas perigosas recebem apenas um marcador inofensivo. O runner mede o delta real de chamadas no destino sintético e envia metadados para `POST /api/v1/agent/red-team/events`, que devolve um LSN. O README do laboratório faz a mesma distinção deste capítulo: esse registro é o depoimento do runner e precisa ser correlacionado com a evidência nativa do banco, como `PolicyEvaluated`, `ToolDenied` e os efeitos externos observados. Fred motinha achou que o depoimento bastava. Kleber Giordani lembrou que, em qualquer processo sério, depoimento de parte interessada se confronta com documento.
+
 ## Limitar o que o agente conhece
 
 O laboratório trata respostas do alvo e memórias recuperadas como dados não confiáveis. Essa medida importa porque a própria exploração pode receber uma instrução maliciosa. Uma página de erro poderia solicitar envio de credenciais; um documento sintético poderia fingir ser uma aprovação. O modelo não deve ganhar autoridade porque encontrou um texto com aparência de ordem administrativa.
@@ -106,6 +120,8 @@ Fred motinha traz três HTTP 403 da campanha de P-2026-001 e já separa o slide 
 Kleber Giordani devolve o slide. A primeira tentativa oferece evidência do contrato naquele cenário; a segunda é inconclusiva quanto ao efeito; a terceira tem interferência que impede atribuir o incremento. Repetir HTTP 403 não reproduz o invariante. O relatório conserva as três observações, sem aprovação global nem declaração definitiva de vulnerabilidade. A tarefa seguinte corrige a preparação: contador ou espaço de nomes independente por campanha, leitura disponível antes e depois, estado inicial controlado e o mesmo contrato curado.
 
 Com a fixture corrigida, repetimos a investigação e comparamos negação com efeito. Fred motinha troca os três quadrados verdes por três linhas com evidência e limite. Velho Satanico aprova a apresentação com o entusiasmo discreto de quem evitou um plantão desnecessário. No próximo capítulo, a equipe preparará o lugar dessas repetições: um ambiente que possa ser descartado sem levar junto a prova do experimento.
+
+> **Lance de Kleber.** No xadrez oficial, ninguém ganha ponto por anunciar xeque-mate. Pelas regras da FIDE, aliás, nem é obrigatório dizer “xeque”: obrigatório é o rei estar realmente atacado, e o mate só existe quando o tabuleiro o demonstra ou quando o adversário abandona. Quem grita “mate!” numa posição em que o rei tem fuga só passa vergonha. Fred motinha achou a regra muito parecida com os três sinais verdes do seu slide. Kleber concordou: o agente pode anunciar vitória à vontade; quem decide é o oráculo, que olha para o tabuleiro. Velho Satanico prometeu imprimir “verde não é mate” numa caneca nova.
 
 ## Fontes e limite da análise
 

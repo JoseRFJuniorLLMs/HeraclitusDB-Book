@@ -1,16 +1,28 @@
 # Prefácio
 
-Fred motinha tinha uma notícia excelente. O processo estava aprovado, a tela estava verde e a apresentação cabia em seis slides. Na véspera, Gotardo corrigira o nome da beneficiária. Onde aparecia Pessoa A, agora aparecia Pessoa B. Segundo Fred motinha, o assunto estava resolvido.
+> “O xadrez é um conto de fadas de 1001 erros.”
+>
+> — Frase atribuída a Savielly Tartakower
 
-Kleber Giordani, responsável pela auditoria, pediu para ver os documentos usados na aprovação.
+> “Falar é fácil. Mostre-me o código.”
+>
+> — Linus Torvalds, mensagem à lista linux-kernel, 2000
 
-— Estão aqui — disse ele, apontando para a tela.
+> “O Brasil tem um enorme passado pela frente.”
+>
+> — Frase atribuída a Millôr Fernandes
+
+Fred motinha tinha uma notícia excelente, e notícias excelentes, naquele escritório, costumavam chegar em formato de slide. O processo estava aprovado, a tela estava verde e a apresentação cabia em seis slides; sete, se contasse o de agradecimentos, e Fred contava. Na véspera, Gotardo corrigira o nome da beneficiária: onde aparecia Pessoa A, agora aparecia Pessoa B. Segundo Fred motinha, o assunto estava resolvido. Segundo a experiência de Gotardo, assunto resolvido é aquele que ainda não recebeu ofício.
+
+Kleber Giordani, responsável pela auditoria, não tirou os olhos do tabuleiro de bolso. Ela joga xadrez por correspondência, e o último lance do adversário tinha chegado fazia três dias, num cartão com carimbo, data e a repetição do lance anterior, para ninguém se perder. Ainda o estava estudando quando pediu para ver os documentos usados na aprovação.
+
+— Estão aqui — disse Fred motinha, apontando para a tela.
 
 — Esses são os documentos de agora. Quais estavam aqui quando aprovaram?
 
-Fred motinha voltou um slide. Depois voltou outro. A pergunta não estava na apresentação.
+Fred motinha voltou um slide. Depois voltou outro. Depois abriu o de agradecimentos, por precaução. A pergunta não estava na apresentação.
 
-Velho Satanico, responsável pelo banco, puxou uma cadeira.
+Velho Satanico, responsável pelo banco, puxou uma cadeira e pousou na mesa a caneca de sempre, com uma frase de Linus Torvalds impressa em letras já meio apagadas: *Talk is cheap. Show me the code.* Para os estagiários, ele traduzia como “falar é fácil, mostra o código”. Para os gestores, como “falar é fácil, mostra o log”.
 
 — A gente tem o resultado. Falta descobrir o caminho.
 
@@ -20,9 +32,9 @@ Este livro começa nessa cadeira puxada por Velho Satanico. Vamos abrir o regist
 
 ## As pessoas que atravessam o rio
 
-Esmyke cuida da engenharia e prefere desenhar o problema antes de escolher a ferramenta. Velho Satanico administra o banco e costuma perguntar como a solução se comporta depois que alguém tropeça no cabo. O apelido rende comentários; no plantão, o que importa é saber onde ficou a cópia de segurança.
+Esmyke cuida da engenharia e prefere desenhar o problema antes de escolher a ferramenta. Velho Satanico administra o banco e costuma perguntar como a solução se comporta depois que alguém tropeça no cabo. O apelido rende comentários; no plantão, o que importa é saber onde ficou a cópia de segurança. Cita Linus Torvalds com a frequência com que outras pessoas consultam o horóscopo, e com resultados um pouco melhores.
 
-Gotardo trabalha no protocolo, conhece as exceções que nunca aparecem no fluxograma e lembra à equipe que existe gente esperando do outro lado da tela. Kleber Giordani reúne o trabalho de segurança e a análise de evidências. Ajuda a transformar desconfiança em testes com limites e resultados verificáveis; uma pergunta curta dele pode poupar meses de explicações constrangidas.
+Gotardo trabalha no protocolo, conhece as exceções que nunca aparecem no fluxograma e lembra à equipe que existe gente esperando do outro lado da tela. Kleber Giordani reúne o trabalho de segurança e a análise de evidências. Ajuda a transformar desconfiança em testes com limites e resultados verificáveis; uma pergunta curta dela pode poupar meses de explicações constrangidas. Anos de xadrez por correspondência a deixaram paciente com respostas que demoram e implacável com respostas que mudam.
 
 Fred motinha é o analista que chega com ideias, entusiasmo e uma apresentação quase pronta. Também faz as perguntas que muitos leitores fariam, inclusive aquelas que parecem simples demais até obrigarem a equipe a explicar melhor. Esses cinco colegas não sabem tudo: às vezes Velho Satanico se precipita, Esmyke esquece uma hipótese e Kleber Giordani precisa rever o próprio recorte. É assim que uma equipe aprende alguma coisa.
 
@@ -44,9 +56,9 @@ O mesmo vale para *payload*, a carga útil de uma mensagem; *snapshot*, um insta
 
 Começamos com a diferença entre o que a tela mostra e os acontecimentos que permitem chegar àquela tela. A partir daí, acompanhamos registros, posições no log, relógios híbridos, dependências, recuperação e integridade. Depois vêm consultas ao passado, projeções, busca multimodal, processamento analítico e execução de expressões. Cada assunto reaparece quando a equipe precisa resolver uma dificuldade que o mecanismo anterior deixou aberta.
 
-Na fronteira de ingestão, Gotardo e Esmyke descobrem que receber uma mensagem não é o mesmo que compreendê-la. Uma fonte pode repetir entregas, perder conexão ou inventar um valor que o esquema ainda não conhece. Kleber Giordani ajuda a preparar os testes adversariais do Agent-Atack-Heraclitus 2.0. Kleber Giordani exige que a conclusão do teste venha de uma observação verificável. Fred motinha aprende, entre outras coisas, que um agente anunciar vitória e um oráculo confirmar o resultado são acontecimentos diferentes.
+Na fronteira de ingestão, Gotardo e Esmyke descobrem que receber uma mensagem não é o mesmo que compreendê-la. Uma fonte pode repetir entregas, perder conexão ou inventar um valor que o esquema ainda não conhece. Kleber Giordani ajuda a preparar os testes adversariais do Agent-Atack-Heraclitus 2.0 e exige que a conclusão do teste venha de uma observação verificável. Fred motinha aprende, entre outras coisas, que um agente anunciar vitória e um oráculo confirmar o resultado são acontecimentos diferentes.
 
-A governança de ferramentas e o Sentinel levam essas perguntas até decisões e respostas operacionais. O estudo de auditoria pública reúne as peças numa simulação com dados sintéticos. No encerramento, vamos discutir critérios de qualificação e executar um laboratório local. A viagem tem 31 capítulos e um laboratório complementar, distribuídos por oito partes. O processo fictício permanece pequeno para que você consiga enxergar o efeito de cada escolha.
+A governança de ferramentas e o Sentinel levam essas perguntas até decisões e respostas operacionais. O estudo de auditoria pública reúne as peças numa simulação com dados sintéticos. No encerramento, vamos discutir critérios de qualificação e executar um laboratório local. Antes do laboratório, uma parte nova desce do quadro-branco para a repartição: o que um órgão público pode fazer com essas ideias numa segunda-feira de manhã, e o que o HeraclitusDB ainda não tem para chegar lá. A viagem tem 33 capítulos e um laboratório complementar, distribuídos por nove partes. O processo fictício permanece pequeno para que você consiga enxergar o efeito de cada escolha.
 
 ## Para quem escrevemos
 
@@ -58,11 +70,19 @@ Quem prefere experimentar primeiro pode começar pelo capítulo _Reconstrua uma 
 
 ## Como ler exemplos, código e propostas
 
-A base técnica desta edição vem dos snapshots locais consultados em 1 out. 2026. A referência do HeraclitusDB é o commit `e354a99c0651438981722600ddb5a0801a5c530d`; a do laboratório de ataques é `11ac5b834560351e3416f0caf89f4d258527201b`. A revisão de voz narrativa de 26 out. 2026 trabalha sobre essa base. Ela não equivale a uma nova auditoria do código atual. Arquivos locais adicionais do Forge e do NietzscheDB são identificados nas passagens que os utilizam.
+A base técnica desta edição foi refeita em 25 nov. 2026 sobre a release v3.0.6 do HeraclitusDB, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`, de 26 out. 2026. A edição anterior usava o commit `e354a99c0651438981722600ddb5a0801a5c530d`, de 1 out. 2026. Entre os dois houve 115 commits, quase todos de auditoria, correção e desempenho, e vários capítulos mudaram por causa deles: o protocolo de administração confiável deixou de ser só um conjunto de tipos, o Raft ganhou um WAL com checksum, apareceram medições de desempenho e um firewall contra instruções escondidas em documentos. Velho Satanico, quando viu o número, resumiu com a precisão de quem administra bancos há tempo demais: o rio não esperou o livro secar.
+
+O código foi relido para esta edição; os testes não foram executados, e os números de desempenho vêm dos relatórios do próprio projeto. O laboratório de ataques Agent-Atack-Heraclitus 2.0 continua citado pelo commit `11ac5b834560351e3416f0caf89f4d258527201b`. Os arquivos do Forge e do NietzscheDB, que não estão no repositório principal, continuam citados pela consulta local de 1 out. 2026 e são identificados nas passagens que os utilizam. O arquivo `AUDITORIA-CODIGO-2026-11-25.md`, fora da sequência de leitura, registra o que foi lido e onde.
 
 Ao longo da leitura, distinguimos o que foi localizado na implementação consultada, o que uma especificação propõe e o que um exemplo simplifica para ensinar. Isso faz diferença nas integrações de segurança, no carimbo do tempo, no processamento analítico e nas promessas de produção. A data e a configuração fazem parte da resposta. Uma página da branch principal pode mudar; uma observação reproduzível precisa conservar a revisão usada.
 
 Os repositórios centrais são [HeraclitusDB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB) e [Agent-Atack-Heraclitus 2.0](https://github.com/JoseRFJuniorLLMs/Agent-Atack-Heraclitus-2.0). Os capítulos apontam arquivos específicos para você investigar. O termo *fixture* designa o ambiente preparado para repetir um teste; *tenant*, um domínio de isolamento; e *provider*, o provedor de um modelo ou serviço. Quando aparecer *fail-closed*, leia como recusar uma operação se uma condição necessária não puder ser confirmada. As consequências de cada escolha serão tratadas junto dos incidentes.
+
+## Epígrafes, lances e outras provocações
+
+Cada capítulo abre com epígrafes. Linus Torvalds aparece com frequência, porque poucas pessoas resumiram tão bem, e com tão pouca paciência, a diferença entre falar de um sistema e mostrar como ele funciona. Ao lado dele estão cientistas, escritores, humoristas brasileiros e enxadristas. O xadrez entra por um motivo técnico, não só por gosto de Kleber Giordani: uma partida registrada lance a lance é talvez o exemplo mais antigo e mais popular de história preservada da qual se calcula um estado. O tabuleiro é a tela; a planilha de anotação é o log.
+
+No fim de cada capítulo, um quadro chamado **Lance de Kleber** traduz o assunto para o tabuleiro, geralmente às custas de Fred motinha. Os quadros são ficção didática. As epígrafes são citações reais ou atribuições conhecidas; quando a autoria é disputada ou a fonte primária não foi localizada, o texto diz “frase atribuída”. O arquivo `FONTES-DAS-EPIGRAFES.md`, fora da sequência de leitura, registra o original e a origem de cada uma. Conferir citação também é cadeia de custódia.
 
 ## Uma evidência precisa de uma pergunta bem formulada
 

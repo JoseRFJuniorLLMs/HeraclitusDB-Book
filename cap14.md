@@ -1,5 +1,13 @@
 # Recuperação multimodal sem confundir relevância com verdade
 
+> “Uma riqueza de informação cria uma pobreza de atenção.”
+>
+> — Herbert A. Simon, 1971
+
+> “Nem todos os artistas são enxadristas, mas todos os enxadristas são artistas.”
+>
+> — Marcel Duchamp, discurso à associação de xadrez do estado de Nova York, 1952
+
 Gotardo lembrava de correção cadastral. O documento dizia alteração de titular. Fred motinha ofereceu procurar por qualquer coisa parecida e recebeu de Kleber Giordani uma pergunta curta: parecida com qual processo? No laboratório fictício, a retificação de P-2026-001 não pode desaparecer porque usamos outras palavras, nem ser substituída por um texto semelhante de outro beneficiário. Precisamos combinar pistas, respeitar autorização e conferir identidade. A busca ajuda a encontrar; o encontro ainda precisa ser examinado.
 
 Esmyke divide o trabalho entre texto, vetores e relações. O texto encontra correspondências de termos; vetores aproximam representações numéricas; o grafo segue conexões modeladas. A fusão combina as listas de candidatos. — Uma comissão de palpites? — provoca Velho Satanico. Uma combinação de sinais úteis, com contratos verificáveis. Nenhum canal, nem a soma deles, certifica que o documento é verdadeiro ou que basta para autorizar a aprovação.
@@ -98,7 +106,7 @@ Para uma decisão histórica, a busca atual pode não reproduzir o ranking antig
 
 ### Autorização e vazamento por ranking
 
-Kleber Giordani, responsável pela segurança, cobre o texto de um resultado e deixa seu título visível. Kleber Giordani ainda consegue deduzir que existe uma retificação restrita. Ocultar o corpo só na tela final pode ser insuficiente. A autorização precisa atuar no caminho apropriado, inclusive ao combinar fontes e tenants, os contextos isolados de clientes ou organizações. Logs de consulta também precisam evitar trechos sensíveis. A precisão da busca não concede permissão para revelar o candidato.
+Kleber Giordani, que também responde pela segurança, cobre o texto de um resultado e deixa seu título visível. Fred motinha, que não deveria ver nada, ainda consegue deduzir que existe uma retificação restrita. Ocultar o corpo só na tela final pode ser insuficiente. A autorização precisa atuar no caminho apropriado, inclusive ao combinar fontes e tenants, os contextos isolados de clientes ou organizações. Logs de consulta também precisam evitar trechos sensíveis. A precisão da busca não concede permissão para revelar o candidato.
 
 Um teste negativo pode consultar P-2026-001 com um principal sem acesso ao documento de retificação. O contrato deve impedir que a resposta revele indevidamente aquele material. A precisão da busca não justifica ampliar permissões. Essa preocupação é concreta porque motores híbridos frequentemente combinam fontes, e cada uma pode ter regras de acesso próprias.
 
@@ -108,6 +116,8 @@ O agente recebe a lista e Fred motinha pergunta se o score basta. *Score* é uma
 
 A avaliação final compara tanto rankings quanto respostas produzidas com os documentos. Podemos ter uma recuperação adequada e uma geração que interpreta a retificação de modo errado. Podemos ter uma recuperação incompleta e um agente que reconhece a insuficiência. Separar essas camadas permite corrigir o componente responsável e evitar a promessa de recuperação perfeita que nenhum conjunto pequeno de exemplos sustenta.
 
+> **Lance de Kleber.** Nos bancos de partidas, procurar por posição é um recurso poderoso, e enganoso para quem tem pressa. A mesma posição pode surgir por ordens de lances diferentes, fenômeno que os enxadristas chamam de transposição; e posições quase iguais, com um único peão deslocado, podem pedir planos opostos. Fred motinha procurou “partidas parecidas” com a de Kleber e trouxe a derrota de um grande mestre como prova de que ela estava perdida. Kleber apontou o peão em h3 que só existia na partida do grande mestre. — Parecida não é a mesma — disse ela. — E a mesma pode ter chegado por outro caminho.
+
 ## Fontes e limites da implementação
 
-A [implementação da fusão e do reranqueamento](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-retrieval/src/lib.rs), junto de `crates/heraclitus-query/src/gql.pest` e `backend.rs`, foi consultada na revisão `e354a99c0651438981722600ddb5a0801a5c530d`. Não foram medidos qualidade, tempo de resposta ou consumo de memória. A existência dos índices no repositório não oferece, por si só, uma configuração ótima para todos os conjuntos de dados.
+A [implementação da fusão e do reranqueamento](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-retrieval/src/lib.rs), junto de `crates/heraclitus-query/src/gql.pest` e `backend.rs`, foi relida em 25 de novembro de 2026 na release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. A cláusula `FUSE`, em `crates/heraclitus-query/src/fusion.rs`, soma sinais de grafo, vetor e texto normalizados, com pesos versionados; o comentário do módulo afirma que nenhum banco comercial faz essa fusão, alegação de marketing que esta revisão não verificou. Não foram medidos qualidade, tempo de resposta ou consumo de memória. A existência dos índices no repositório não oferece, por si só, uma configuração ótima para todos os conjuntos de dados.

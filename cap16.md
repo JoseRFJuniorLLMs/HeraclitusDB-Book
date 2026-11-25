@@ -1,5 +1,13 @@
 # Hume e a execução de expressões sobre colunas
 
+> “Sou um egocêntrico incorrigível e dou meu nome a todos os meus projetos. Primeiro o ‘Linux’, agora o ‘git’.”
+>
+> — Linus Torvalds, 2005
+
+> “Há dois tipos de sacrifício: os corretos e os meus.”
+>
+> — Frase atribuída a Mikhail Tal
+
 Fred motinha chegou com um slide: compilar para acelerar. Esmyke perguntou o que ele havia cronometrado. Ele contou desde abrir o arquivo até terminar o café. No laboratório fictício, a auditoria de P-2026-001 cresceu e passou a comparar muitos processos; uma expressão repetida por linha pode custar tempo de interpretação. Mas precisamos separar leitura, materialização, planejamento e execução. Se carregar o disco domina o trabalho, compilar o filtro não faz as pastas chegarem mais depressa.
 
 Hume reúne componentes de representação intermediária e execução. Vamos acompanhar uma expressão até sua avaliação, com Esmyke examinando entradas e Kleber Giordani conferindo se os resultados permanecem iguais. Algumas partes estão implementadas, outras dependem de opção de compilação e outras pertencem ao desenho de arquitetura. Velho Satanico deixa uma cadeira para cada estágio: ter um compilador disponível não significa que toda consulta SQL ou de grafo passe automaticamente por ele.
@@ -52,7 +60,7 @@ Observe que a verificação antecede ambos os caminhos. Essa ordem protege a int
 
 Esmyke encontra em `jit.rs` um filtro nativo baseado em Cranelift, disponível mediante a *feature* `jit`, uma opção de compilação. `JitFilter::compile` exige uma função válida com retorno booleano. O código gera um laço sobre as linhas e escreve uma máscara que indica quais sobrevivem ao filtro. Velho Satanico pede que a evidência seja descrita com esse alcance: um filtro JIT opcional para expressões suportadas, cuja integração ao percurso de cada consulta ainda precisa ser verificada.
 
-Ao mesmo tempo, essa implementação não prova que qualquer consulta do servidor use o filtro. Precisamos verificar a ligação entre front-end, IR, plano físico e execução. Ter um módulo opcional e testes de um componente não é o mesmo que implantar um compilador geral para SQL, Cypher, travessias, agregações e GPU. A descrição deve preservar essas fronteiras.
+Ao mesmo tempo, essa implementação não prova que qualquer consulta do servidor use o filtro. Precisamos verificar a ligação entre front-end, IR, plano físico e execução. Ter um módulo opcional e testes de um componente não é o mesmo que implantar um compilador geral para SQL, Cypher, travessias, agregações e GPU. A descrição deve preservar essas fronteiras. Na v3.0.6, a busca é simples de fazer: nenhum outro crate do repositório chama o JIT. E há um detalhe que Kleber Giordani anotou com prazer: o comentário principal do `hume-ir` ainda afirma que os tiers quentes, entre eles o Cranelift, não estão construídos, enquanto o arquivo vizinho implementa exatamente esse tier. O código avançou; a documentação ficou parada na estação. Hume desconfiaria das duas, e com razão: o que vale é o que se observa quando o programa roda.
 
 Compilar tem custo inicial. Para poucas linhas, interpretar pode ser mais barato. Para uma expressão reutilizada sobre muitas linhas, o custo pode ser amortizado. Um limiar de promoção só deve ser recomendado depois de medição adequada. Também devemos considerar o tempo de compilação, a memória de código e a vida útil dos objetos que sustentam a função gerada.
 
@@ -116,6 +124,8 @@ Uma decisão técnica de habilitar JIT deve combinar equivalência, custo de com
 
 Fred motinha corrige o slide: agora mostra a expressão, os tipos suportados, o custo de compilação e o percurso realmente usado. Hume continua interessante como conjunto de mecanismos estudáveis e integráveis, e suas fronteiras ficaram compreensíveis. SSA organiza dependências; kernels colunares executam partes do trabalho; integração e medição mostram seu alcance no serviço. Kleber Giordani consegue avaliar a proposta sem precisar aceitar que um filtro resolveu, sozinho, todo o desempenho da auditoria.
 
+> **Lance de Kleber.** O motor de xadrez mais forte do mundo se chama Stockfish, palavra inglesa para o peixe seco que, no Brasil, vira bacalhau. Linus Torvalds batizou o Git com uma gíria britânica que quer dizer, mais ou menos, “sujeito desagradável”, e disse que o nome era uma homenagem a si mesmo. Dar nome de filósofo a um componente, como Hume, é uma escolha mais elegante; nenhuma delas, porém, acelera um filtro. Fred motinha propôs batizar seu próximo script de “Kasparov”, para ver se ficava mais rápido. Esmyke pediu que antes ele cronometrasse o atual, sem incluir o café. Donald Knuth avisou em 1974 que otimizar antes de medir é a raiz de quase todo mal; Tal, na epígrafe, que há sacrifícios corretos e os dele. O de Fred era do segundo tipo.
+
 ## Fontes e limites da implementação
 
-A [IR e seu verificador](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/hume-ir/src/lib.rs), `crates/hume-ir/src/jit.rs`, `passes.rs` e `crates/hume-kernel/src/lib.rs` foram consultados na revisão `e354a99c0651438981722600ddb5a0801a5c530d`. O módulo JIT sustenta a descrição do filtro opcional; sua presença não demonstra adoção universal pelo servidor. Não foram compiladas features nem executados experimentos; integração e desempenho permanecem questões a verificar no ambiente.
+A [IR e seu verificador](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/hume-ir/src/lib.rs), `crates/hume-ir/src/jit.rs`, `passes.rs` e `crates/hume-kernel/src/lib.rs` foram relidos em 25 de novembro de 2026 na release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. O `hume-kernel` é usado por `heraclitus-analytics` e `heraclitus-index-attr`, mas declara não estar no caminho de consulta vivo; o `hume-sketches` (HyperLogLog e Count-Min) não está ligado ao otimizador. O módulo JIT sustenta a descrição do filtro opcional; sua presença não demonstra adoção universal pelo servidor. Não foram compiladas features nem executados experimentos; integração e desempenho permanecem questões a verificar no ambiente.

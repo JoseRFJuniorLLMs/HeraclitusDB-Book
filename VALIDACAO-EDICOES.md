@@ -1,5 +1,11 @@
 # Verificação das edições completas
 
+## Edição de 25 nov. 2026
+
+O `book.pdf` desta edição tem 408 páginas no formato 16 × 23 cm. Contém capa recomposta, folha de rosto, informações editoriais, dedicatória, autor, sumário com 420 entradas paginadas, prefácio, nove partes, 33 capítulos, o laboratório complementar e 34 diagramas. Os capítulos somam 102.501 palavras por separação de espaços. O PDF foi gerado por `ferramentas/pdf/build.js`, que monta o livro em HTML a partir de `COMPOSICAO-EDITORIAL.json` e `partes.json` e o imprime pelo Microsoft Edge 158; a segunda passada usa os destinos nomeados lidos do próprio PDF para preencher os números de página do sumário, e o processo só termina quando duas passadas seguidas produzem os mesmos números. Todas as 420 entradas do sumário receberam página, em ordem crescente. Foram examinadas, por captura de tela do visualizador do Edge, a capa, a folha de rosto, uma página do sumário, a abertura de uma parte, a abertura de um capítulo com epígrafes, páginas com figura, tabela, bloco de código e quadro “Lance de Kleber”, e a última página. O `book.epub` não foi regenerado nesta edição.
+
+As seções seguintes descrevem a verificação da edição anterior.
+
 Revisão narrativa local — 26 out. 2026.
 
 ## Conteúdo

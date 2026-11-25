@@ -1,5 +1,13 @@
 # Conectores assinados e a administração da confiança
 
+> “Você não pode confiar em código que não criou inteiramente com as próprias mãos.”
+>
+> — Ken Thompson, *Reflections on Trusting Trust*, 1984
+
+> “É sempre melhor sacrificar as peças do adversário.”
+>
+> — Savielly Tartakower
+
 Fred motinha colocou o pacote novo na mesa de revisão e anunciou: assinado, portanto aprovado. Kleber Giordani perguntou quem confiava na chave; Gotardo perguntou por que retificação recusada havia virado concluída na amostra. O silêncio foi mais rápido que o download. No laboratório fictício, o conector de P-2026-001 ganhou uma atualização que também altera uma regra antiga. Precisamos conhecer o publicador, verificar os bytes e revisar a interpretação. A assinatura ajuda numa parte desse trabalho.
 
 O *registry*, o catálogo de artefatos do Forge, organiza pacotes e verificação. Vamos separar autenticidade do pacote, confiança na chave e qualidade semântica do conector. Kleber Giordani reserva uma coluna para cada pergunta no parecer. Um pacote legitimamente assinado ainda pode carregar regra errada ou maliciosa quando o processo de publicação foi comprometido. A cadeia de suprimentos reúne etapas e responsáveis; usar criptografia numa delas não encerra a investigação das demais.
@@ -111,6 +119,8 @@ Um conector defeituoso pode ter produzido fatos semanticamente errados com integ
 
 Gotardo devolve P-2026-001 à revisão: a retificação recusada não pode continuar consolidada como concluída depois da descoberta. A equipe precisa identificar processos afetados, janela da versão defeituosa e regra corrigida. O histórico conserva os fatos anteriores e a explicação da correção. Fred motinha atualiza sua frase inicial: o pacote tem assinatura válida e ainda precisa passar pelo aceite semântico. Agora a assinatura participa de uma confiança que conseguimos administrar.
 
+> **Lance de Kleber.** A assinatura dos dois jogadores na planilha prova que ambos concordaram com o resultado registrado. Não prova que nenhum deles consultou um motor escondido no banheiro, nem que o árbitro conferiu cada lance. Por isso torneios sérios combinam planilha assinada com regras de *fair play*, controle de aparelhos e análise posterior. Fred motinha, que abrira o capítulo declarando “assinado, portanto aprovado”, quis saber se então a assinatura não servia para nada. Kleber explicou que serve muito, desde que se saiba exatamente o que foi assinado e por quem. A assinatura responde “quem?”. O conteúdo ainda precisa responder “o quê?”.
+
 ## Fontes e limites da implementação
 
-Foram consultados localmente `D:/DEV/Heraclitus-Forge/README.md`, `forge_sign.py`, `rust/src/hcx.rs` e `tools/forge_inventory.py`. O Forge foi analisado por seus arquivos locais, sem hash Git fixado neste capítulo. Nenhuma assinatura foi gerada nem um pacote foi instalado durante a revisão editorial. Os procedimentos de rotação, distribuição e aceite são critérios de engenharia a adaptar ao ambiente, e não alegações de que toda implantação já os implementa.
+Foram consultados localmente `D:/DEV/Heraclitus-Forge/README.md`, `forge_sign.py`, `rust/src/hcx.rs` e `tools/forge_inventory.py`. O Forge foi analisado por seus arquivos locais, sem hash Git fixado neste capítulo. Nenhuma assinatura foi gerada nem um pacote foi instalado durante a revisão editorial. Os procedimentos de rotação, distribuição e aceite são critérios de engenharia a adaptar ao ambiente, e não alegações de que toda implantação já os implementa. O código do Forge não faz parte do repositório do HeraclitusDB e não foi relido na revisão de 25 de novembro de 2026. Do lado do banco, a release v3.0.6 traz o ciclo de vida dos pacotes em `crates/heraclitus-content/src/lib.rs`, que registra quem publicou cada unidade `.hcx`, quando ela foi ativada em qual tenant e com qual digest, sem ler nem executar o pacote; a regra central do módulo é que publicar e ativar são atos diferentes, e um pacote assinado pode estar publicado e ainda não autorizado num tenant.

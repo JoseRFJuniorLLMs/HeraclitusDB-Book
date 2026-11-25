@@ -1,5 +1,13 @@
 # Registre dependências sem confundir declaração e causa
 
+> “Se você precisa de mais de três níveis de indentação, já está ferrado de qualquer jeito e deveria consertar seu programa.”
+>
+> — Linus Torvalds, guia de estilo de código do kernel Linux
+
+> “Leve seu adversário para uma floresta escura e profunda, onde dois mais dois são cinco e o caminho de saída só tem largura para um.”
+>
+> — Frase atribuída a Mikhail Tal
+
 Fred motinha desenhou tantas setas no quadro que `P-2026-001` parecia ligado até ao pedido de manutenção do projetor. Kleber Giordani escolheu uma delas:
 
 — Esta seta quer dizer o quê?
@@ -82,6 +90,8 @@ Para tratar um grafo como acíclico, precisamos de regras que evitem ciclos ou d
 
 A presença do campo de pais não demonstra um mecanismo global de rejeição de ciclos ou de todo paradoxo possível. Requisitos de admissão são úteis, mas devem aparecer como propostas quando seu caminho real não foi localizado. A propriedade desejada do modelo precisa ser distinguida da verificação que o servidor efetivamente aplica. Um nome convincente de erro também não substitui esse exame.
 
+A releitura da v3.0.6 confirma o desenho e acrescenta um detalhe útil. O append não verifica se cada pai existe no log; essa conferência fica para quem consulta, com `WHY` ou `NEIGHBORS`. Em compensação, a idempotência amarra os pais: o hash que identifica uma escrita repetida inclui a lista `parents`. Repetir a mesma chave com os mesmos pais devolve o LSN original; repetir com pais diferentes devolve `IdempotencyConflict`. Fred motinha tentou reenviar a recomendação do agente com um pai a menos, “só para simplificar”, e recebeu o conflito na hora. Esmyke considerou a recusa a melhor revisão de código que Fred recebeu no mês.
+
 Uma política útil examina se o alvo existe, se pertence ao contexto autorizado e se a referência é coerente com o domínio. Outra permite alvo externo com identidade e origem explícitas. Outra admite uma referência pendente e impede certas decisões até sua resolução. As escolhas dependem do sistema. O importante é não apresentar uma referência não resolvida com a mesma certeza de uma referência conferida.
 
 Fred motinha acha suspeita uma referência de meses atrás. Gotardo reconhece o documento: processos longos usam atos antigos o tempo todo. Um limite temporal pode orientar triagem, mas não prova ataque. Precisamos considerar tipo de relação, motivo e contexto. Rejeitar toda dependência distante apagaria da operação justamente a memória de que ela precisa.
@@ -124,8 +134,10 @@ No exercício, Kleber Giordani pede ancestrais da decisão com profundidade um. 
 
 Se o objetivo é verificar a entrada do protocolo, a consulta precisa ampliar o recorte ou seguir a retificação explicitamente. Se o objetivo é avaliar o agente, também precisamos do conteúdo apresentado e da política aplicada. O exercício mostra como a pergunta orienta a travessia. Não basta imprimir um grafo e chamar toda análise subsequente de automática.
 
+> **Lance de Kleber.** Os tabuleiros de análise das plataformas de xadrez permitem desenhar setas coloridas sobre as casas. Fred motinha descobriu o recurso numa tarde e, em vinte minutos, a posição de Kleber parecia um mapa de metrô. Nenhuma das setas tinha sido jogada. Seta em tabuleiro de análise é hipótese, ameaça imaginada ou plano; lance na planilha é acontecimento. Os pontos de exclamação e de interrogação dos comentaristas também não são lances: são opiniões, às vezes erradas, de quem anotou depois. — Uma seta não é um lance, e uma referência não é uma causa — resumiu Kleber, apagando o metrô com um clique.
+
 ## Referências e limites da leitura
 
-Consulta local em 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. `parents` pertence a [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/event.rs). A derivação das adjacências, mapas de direção e travessia limitada estão em [crates/heraclitus-index-graph/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-index-graph/src/lib.rs).
+Releitura em 25 de novembro de 2026 da release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. O motor de proveniência (`why` e `minimal_causal_chain`) está em `crates/heraclitus-index-graph/src/provenance.rs`; a regra de idempotência que inclui os pais no hash do payload está em `crates/heraclitus-server/src/engine.rs`. `parents` pertence a [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-core/src/event.rs). A derivação das adjacências, mapas de direção e travessia limitada estão em [crates/heraclitus-index-graph/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-index-graph/src/lib.rs).
 
-As políticas de completude e admissão apresentadas são requisitos didáticos, sem atribuição automática ao produto. Não executamos travessias nem auditamos todos os caminhos do servidor. A advertência em [docs/md/SPEC-new/STATUS.md](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/docs/md/SPEC-new/STATUS.md) sustenta a necessidade de verificar propostas contra implementação. O próximo capítulo examina como preservar e diagnosticar o histórico durante interrupções e corrupção.
+As políticas de completude e admissão apresentadas são requisitos didáticos, sem atribuição automática ao produto. Não executamos travessias nem auditamos todos os caminhos do servidor. A advertência em [docs/md/SPEC-new/STATUS.md](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/docs/md/SPEC-new/STATUS.md) sustenta a necessidade de verificar propostas contra implementação. O próximo capítulo examina como preservar e diagnosticar o histórico durante interrupções e corrupção.

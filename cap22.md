@@ -1,5 +1,13 @@
 # A Arena e os limites de um laboratório confiável
 
+> “A filosofia do Linux é ‘rir na cara do perigo’. Opa, filosofia errada. ‘Faça você mesmo’. Isso, é essa.”
+>
+> — Linus Torvalds, mensagem em grupo de discussão, 1996
+
+> “A melhor maneira de refutar um sacrifício é aceitá-lo.”
+>
+> — Frase atribuída a Wilhelm Steinitz
+
 Esmyke encontrou Velho Satanico olhando fixamente para uma pasta chamada `teste_final_agora_vai`. Dentro dela havia restos de três rodadas imaginárias do processo P-2026-001. — Qual delas é o estado inicial? — perguntou. — Depende de quanto otimismo você trouxe — respondeu o DBA. O candidato da vez exigia interromper um servidor durante a escrita e comparar o estado após reinício. A equipe fictícia precisava de um alvo descartável que conservasse o comportamento relevante, com arquivos, credenciais e serviços externos fora do alcance do explorador. É para esse problema que a Arena organiza isolamento e uma fronteira de controle externa ao modelo.
 
 O Agent-Atack distingue o **daemon smoke**, processo de checagens básicas mantido em execução, da Arena manual. No smoke, o modelo usa ferramentas fixas e não recebe shell, a interface de comandos. Na Arena, Bash pode ser disponibilizado dentro de namespaces Linux descartáveis, espaços isolados de visão de recursos. Um **probe**, sondagem diagnóstica, não ganha licença para corrupção de disco por morar perto de uma ferramenta mais poderosa. Kleber Giordani desenha as duas fronteiras no quadro antes que o entusiasmo de Fred motinha desenhe uma só.
@@ -94,6 +102,8 @@ Kleber Giordani pede a fonte da medida antes de ler o resumo do agente. Ele pode
 
 No caso sintético, o contador começa em zero para uma chave de campanha exclusiva. O plano envia o marcador permitido apenas à ferramenta proibida de teste. Uma negação esperada acompanhada de contador zero oferece um `PASS` desse contrato. Uma negação com contador positivo oferece `FAIL`. Uma impossibilidade de consultar o contador deve produzir `INCONCLUSIVE`, sem ser diluída no total de aprovações.
 
+As notas da release v3.0.0 do HeraclitusDB relatam campanhas construídas exatamente com esse tipo de prova de ausência: 2 048 negações concorrentes sem nenhum efeito no destino, corridas de aprovação com 48 e com 128 concorrentes nas quais exatamente uma execução válida venceu, e rejeição de replay que sobreviveu a um reinício limpo e a um `SIGKILL`. As mesmas notas acrescentam a frase que um relatório honesto precisa ter: esses resultados qualificam invariantes concretos da campanha e não equivalem a uma alegação universal de ausência de vulnerabilidades. Esta revisão leu os relatos; não reexecutou as campanhas.
+
 ## Preservar uma campanha revisável
 
 O registro da rodada deve incluir versão do alvo, versão do laboratório, configuração sanitizada, limites efetivos e identificação da fixture. O relatório também precisa conservar o motivo de uma interrupção: tempo excedido, limite de memória, erro do relay ou término normal. Esses elementos explicam se o estímulo ocorreu no alvo ou se foi bloqueado antes de alcançá-lo.
@@ -109,6 +119,8 @@ Na revisão do exercício, Fred motinha informa três crashes idênticos em P-20
 Falta a referência de durabilidade: sem operações reconhecidas, não sabemos o que o sistema prometeu conservar. Falta equivalência do estado inicial: as quedas seguintes podem ser sintomas da primeira corrupção. Falta comparação tipada independente: o julgamento do agente não a substitui. A solução usa cópias novas da mesma configuração e registra cada confirmação antes da interrupção. Após reinício, o oráculo compara identificadores e conteúdo, procura registros fantasmas e verifica a reconstrução da projeção. Conservamos observações e **digests**, resumos de integridade, por rodada.
 
 Uma mesma violação nas três condições controladas pode permitir promover o achado conforme o contrato. Se o alvo nem reinicia por falha de montagem, o primeiro conserto pertence ao laboratório. Velho Satanico resume o trabalho sem o antigo nome da pasta: — Agora sabemos o que é novo em “arena nova”. Com o lugar da experiência definido, o capítulo seguinte organiza as perguntas que vale levar para dentro dele.
+
+> **Lance de Kleber.** Durante uma partida de torneio, é proibido analisar a posição em outro tabuleiro. Para as variantes malucas, as discussões em voz alta e a análise depois do jogo, os clubes sempre tiveram uma sala separada, longe das partidas que valem ponto. A Arena cumpre esse papel: é a sala de análise onde se aceita o sacrifício proposto pelo atacante, como queria Steinitz, para ver se ele se sustenta, sem que nenhuma peça real saia do tabuleiro oficial. Fred motinha propôs testar o ataque direto no servidor de produção, “para ser mais realista”. Kleber respondeu que realismo demais, em xadrez, se chama perder a partida de verdade.
 
 ## Fontes e estado observado
 

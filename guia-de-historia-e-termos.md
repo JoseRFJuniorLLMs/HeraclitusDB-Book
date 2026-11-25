@@ -170,4 +170,4 @@ Cada passagem define os conceitos em português e os relaciona ao processo fict�
 
 ### Reconstrua uma história e verifique uma prova no laboratório
 
-[Explicação no capítulo](cap31.md). JSON, JSONL, CLI, argumento, SHA-256, Hexadecimal, assertiva, JavaScript Object Notation, Command-Line Interface.
+[Explicação no capítulo](cap33.md). JSON, JSONL, CLI, argumento, SHA-256, Hexadecimal, assertiva, JavaScript Object Notation, Command-Line Interface.

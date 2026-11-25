@@ -1,5 +1,13 @@
 # Verifique inclusão com uma raiz de confiança
 
+> “Cuidado com os bugs no código acima; eu apenas provei que ele está correto, não o testei.”
+>
+> — Donald Knuth, nota a Peter van Emde Boas, 1977
+
+> “Não basta ser um bom jogador. É preciso também jogar bem.”
+>
+> — Frase atribuída a Siegbert Tarrasch
+
 Fred motinha levou a Kleber Giordani um arquivo de aprovação, um hash e a satisfação de quem havia descoberto uma conferência objetiva. Recalculou o valor: igual. Kleber Giordani perguntou de onde viera a referência.
 
 — Do mesmo pacote.
@@ -53,6 +61,8 @@ raiz = H(dominio_raiz, contagem, acumulacao)
 Fred motinha encontra uma implementação genérica que duplica a última folha quando o nível é ímpar. Parece uma substituição simples. Esmyke aponta o contrato do HRKL: ali o último nó é **promovido**, não duplicado, e a contagem participa da raiz final. Um verificador que faz outra escolha não confere a mesma árvore, mesmo usando BLAKE3. Algoritmo de hash igual não compensa regras de árvore diferentes. A diferença pequena no desenho vira uma diferença completa no resultado.
 
 O acumulador trabalha com níveis pendentes e não precisa manter todas as folhas em memória para calcular a raiz. Essa propriedade facilita processamento sequencial. Entretanto, produzir e verificar provas envolve informações adicionais. O leitor não deve concluir que o cálculo incremental da raiz gera automaticamente qualquer pacote de evidências ou política de exportação desejada.
+
+O projeto também mantém um modelo formal da árvore em Lean, e sua história rende uma lição de humildade. Uma versão do modelo assumia que uma soma era injetiva, o que é falso; a release v3.0.4 corrigiu a premissa, e o modelo atual usa termos simbólicos com domínios distintos para folhas e nós. O próprio README avisa o alcance: o modelo prova a identidade de árvores válidas nesse mundo simbólico; não prova resistência a colisões de um hash finito nem que o código Rust implementa o modelo. Kleber Giordani lembrou a epígrafe de Knuth, que provou um código sem testá-lo. Aqui é o contrário: o código é testado, e a prova é de um modelo. As duas coisas valem, cada uma no seu tamanho.
 
 ## Entenda o caminho de inclusão
 
@@ -114,8 +124,10 @@ Para o exercício, o pacote de `P-2026-001` contém aprovação, prova válida e
 
 Uma extensão pergunta se o pacote prova que a autoridade analisou Pessoa B. Não, a menos que o registro e suas relações preservem a versão de entrada relevante e ela também seja examinada. A árvore demonstra pertencimento de representações. A explicação da decisão exige conteúdo e proveniência. O exercício ajuda a evitar que o mecanismo criptográfico receba perguntas para as quais não foi projetado.
 
+> **Lance de Kleber.** Ao fim de uma partida oficial, os dois jogadores assinam as duas planilhas, com o resultado. O que vale para a classificação é esse registro conferido, não o placar que alguém anotou num guardanapo. Fred motinha tentou provar a Kleber que vencera uma partida no clube mostrando a foto da posição final; ela perguntou quem tinha assinado a foto. Em inglês, *check* serve tanto para xeque quanto para conferência, e Kleber considera essa a única coincidência linguística honesta do idioma: um rei em xeque e um hash conferido exigem que alguém olhe o tabuleiro a partir de uma referência que não foi escolhida por quem quer vencer.
+
 ## Referências e limites
 
-Consulta local em 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. Domínios, promoção de folha ímpar, contagem e acumulador estão em [crates/heraclitus-log/src/v6/merkle.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/merkle.rs). A separação de identidades aparece em [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/mod.rs).
+Releitura em 25 de novembro de 2026 da release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. O modelo formal está em `lean/ProofMerkleTree.lean`, com o escopo descrito em `lean/README.md`. Domínios, promoção de folha ímpar, contagem e acumulador estão em [crates/heraclitus-log/src/v6/merkle.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/merkle.rs). A separação de identidades aparece em [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/mod.rs).
 
-O posicionamento institucional está no [README](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/README.md). Esta revisão não executou uma verificação HRKL nem mediu velocidade de BLAKE3. Não atribuímos tamanho fixo a provas nem garantia automática de autoria, intenção ou admissibilidade. As demonstrações são conceituais e preparam o leitor para examinar um verificador real com suas entradas e política de confiança.
+O posicionamento institucional está no [README](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/README.md). Esta revisão não executou uma verificação HRKL nem mediu velocidade de BLAKE3. Não atribuímos tamanho fixo a provas nem garantia automática de autoria, intenção ou admissibilidade. As demonstrações são conceituais e preparam o leitor para examinar um verificador real com suas entradas e política de confiança.

@@ -1,138 +1,169 @@
-# Reconstrua uma história e verifique uma prova no laboratório
+# Leve a história preservada ao serviço público
 
-Fred motinha distribuiu quatro cartões sobre a bancada: protocolo, retificação, aprovação e parecer do agente. Gotardo reconheceu o caminho de `P-2026-001`: Pessoa A, identificada como `Pessoa A`, aparecia primeiro; Pessoa B, `Pessoa B`, entrava na retificação. Kleber Giordani cobriu os dois últimos cartões com uma folha e perguntou quem constava ali antes da aprovação. A resposta parecia fácil. A dificuldade era fazer o programa responder à mesma pergunta e perceber quando alguém alterasse um cartão. Velho Satanico gostou da bancada: pela primeira vez em muitas páginas, ninguém poderia culpar a rede.
+> “No Brasil, até o passado é incerto.”
+>
+> — Frase atribuída a Pedro Malan
 
-Vamos investigar com um programa pequeno, local e sem conexão de rede. O diretório `exemplos` acompanha o livro e usa somente a biblioteca padrão do Python. Não precisamos instalar um servidor, configurar um **cluster**, conjunto de nós coordenados, nem obter credenciais. A bancada é um modelo didático em memória: não implementa HRKL, não chama a API do HeraclitusDB e não demonstra a durabilidade física do produto. Ela permite observar eventos, projeções, cortes históricos, raiz de integridade e prova de inclusão sem esconder as etapas numa máquina maior.
+> “A justiça atrasada não é justiça, senão injustiça qualificada e manifesta.”
+>
+> — Rui Barbosa, *Oração aos moços*, 1921
 
+> “Tática é saber o que fazer quando há algo a fazer. Estratégia é saber o que fazer quando não há nada a fazer.”
+>
+> — Savielly Tartakower
 
-## Um pequeno programa para tornar as ideias observáveis
+Segunda-feira, oito e quatro da manhã. O ofício chegou antes do café, o que Gotardo considera falta de educação institucional. Um órgão de controle, fictício como todo o resto, pedia esclarecimentos sobre uma variação de `P-2026-001`: um benefício concedido cinco anos antes, com retificação de beneficiária no meio do caminho e uma recomendação automatizada anexada ao parecer. Prazo de resposta: dez dias úteis. Fred motinha leu o ofício, abriu o sistema e propôs responder com um print da tela.
 
-Esmyke pede uma previsão antes de abrir o terminal. Qual estado cada corte deve produzir? O que acontece se repetirmos uma entrega? E se mudarmos o beneficiário numa cópia? Conservar acontecimentos, escolher o recorte, interpretar entradas e verificar um compromisso deixam de ser expressões abstratas quando conseguimos acompanhar cada passagem. O programa pequeno nos permite voltar ao ponto exato da discordância.
+— A tela é de hoje — disse Gotardo. — O ofício pergunta por uma decisão de cinco anos atrás.
 
-A árvore de Merkle do exercício retoma a contribuição do pesquisador Ralph Merkle, apresentada no capítulo de provas. A implementação é um modelo pedagógico independente. Seu valor está em mostrar como a folha, os valores intermediários e a raiz participam da verificação, sem atribuir ao programa a cobertura do produto real.
+— Mas a tela está certa.
 
-## JSONL, CLI, hash e assertiva
+— Está. Certíssima. E nasceu ontem.
 
-**JSON**, _JavaScript Object Notation_, é um formato textual de representação de dados. **JSONL**, JSON Lines, põe um valor JSON por linha neste laboratório. Gotardo compara as linhas aos cartões: podemos inspecionar um de cada vez. **CLI**, _Command-Line Interface_, é a interface de linha de comando; o **argumento** informa uma entrada ou opção, como o corte da reconstrução. O arquivo oferece a história, e o argumento diz qual recorte queremos consultar. Trocar um pelo outro muda o experimento.
+Velho Satanico pousou a caneca de Torvalds sobre o ofício, como quem coloca um peso de papel numa ameaça. Kleber Giordani fechou o tabuleiro de bolso, sinal de que a partida séria tinha começado. Esmyke escreveu no quadro a pergunta que o ofício fazia sem usar essas palavras: o que a administração sabia, e com base em quê decidiu, no dia em que decidiu? Os trinta e um capítulos anteriores estudaram mecanismos. Este desce do quadro-branco para a repartição e pergunta onde eles ajudam o serviço público, de segunda a sexta, com servidor de férias, sistema legado e prazo correndo.
 
-**SHA-256** é uma função de hash criptográfico com saída de 256 bits. A representação **hexadecimal** escreve valores com dezesseis símbolos; ela não acrescenta uma camada de segurança ao resumo. Uma **assertiva** compara o observado com o esperado num teste. Kleber Giordani propõe mexer no beneficiário de uma cópia: se a prova continuar aprovada, vamos conferir se o campo entrou no cálculo e se a raiz usada na comparação veio de uma referência independente. Um teste que nunca se incomoda com nossa mudança merece uma pergunta difícil.
+Como nos capítulos anteriores, todo o cenário é sintético. Os exemplos citam leis brasileiras para localizar as perguntas, não para dar parecer jurídico: a aplicação a um órgão real depende de sua assessoria jurídica, de seus arquivistas e de suas normas internas. E, como no capítulo de auditoria simulada, nada aqui descreve implantação do HeraclitusDB em instituição pública.
 
-## Prepare um experimento que outra pessoa consiga repetir
+## O Estado faz event sourcing há séculos sem saber o nome
 
-Esmyke apresenta os três instrumentos: `laboratorio.py` reconstrói estados e calcula material de integridade; `eventos.jsonl` guarda quatro eventos sintéticos; `test_laboratorio.py` verifica situações normais e falhas deliberadas. Pessoa A e Pessoa B dão nome à conversa, mas o arquivo conserva os rótulos `Pessoa A` e `Pessoa B`. Não há dados de pessoas reais nem cadastro institucional. Gotardo pode explorar os cartões sem que ninguém tenha seu atendimento alterado.
+Gotardo abriu um armário e voltou com um processo de papel, desses que pesam como argumento. Folhas numeradas, rubricadas, termos de juntada, carimbos de recebimento. A Lei nº 9.784, de 1999, que regula o processo administrativo federal, exige que o processo tenha suas páginas numeradas sequencialmente e rubricadas. Velho Satanico folheou com respeito: — É um log append-only com grampo.
 
-Um interpretador Python 3.10 ou posterior permite executar os exemplos. A partir do diretório do livro, o comando seguinte lê a amostra e calcula a visão anterior ao LSN 3. No Windows, algumas instalações disponibilizam `py` em lugar de `python`; a diferença está no inicializador do interpretador, não no conteúdo do exercício.
+Nada ali se apagava. Quando um documento precisava sair dos autos, alguém lavrava um termo de desentranhamento, que entrava no processo dizendo o que saiu, por quê e por ordem de quem. O papel nunca aceitou DELETE sem ata. Quando uma informação estava errada, a correção vinha num novo despacho, que citava o anterior. Esmyke reconheceu os capítulos sobre retificação e supersessão sem precisar abrir o livro.
 
-```bash
-python exemplos/laboratorio.py --corte 3
+O Diário Oficial faz o mesmo há mais de um século. Ninguém edita a publicação de ontem: publica-se uma errata, ou o ato é republicado com a nota de que saiu com incorreção no original, indicando edição, seção e página. “Republicado por ter saído com incorreção” é talvez a frase mais *event sourcing* da língua portuguesa. A versão errada continua lá, consultável, e a correção aponta para ela. Kleber Giordani gosta de mostrar isso a quem acha que preservar história é invenção de engenheiro de software.
+
+Os registros de imóveis levam a ideia mais longe. Pela Lei nº 6.015, de 1973, cada imóvel tem uma matrícula, e os atos posteriores entram como registros e averbações: compra, venda, hipoteca, cancelamento da hipoteca, mudança do nome da rua. Para saber quem é o dono hoje, lê-se a matrícula até o fim; para saber quem era o dono em 1998, lê-se até 1998. É um log por entidade, com projeção calculada pelo leitor. Velho Satanico resumiu sem modéstia alheia: — O cartório inventou o event sourcing antes do Kafka, antes do Linux e, em alguns municípios, antes da luz elétrica.
+
+Fred motinha quis saber, então, onde o Estado tinha se perdido. Gotardo respondeu com a frase que Grace Hopper considerava a mais perigosa da língua, “sempre fizemos assim”, mas virou a frase do avesso. No papel, sempre fizemos assim, e assim era bom: acrescentar, numerar, citar o anterior. O problema veio quando a digitalização trocou a pasta por uma tabela com um campo `situacao` e um botão “Salvar” que sobrescreve. A frase perigosa, naquele escritório, passou a ser outra: “no sistema novo, a gente só atualiza o campo”.
+
+## Uma pergunta, um mecanismo, uma norma
+
+Esmyke dividiu o quadro em colunas; os números entre parênteses seguem a ordem do sumário. Para cada situação comum na administração, uma pergunta concreta; para cada pergunta, o mecanismo do livro que a sustenta; para cada mecanismo, o que ainda falta para virar serviço. A tabela não substitui análise caso a caso, mas evita a pergunta genérica “o banco serve para o governo?”, que só admite respostas genéricas.
+
+| Situação | Pergunta que precisa de resposta | Mecanismo e capítulo | O que continua sendo do órgão |
+|---|---|---|---|
+| Concessão e revisão de benefício | O que estava nos autos quando o ato foi praticado? | Corte por LSN e consulta temporal (capítulos 4, 6 e 13) | Regra de negócio versionada e motivação do ato |
+| Folha com reajuste retroativo | Quanto era devido em março, segundo o que se sabia em março e segundo o que se sabe hoje? | Tempo válido e tempo de registro (capítulo 13) | Cálculo e norma aplicável a cada período |
+| Contratos e aditivos | Qual era o objeto vigente quando a medição foi atestada? | Retificação como evento e projeções (capítulos 4 e 14) | Justificativa e competência para alterar |
+| Cadeia de custódia de vestígios | Quem teve posse do item, quando e com qual registro? | Proveniência, Merkle e pacote de evidência (capítulos 10, 27 e 28) | Procedimento pericial e guarda física |
+| Decisão automatizada | O que o algoritmo leu antes de recomendar? | Fronteira de leitura e governança de ferramentas (capítulos 8, 25 e 30) | Revisão humana e explicação ao cidadão |
+| Pedido de acesso à informação | O que pode ser entregue sem expor dados pessoais? | Projeções com autorização e redação (capítulos 15 e 20) | Classificação e decisão sobre sigilo |
+| Integração com sistema legado | Como preservar história sem reescrever tudo? | Tradução de CRUD em eventos (capítulo 29) | Planejamento da migração e operação |
+
+Kleber Giordani pediu atenção à última coluna. Ela existe para que ninguém leia a tabela como promessa de que o banco resolve competência, motivação ou sigilo. O HeraclitusDB pode conservar o que foi registrado e permitir reconstruir o que se sabia em cada ponto. Quem decide, com qual fundamento e para quem a informação pode ser mostrada continua dependendo de pessoas, normas e procedimentos.
+
+A figura resume o percurso que se repete em quase todas as linhas da tabela. As setas indicam derivação de informação, não aprovação automática de nenhuma etapa.
+
+![O ato, sua correção e o corte da decisão alimentam tanto o pacote para o controle quanto a projeção pública, sem expor dados pessoais. {w=90%}](imagens/cap31-governo.png)
+
+O ponto que costuma surpreender gestores é o último quadro. A mesma história que sustenta a auditoria sustenta a transparência, desde que a projeção pública seja desenhada para o público, com dados pessoais protegidos, e não seja uma cópia do log com a cor do portal.
+
+## O benefício, a retificação e o fantasma de cinco anos atrás
+
+Voltemos ao ofício. A Lei nº 9.784 manda motivar os atos administrativos, com indicação dos fatos e dos fundamentos jurídicos, em hipóteses que incluem os atos que neguem, limitem ou afetem direitos. No mesmo diploma, o direito da administração de anular atos dos quais decorram efeitos favoráveis aos destinatários decai em cinco anos, salvo comprovada má-fé. Na previdência, a Lei nº 8.213, de 1991, estabelece prazo de dez anos para a anulação de atos favoráveis aos beneficiários, também ressalvada a má-fé. Esses prazos transformam uma pergunta técnica em pergunta com consequência: quando o ato foi praticado, e com base em quais elementos?
+
+Fred motinha achava que bastava a data da concessão. Gotardo mostrou por que não. Se a retificação da beneficiária chegou depois da concessão, mas declara validade anterior, há duas perguntas legítimas. Uma investiga se o servidor decidiu bem com o que tinha nos autos. A outra investiga qual situação deve valer a partir de agora, à luz do que se soube depois. Misturar as duas produz injustiça para os dois lados: ou se culpa quem decidiu por não adivinhar o futuro, ou se ignora uma correção legítima porque ela chegou atrasada.
+
+O capítulo de consultas temporais deu nome a essa diferença: tempo de registro e tempo válido. O capítulo sobre fronteiras de leitura acrescentou a parte que costuma faltar nos sistemas de concessão automatizada: registrar o que a análise efetivamente leu, e não apenas o que existia no banco. A notação didática a seguir mostra a sequência mínima que permite responder ao ofício. Não é API do HeraclitusDB.
+
+```text
+registrar RequerimentoProtocolado(P-2026-001, Pessoa A)
+registrar DocumentoJuntado(P-2026-001, laudo_v1, digest d1)
+registrar AnaliseAutomatizada(P-2026-001, regra v12, leu [laudo_v1], recomenda conceder)
+registrar ConcessaoDeferida(P-2026-001, responsavel R1, motivacao m1, leu [laudo_v1])
+registrar DocumentoJuntado(P-2026-001, laudo_v2, substitui laudo_v1, digest d2)
+registrar BeneficiariaRetificada(P-2026-001, Pessoa B, valida desde o protocolo)
+registrar RevisaoAberta(P-2026-001, motivo divergencia_de_laudo)
 ```
 
-Na saída JSON, procure o estado reconstruído, a quantidade de eventos e a raiz de integridade. O corte 3 deve mostrar `Pessoa B`, estado `em_analise` e nenhum parecer. Fred motinha aponta os cartões que Kleber Giordani deixou visíveis: eventos 1 e 2. A aprovação, no LSN 3, fica de fora porque o corte é exclusivo: `lsn < corte`. Traduzir “antes da aprovação” para essa fronteira é parte do trabalho. O programa pode fazer exatamente o que pedimos e ainda responder a outra pergunta se escolhermos o corte errado.
+Com essa sequência, a resposta ao ofício deixa de depender da memória de quem estava na sala. A concessão leu `laudo_v1`, sob a regra `v12`, e foi motivada por `m1`. O segundo laudo e a retificação vieram depois. A revisão foi aberta com motivo registrado. Kleber Giordani ainda vai querer conferir competência, autenticidade dos documentos e a própria regra `v12`, mas pelo menos a conversa começa pelos fatos certos. Velho Satanico lembrou que o servidor que deferiu o benefício talvez já tenha se aposentado: — O log não se aposenta. Ou melhor, se aposenta, mas só conforme a tabela de temporalidade.
 
-Velho Satanico estabelece uma regra da bancada: trabalhar sobre cópias quando quisermos alterar algo. O exercício pode ser executado várias vezes sem modificar `eventos.jsonl`; não precisa gravar resultados sobre a amostra. Assim comparamos previsões sem descobrir, no meio da conversa, que cada pessoa está usando uma história diferente. Nas modificações, usamos uma cópia em memória ou um arquivo separado. Preservar a amostra é um cuidado de método, mesmo quando o laboratório cabe numa pasta pequena.
+## A folha de pagamento e o reajuste que chega de ré
 
-A figura apresenta dois caminhos que partem dos mesmos eventos. Um calcula uma visão de negócio. O outro calcula material de verificação. Observe que a projeção e a prova respondem perguntas diferentes.
+Toda folha de pagamento pública conhece o reajuste publicado em abril com efeitos desde janeiro. Gotardo chama isso de reajuste que chega de ré. Para a folha de abril, é preciso calcular diferenças de janeiro a março. Para uma auditoria posterior, é preciso explicar por que o contracheque de fevereiro mostrava um valor e a folha suplementar de abril mostrou outro. As duas telas estão certas, cada uma no seu eixo.
 
-![O mesmo conjunto de eventos alimenta a reconstrução de estado e a verificação de integridade. {w=90%}](imagens/cap31-fluxo.png)
+Esse é o caso mais didático de tempo válido contra tempo de registro. O valor devido em fevereiro, segundo o que se sabia em fevereiro, é um fato histórico do sistema. O valor devido em fevereiro, segundo o que se sabe hoje, é outro fato, igualmente legítimo. Um sistema que guarda só o salário atual de cada servidor responde às duas perguntas com o mesmo número, e erra uma delas com toda a confiança. Fred motinha, que recebe salário, entendeu a lição mais rápido do que qualquer outra no livro.
 
-Na reconstrução, o corte seleciona uma parte da história e o redutor aplica suas transições. Na verificação, todos os eventos da amostra participam da raiz, e uma prova permite conferir um evento escolhido. A figura não representa um protocolo de consenso nem uma assinatura institucional. Acrescentar essas propriedades exigiria componentes adicionais, cada um com seu contrato e seus testes.
+A engenharia não resolve o cálculo jurídico do reajuste, nem a incidência de cada rubrica. Resolve uma parte que costuma consumir semanas de auditoria: reconstruir qual regra estava em vigor, quando foi registrada, quem a registrou e quais folhas foram geradas antes e depois dela. A regra de cálculo também deve ser um evento versionado. Se a fórmula muda, a mudança entra na história; a folha antiga continua explicável pela fórmula antiga.
 
-## Leia eventos antes de interpretar o estado
+## Contratos, aditivos e a arte de não reescrever o passado
 
-Gotardo abre `eventos.jsonl` e lê uma linha por vez. Cada linha é um objeto independente; não precisamos envolver a sequência num grande vetor JSON para inspecioná-la. Ela também poderia editar o arquivo. A extensão JSONL não torna bytes imutáveis, assim como escrever “não apagar” na capa de uma pasta não instala uma fechadura. Usaremos essa possibilidade de edição para observar como uma mudança aparece na verificação.
+A Lei nº 14.133, de 2021, a lei de licitações e contratos, admite alterações contratuais com as devidas justificativas e prevê o Portal Nacional de Contratações Públicas para divulgação de atos. Um aditivo é, por natureza, um evento: o contrato original não é reescrito, recebe um termo que altera prazo, valor ou objeto, com justificativa e autoridade competente. Esmyke observou que a lei já trata o contrato como história preservada. O problema, de novo, aparece quando o sistema que acompanha o contrato guarda apenas o valor atual e a data de término mais recente.
 
-O primeiro evento registra o protocolo. Vamos olhar apenas os campos essenciais para compreender a identidade e a transição.
+Kleber Giordani propôs um exercício de fiscal de contrato. Uma medição foi atestada em junho. Em agosto, um aditivo alterou o objeto com efeitos desde maio. A medição de junho estava correta? A pergunta tem a mesma forma do benefício: o que se sabia em junho e o que se sabe agora. Uma projeção do contrato vigente responde à operação de hoje. Um corte histórico responde à auditoria. As duas consultas saem dos mesmos eventos, desde que o aditivo tenha sido registrado como aditivo, e não como edição silenciosa do contrato original.
 
-```json
-{"lsn":1,"id":"evt-001","processo":"P-2026-001",
- "ator":"protocolo","tipo":"protocolado",
- "dados":{"beneficiario":"Pessoa A"}}
-```
+Fred motinha perguntou se não seria mais simples manter uma planilha de aditivos ao lado. Velho Satanico citou o capítulo sobre dupla escrita, com a delicadeza de quem já perdeu um fim de semana para isso: duas fontes de verdade costumam virar duas fontes de dúvida. Uma planilha paralela pode ser uma ótima projeção, desde que alguém saiba de qual história ela foi calculada e até que ponto.
 
-Esmyke separa os campos no primeiro cartão. `lsn` é a posição de entrega na sequência; `id`, a identidade do acontecimento de negócio; `processo`, o vínculo que separa os agregados. O `tipo` escolhe a regra aplicada, e `dados` fornece o conteúdo da transição. Kleber Giordani interrompe no campo `ator`: ele declara uma identidade na amostra, não autentica criptograficamente quem escreveu. Uma etiqueta com o nome de Gotardo não demonstra que Gotardo produziu o registro.
+## Cadeia de custódia com artigo de lei
 
-Gotardo coloca a retificação ao lado do protocolo. Ela tem outro identificador e outra posição; troca a beneficiária na projeção, mas deixa o protocolo disponível. Assim podemos explicar o valor atual e o caminho até ele. O laboratório usa um arquivo comum. A regra de reconstrução ilustra acrescentar acontecimentos, sem reescrever silenciosamente o primeiro cartão para fingir que Pessoa B sempre estivera ali.
+Poucas normas brasileiras descrevem tão bem o objeto deste livro quanto o artigo 158-A do Código de Processo Penal, incluído pela Lei nº 13.964, de 2019. Kleber Giordani leu em voz alta, com a satisfação de quem encontra um aliado inesperado: “Considera-se cadeia de custódia o conjunto de todos os procedimentos utilizados para manter e documentar a história cronológica do vestígio coletado em locais ou em vítimas de crimes, para rastrear sua posse e manuseio a partir de seu reconhecimento até o descarte.”
 
-Antes de reconstruir, `validar` verifica se os LSNs são inteiros positivos e estritamente crescentes, se os campos obrigatórios existem e se o tipo é conhecido. Também verifica os dados necessários a cada transição. Um evento de retificação sem beneficiário seria incompleto. Aceitá-lo como sucesso transformaria uma falha de entrada em uma visão enganosa. A validação ocorre antes da aplicação para que o erro tenha uma fronteira clara.
+— História cronológica — repetiu Velho Satanico. — O legislador escreveu “log” em juridiquês.
 
-O esquema permanece propositalmente pequeno. Ele não valida certificados, políticas de autorização, versões de contrato ou retenção de dados. Em uma aplicação completa, essas verificações teriam de ser especificadas separadamente. O ganho pedagógico está em enxergar uma responsabilidade por vez. Um esquema pequeno que anuncia seus limites é mais útil do que um exemplo aparentemente completo que esconde as partes difíceis.
+O artigo seguinte lista as etapas de rastreamento: reconhecimento, isolamento, fixação, coleta, acondicionamento, transporte, recebimento, processamento, armazenamento e descarte. Cada uma pode ser modelada como evento, com responsável, instante, local e referência ao estado anterior. O capítulo sobre integridade criptográfica ensinou a ligar bytes a compromissos; o capítulo de auditoria simulada ensinou a montar um pacote para revisão independente. Aqui, essas peças encontram uma exigência legal explícita de documentar a história, e não só o estado final do vestígio.
 
-## Aplique um corte e acompanhe cada transição
+O limite também precisa ser dito em voz alta. Um log impecável sobre um vestígio mal coletado conserva com perfeição uma coleta ruim. O banco registra a declaração de que o lacre foi conferido; não confere o lacre. Gotardo, que nunca trabalhou com perícia mas trabalhou muito com envelopes, resumiu: — O sistema guarda a ata da abertura. Quem abre o envelope ainda precisa ser alguém.
 
-Percorra a bancada com Esmyke. Sem cartões aplicados, o estado é `inexistente`. O protocolo leva a `em_analise`, com `Pessoa A`; a retificação mantém a análise e troca para `Pessoa B`; a aprovação leva a `aprovado`. O parecer do agente acrescenta uma recomendação, sem alterar automaticamente a aprovação. Essa última regra pertence ao domínio escolhido para o laboratório. Uma sugestão do agente não recebe poder de decisão só porque chegou por último.
+## Decisão automatizada e o direito de saber o que o robô leu
 
-Podemos explorar o histórico com diferentes cortes. O comando seguinte inclui a aprovação porque permite aplicar os eventos com LSN 1, 2 e 3.
+A LGPD, Lei nº 13.709, de 2018, dá ao titular o direito de solicitar a revisão de decisões tomadas unicamente com base em tratamento automatizado de dados pessoais que afetem seus interesses, e obriga o controlador a fornecer informações claras sobre os critérios e procedimentos utilizados, respeitados os segredos comercial e industrial. Para um órgão que automatiza triagens, análises ou concessões, essa obrigação levanta uma pergunta técnica imediata: dá para dizer o que o sistema considerou na decisão sobre esta pessoa, naquele dia?
 
-```bash
-python exemplos/laboratorio.py --corte 4
-```
+Fred motinha respondeu que sim, “é só rodar o modelo de novo”. Esmyke lembrou o capítulo sobre memória adaptativa: o modelo de hoje não é o modelo daquele dia, os documentos de hoje não são os daquele dia, e o índice vetorial pode ter sido reconstruído três vezes desde então. Rodar de novo produz uma segunda decisão, não uma explicação da primeira. Para explicar a primeira, é preciso ter registrado a fronteira de leitura, a versão da regra ou do modelo, os documentos recuperados e a recomendação produzida, como os capítulos sobre dependências e governança de ferramentas propõem.
 
-Fred motinha compara os cortes 3 e 4 e aponta uma mudança de negócio: no segundo, a aprovação já foi aplicada. Não aumentamos a precisão de um relógio. O laboratório sequer usa horário de parede. A posição delimita um prefixo conhecido da história; a data declarada por um produtor pode responder a outra pergunta. Num sistema distribuído, ainda precisaríamos explicar como aquela posição foi atribuída e confirmada. Os quatro cartões não resolvem essa etapa.
+A discussão regulatória sobre inteligência artificial também avança. O Projeto de Lei nº 2.338, de 2023, aprovado pelo Senado em dezembro de 2024, trata de governança e direitos diante de sistemas de IA; acompanhe sua tramitação e o texto vigente antes de projetar requisitos. Independentemente da redação final, a engenharia pode se antecipar a uma exigência que dificilmente desaparecerá: decisões automatizadas sobre pessoas precisam deixar rastro suficiente para serem revistas por outras pessoas. Kleber Giordani chama isso de direito de saber o que o robô leu.
 
-Para compreender a lógica do redutor, observe a seleção que precede a aplicação. O trecho seguinte mostra a fronteira usada pelo programa; as regras de cada tipo aparecem no arquivo completo.
+## Transparência sem despejar o log no portal
 
-```python
-for evento in eventos:
-	if evento['lsn'] >= corte:
-		continue
-	if evento['processo'] != processo:
-		continue
-```
+A Lei de Acesso à Informação, Lei nº 12.527, de 2011, adota a publicidade como preceito geral e o sigilo como exceção, e protege as informações pessoais. Fred motinha teve uma ideia que considerou revolucionária: publicar o log inteiro no portal da transparência. — Transparência total!
 
-O filtro por processo impede misturar histórias de agregados diferentes. Isso ainda não constitui isolamento entre clientes de um serviço. O arquivo é local, e quem o lê já tem acesso a todos os eventos. Em um servidor, o filtro de consulta precisa operar junto com autorização, identidade do cliente e limites do armazenamento. Uma seleção correta em memória não demonstra que outra pessoa está impedida de ler o conjunto completo.
+— E vazamento total — respondeu Kleber Giordani.
 
-O redutor recusa uma retificação posterior à aprovação. Essa regra não é uma exigência universal do HeraclitusDB. Ela foi escolhida para mostrar que preservar história e validar transições são tarefas distintas. Uma aplicação real poderia permitir uma revisão formal mediante novos eventos de reabertura e aprovação. O ponto essencial seria conservar essa revisão e identificar sua autorização, em vez de alterar a aprovação anterior.
+O log de um processo contém nomes, documentos, endereços, laudos, às vezes dados de saúde. Transparência ativa não é despejar o histórico bruto na internet. É publicar projeções desenhadas para o público, com dados pessoais protegidos, e conseguir demonstrar de quais eventos cada número publicado foi calculado. Digests, provas de inclusão e manifestos ajudam a mostrar que um relatório público corresponde a uma base preservada, sem exibir o conteúdo protegido. O capítulo sobre busca multimodal lembrou que até um título visível pode revelar a existência de algo restrito; a mesma cautela vale para portais.
 
-## Trate repetição sem aceitar contradição
+O caminho inverso, do portal para o banco, já tem código no repositório. O HeraclitusDB traz um ETL de dados abertos do governo federal, em `tools/heraclitus-ingestor`, que reconhece pelos nomes das pastas os conjuntos de despesas, servidores do SIAPE, compras, transferências, licitações, aposentados e pensionistas, e um exemplo, `ingest_governo`, que carrega os CSV do Portal da Transparência: arquivos em ISO-8859-1, separados por ponto e vírgula, cada linha virando um episódio cujo conteúdo é a própria linha em JSON. A carga é aditiva, como todo o resto. Fred motinha carregou um mês de licitações e passou a tarde fazendo consultas temporais sobre dados públicos. Kleber Giordani aprovou o uso: é o laboratório mais barato que existe, porque os dados já são públicos e ninguém precisa assinar termo de confidencialidade para errar com eles. Ela só pediu que ele não confundisse o ensaio com uma auditoria das contas públicas.
 
-Velho Satanico devolve à bancada um cartão que já estava lá. A resposta ao produtor pode se perder, e ele pode reenviar a mesma solicitação. Se cada entrega criar um efeito novo, o parecer aparecerá duas vezes ou uma aprovação poderá ser reaplicada. Queremos **idempotência**: sob o contrato definido, uma repetição equivalente conserva o mesmo efeito. Gotardo não precisa tratar uma segunda via de entrega como uma segunda decisão.
+George Orwell escreveu, em *1984*, que quem controla o passado controla o futuro. Um banco que não permite reescrever silenciosamente o passado tem, nesse sentido, uma vocação republicana. Mas Velho Satanico acrescentou a nota de rodapé que a frase merece: a vocação só se realiza se ficar claro quem controla as chaves, quem administra a retenção e quem pode exportar o quê. Um passado inapagável nas mãos erradas também é um problema.
 
-Fred motinha propõe comparar o identificador antes de contar pareceres. No laboratório, a identidade de negócio está em `id`, independentemente do LSN da entrega. Para comparar, o programa serializa o conteúdo sem `lsn`: outro LSN com o mesmo identificador e conteúdo é repetição. Se o conteúdo divergir, a operação é recusada. Corrigir o texto de uma recomendação enquanto fingimos retransmitir a anterior criaria uma contradição. A revisão precisa de sua própria identidade.
+## Integração com o legado sem big bang
 
-Kleber Giordani faz duas contagens: entregas no registro e acontecimentos aplicados à projeção. A raiz de integridade inclui as entregas registradas, mesmo que uma delas seja repetida; a projeção aplica uma vez o acontecimento equivalente. Dois arquivos podem, portanto, produzir a mesma tela e ter raízes diferentes. O log atende à investigação de transporte e tentativas. A tela pode mostrar a visão deduplicada, sem repetições equivalentes. Nenhuma das duas contagens substitui automaticamente a outra.
+Todo órgão tem aquele sistema que ninguém ousa desligar. Às vezes é antigo, às vezes é recente e já ninguém entende. Gotardo conhece três, e um deles tem um manual impresso em papel que amarelou antes do servidor que o escreveu. Propor substituí-los de uma vez por um banco orientado a eventos é o tipo de ideia que termina em ata de reunião, aditivo de prazo e, com sorte, em aposentadoria antes da entrega.
 
-O conjunto de identificadores fica em memória e vale dentro do processo reconstruído. Não construímos tabela persistente de deduplicação, controle de concorrência ou recuperação após reinício. Velho Satanico pergunta o que sobreviveria se encerrássemos o programa: essa pergunta já pertence ao próximo requisito. No produto real, precisamos saber quem conserva a decisão de deduplicar e como ela se coordena com o **commit**, a confirmação da operação segundo seu contrato. A idempotência não pode desaparecer justamente quando ocorre a falha.
+O caminho mais realista é o do capítulo sobre CRUD: deixar as aplicações existentes falarem seus quatro verbos e traduzir cada operação em evento com significado histórico. Quando não é possível tocar na aplicação, uma captura de mudanças no banco legado, o CDC dos capítulos de ingestão, pode alimentar o log em paralelo. Martin Fowler descreveu em 2004 o padrão da figueira estranguladora, a árvore que cresce em volta da antiga até poder substituí-la: o sistema novo assume funções aos poucos, enquanto o velho continua atendendo. Velho Satanico prefere chamar de “transplante com o paciente acordado”.
 
-## Separe uma mudança nos bytes de uma mudança na confiança
+A Lei de Conway, formulada em 1968, avisa que os sistemas tendem a copiar a estrutura de comunicação das organizações que os produzem. Se três secretarias não conversam, os três sistemas também não. O log não resolve organograma. Mas registra, com data e hora, quem enviou o evento e quem nunca respondeu, o que já ajuda bastante na reunião seguinte. O Barão de Itararé dizia que de onde menos se espera, daí é que não sai nada; Velho Satanico aplica a frase ao sistema legado que deveria exportar a história que nunca guardou.
 
-Para calcular um resumo, o programa serializa os objetos com chaves ordenadas, separadores fixos, UTF-8 e recusa de valores numéricos especiais. Essa regra produz uma representação determinística para os objetos utilizados na amostra. Ela não pretende ser um padrão universal de canonicalização JSON. Dois sistemas independentes precisam concordar sobre números, Unicode e tipos antes de compartilhar hashes de estruturas arbitrárias.
+## Um piloto de noventa dias com começo, meio e relatório
 
-O laboratório usa SHA-256, disponível na biblioteca padrão. O HRKL utiliza seus próprios contratos e BLAKE3 nas estruturas pertinentes. Uma raiz calculada pelo laboratório não pode ser utilizada como prova de um segmento HRKL. A troca do algoritmo no exemplo evita uma dependência adicional e preserva o objetivo didático, mas não cria compatibilidade de formato.
+Douglas Adams adorava prazos, especialmente o barulho que eles fazem quando passam voando. Para que o piloto não vire mais um zumbido, Esmyke propôs noventa dias divididos em quatro etapas, cada uma com entrega verificável.
 
-Cada folha recebe um prefixo diferente do prefixo dos nós internos. O programa combina os hashes em pares até chegar ao topo da árvore. Quando um nível tem quantidade ímpar de elementos, duplica o último hash para completar o par. A raiz final também inclui a contagem de eventos. Sem esse compromisso com a contagem, algumas convenções de duplicação poderiam tornar ambígua a diferença entre certos tamanhos de árvore.
+Nas duas primeiras semanas, a equipe escolhe um único tipo de processo, pequeno e com histórico de retificações, e escreve as perguntas que o piloto precisa responder. Não “modernizar o atendimento”, mas perguntas como as do ofício: o que estava nos autos no dia do deferimento, o que a análise automatizada leu, quem retificou o quê. Sem perguntas escritas, o piloto termina com uma demonstração bonita e nenhuma resposta.
 
-Uma prova de inclusão contém a posição da folha, a quantidade total de folhas e os hashes irmãos necessários para reconstruir o caminho. O verificador combina o evento apresentado com esses irmãos e compara o resultado com uma raiz recebida como confiável. Isso permite conferir a inclusão sem receber todos os eventos. O custo cresce com a altura da árvore, e não com a leitura de todas as folhas, embora construir a árvore inicialmente ainda exija processar a amostra.
+Da terceira à sexta semana, o log roda em paralelo ao sistema atual, em modo sombra: recebe os eventos por tradução de CRUD ou por CDC, sem decidir nada. O sistema legado continua sendo a referência operacional. A equipe compara projeções do log com as telas atuais e investiga cada divergência, que costuma revelar tanto defeitos de integração quanto alterações silenciosas que o sistema antigo nunca registrou.
 
-Kleber Giordani muda `Pessoa B` para `Pessoa C` apenas numa cópia do segundo evento. A prova original deixa de corresponder à raiz original. Kleber Giordani registra a conclusão com cuidado: o conteúdo apresentado é incompatível com o compromisso conhecido. A divergência não revela quem fez a mudança nem distingue, sozinha, acidente, edição autorizada e adulteração maliciosa. O laboratório percebe a diferença dos bytes; a investigação sobre o motivo exige mais elementos.
+Da sétima à décima semana, entram as consultas temporais e o pacote de evidências do capítulo de auditoria simulada. A equipe responde às perguntas da primeira etapa com cortes explícitos e entrega o pacote a alguém de fora do projeto, que tenta refazer as verificações sem ajuda. Se essa pessoa não consegue, o problema é do pacote, não dela.
 
-Fred motinha sugere um teste mais incômodo: alterar o arquivo inteiro e calcular outra raiz. As provas dessa nova árvore passam quando comparadas com a própria raiz nova. Não há defeito nessa matemática; falta decidir qual raiz devemos aceitar. Trocar o gabarito junto com as respostas não conserva a referência da avaliação. Precisamos de confiança externa: assinatura verificada, âncora previamente conservada ou outro mecanismo adequado. Integridade em relação a uma raiz e autenticidade dessa raiz são propriedades distintas.
+Nas três últimas semanas, a equipe ensaia falhas e mede com o cronômetro exigente do capítulo de qualificação: interrompe o servidor durante uma escrita, restaura uma cópia em ambiente separado e só para o relógio quando Gotardo consulta o processo e o resultado está certo. O relatório final usa denominadores claros, separa falhas do laboratório de falhas do alvo e lista o que ficou sem teste. Kleber Giordani pede uma seção chamada “o que não demonstramos”, e ela costuma ser a mais lida.
 
-## Execute testes que possam derrubar uma hipótese
+O próprio projeto oferece a régua para essa seção. A ferramenta de qualificação do HeraclitusDB tem um perfil de produção governamental que roda as provas automatizadas e, enquanto não receber as atestações de laboratório, como perda física de host, ausência de egresso medida por terceiros e red team de outra equipe, termina com `Unqualified` e código de saída 2. O piloto pode e deve usar o mesmo perfil. Um relatório que mostra `Unqualified` com a lista exata do que falta vale mais, para o órgão de controle, do que um “aprovado” que ninguém consegue reproduzir.
 
-Antes de discutir criptografia, Esmyke percorre os testes de domínio. Eles não precisam de banco em execução: examinam cortes exclusivos, reprodução determinística, preservação da amostra, repetição equivalente e recusa de repetição divergente. Também rejeitam ordem inválida, dependência ausente, retificação após aprovação e tipo desconhecido. Gotardo reconhece ali as regras dos cartões. A árvore pode estar calculada corretamente e, ainda assim, a aplicação interpretar a história de maneira errada.
+Alguns cuidados valem para todas as etapas. Dados reais só entram com base legal, finalidade e controles definidos com os responsáveis pela proteção de dados; o piloto pode e deve começar com dados sintéticos ou mascarados. A tabela de temporalidade do órgão precisa ser conhecida antes de se prometer retenção. E a equipe de arquivo deve participar desde o início, porque gestão documental é uma disciplina com normas próprias, e o banco não a substitui. O código tem um motor de políticas regulatórias versionadas, com uma política de exemplo chamada `gov-br-retention`, e a destruição de chaves recusa apagar o que uma regra manda guardar. A política de verdade, porém, é a do órgão, e precisa ser escrita por quem conhece a tabela de temporalidade.
 
-Para executar a suíte, usamos descoberta de testes no diretório de exemplos.
+## Quanto custa e quem paga a conta
 
-```bash
-python -m unittest discover -s exemplos -p 'test_*.py' -v
-```
+Tom Jobim teria dito que o Brasil não é para principiantes. O orçamento público também não. O HeraclitusDB é software livre, sob a licença GPL-2.0, a mesma família de licença do kernel Linux, o que dispensa pagamento de licença de uso. Isso não torna o projeto gratuito. Há custo de infraestrutura, de armazenamento de histórico, de pessoas capazes de operar e corrigir um sistema escrito em Rust, de suporte, de treinamento e de auditoria independente. O capítulo seguinte examina essas ausências com mais calma.
 
-A suíte de integridade usa árvores de uma, duas, três e quatro folhas; altera conteúdo, erra a contagem e oferece um caminho com elementos excedentes. Também inclui a proposta de Fred motinha: a árvore adulterada tem provas válidas para sua raiz e inválidas para a original. Esse teste protege a explicação, além do código. Ele impede que um resultado matemático correto seja promovido, por distração, a uma autenticação externa que não ocorreu.
+A contratação também tem regras. Adotar software livre no setor público é possível e tem amparo em políticas de governo digital, mas a forma de contratar suporte, desenvolvimento ou operação segue a lei de licitações e as orientações dos órgãos de controle. Gotardo lembrou que o pregoeiro vai perguntar quem presta suporte às três da manhã de um domingo. “O autor, quando acordar” não é uma resposta que caiba em termo de referência.
 
-Os resultados dessa suíte descrevem somente o laboratório. Eles não demonstram ausência de vulnerabilidades no HeraclitusDB, segurança do Python, qualidade de um HSM ou recuperação após queda de energia. Para esses objetivos, seriam necessários outros experimentos com falhas físicas, configurações registradas e evidências do produto. Delimitar a conclusão faz parte de construir um teste útil. Um teste sem conclusão delimitada convida a generalizações que seus dados não sustentam.
+Fred motinha calculou que o piloto sairia barato. Kleber Giordani pediu que ele refizesse a conta incluindo as horas de quem vai investigar as divergências do modo sombra. Fred refez. Continuou barato, mas agora com denominador.
 
-## Resolva três investigações sobre a mesma história
+## Exercício com solução comentada
 
-Kleber Giordani retoma a pergunta do começo: quem era a beneficiária imediatamente antes da aprovação? Escolha o corte antes de executar. A aprovação ocupa o LSN 3, então o corte 3 aplica os eventos 1 e 2: `Pessoa B`, Pessoa B, ainda em análise. Corte 2 mostraria `Pessoa A`; corte 4 já incluiria a aprovação. Mostre essa regra no relatório. A outra pessoa precisa conferir sua escolha, não adivinhar o que você quis dizer com “antes”.
+Um órgão fictício quer usar o HeraclitusDB para responder pedidos de revisão de decisões automatizadas sobre benefícios. A diretora pede uma frase para o relatório de gestão. Fred motinha propõe: “Com o novo banco, todas as decisões automatizadas passam a ser explicáveis e conformes à LGPD.” Qual parte da frase pode ser sustentada, e o que precisaria ser demonstrado para sustentar o restante?
 
-Agora Velho Satanico devolve o cartão do parecer. Numa cópia da lista, acrescente o evento com LSN 5, mesmo identificador e mesmo conteúdo. Espere uma única recomendação na projeção. Depois mude o texto dessa cópia e conserve o identificador: o programa deve recusar a reconstrução. A resposta comentada separa entrega repetida de revisão de conteúdo. Uma revisão legítima precisaria de outro evento identificado; não seria uma retransmissão disfarçada.
+**Resposta comentada.** O banco pode sustentar a preservação dos eventos registrados e a reconstrução do que estava registrado em cada corte. Para dizer que uma decisão é explicável, é preciso demonstrar que a fronteira de leitura, a versão do modelo ou da regra e os documentos recuperados foram efetivamente registrados no caminho da decisão, e que alguém consegue usar esse registro para explicar o resultado a uma pessoa. “Todas” exige cobertura demonstrada de todos os caminhos de decisão, inclusive os que contornam o gateway. “Conformes à LGPD” é uma avaliação jurídica e organizacional sobre bases legais, finalidade, retenção, segurança e direitos dos titulares; nenhum banco a obtém sozinho. Uma frase defensável seria: “No piloto, as decisões automatizadas do processo X passaram a registrar as entradas lidas e a versão da regra, o que permitiu reconstruir as decisões revisadas no período; a avaliação de conformidade segue com as áreas competentes.” Fred achou a frase longa. Kleber achou a frase verdadeira.
 
-Gotardo formula a terceira investigação: a prova aprovada demonstra que Pessoa B é a beneficiária correta no mundo real? Não. Ela relaciona bytes a uma raiz, e o evento pode ter registrado informação incorreta. A correção cadastral exigiria documentos de origem, regras do domínio e responsáveis pela verificação. A autenticidade da raiz exigiria confiança externa. Conservar uma afirmação e demonstrar seu conteúdo continuam sendo trabalhos diferentes, mesmo quando todos os testes da bancada passam.
+> **Lance de Kleber.** Um torneio oficial de xadrez tem regulamento publicado antes da primeira rodada, árbitro com competência definida e planilhas assinadas pelos jogadores. O serviço público tem norma publicada, autoridade competente e processo com folhas numeradas. Kleber Giordani gosta de lembrar que a FIDE foi fundada em 1924 e o Diário Oficial circula desde 1862: o Estado brasileiro preserva história, à sua maneira, há mais tempo do que o xadrez organiza campeonatos mundiais. Fred motinha concluiu que o governo já jogava xadrez antes do xadrez. Gotardo corrigiu: o governo já anotava as partidas. Jogar bem é outra conversa, e é para isso que serve o resto do livro.
 
-Antes de recolher os cartões, anote a versão do interpretador, a amostra, o corte, o estado obtido e a raiz observada. Registre também as propriedades que ficaram fora do experimento. Kleber Giordani quer que outra pessoa consiga repetir o caminho; Fred motinha quer comparar as previsões que trocaram no início. Para levar as perguntas ao produto, localize o registro real, a fronteira de confirmação, o **backend**, componente que executa a consulta, e o verificador apropriado, com versões e configurações. A bancada termina aqui. O hábito de conferir a história pode acompanhar você no próximo sistema.
+## Fontes
 
-## Fontes e continuidade do estudo
-
-O código completo deste exercício está em `exemplos/laboratorio.py`, com amostra em `exemplos/eventos.jsonl` e verificações em `exemplos/test_laboratorio.py`. Ele foi produzido como material didático desta revisão. A biblioteca utilizada para os resumos é documentada pelo projeto Python em https://docs.python.org/3/library/hashlib.html. A documentação do módulo explica as funções disponíveis; o protocolo de árvore deste exercício é próprio do laboratório.
-
-Para comparar o modelo didático com as decisões reais do HeraclitusDB, consulte `crates/heraclitus-log/src/v6/canonical.rs`, `crates/heraclitus-log/src/v6/merkle.rs` e `crates/heraclitus-query/src/backend.rs`, no snapshot local de 1 out. 2026, commit `e354a99c0651438981722600ddb5a0801a5c530d`. Esses arquivos tratam contratos diferentes dos adotados aqui. A comparação deve começar pelos bytes e pelas convenções, antes de tentar reaproveitar um resultado criptográfico.
+As normas citadas estão disponíveis no portal da legislação federal: [Lei nº 9.784/1999](https://www.planalto.gov.br/ccivil_03/leis/l9784.htm), arts. 22, 50 e 54; [Lei nº 8.213/1991](https://www.planalto.gov.br/ccivil_03/leis/l8213cons.htm), art. 103-A; [Lei nº 6.015/1973](https://www.planalto.gov.br/ccivil_03/leis/l6015compilada.htm); [Lei nº 14.133/2021](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm); [Código de Processo Penal](https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689.htm), arts. 158-A e 158-B; [Lei nº 13.709/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm), art. 20; [Lei nº 12.527/2011](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm). O [PL nº 2.338/2023](https://www25.senado.leg.br/web/atividade/materias/-/materia/157233) deve ser consultado em sua tramitação atual. A tentativa de conferência automática desses textos no portal do Planalto, em 25 de novembro de 2026, não obteve resposta; as passagens transcritas devem ser confrontadas com o texto compilado antes da composição final. O ETL de dados abertos está em [tools/heraclitus-ingestor](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/tree/51aa95e4b30cbc383c720666ae51934a89b598b9/tools/heraclitus-ingestor) e em `crates/heraclitus-server/examples/ingest_governo.rs`; o perfil de qualificação governamental, em `qa/qualification/plans/government-production.toml`; a política de retenção de exemplo, em `crates/heraclitus-compliance/src/regulatory.rs`, todos na release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. O padrão da figueira estranguladora está em [Martin Fowler, *StranglerFigApplication*, 2004](https://martinfowler.com/bliki/StranglerFigApplication.html). Os cenários, órgãos e processos deste capítulo são sintéticos; não há alegação de implantação em instituição pública.

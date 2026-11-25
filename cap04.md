@@ -1,5 +1,13 @@
 # Conheça o HRKL v6 sem confundir história e arquivo
 
+> “GIT — o rastreador de conteúdo estúpido.”
+>
+> — Linus Torvalds, README da primeira versão do Git, 2005
+
+> “Os peões são a alma do xadrez.”
+>
+> — François-André Danican Philidor, *L'analyze des échecs*, 1749
+
 Velho Satanico apareceu com dois arquivos e a expressão serena de quem já sabia qual discussão viria. Ambos guardavam os acontecimentos de `P-2026-001`; um ocupava menos espaço. Fred motinha comparou os hashes dos arquivos, encontrou diferença e anunciou adulteração. Gotardo observou que também tinha a mesma história em pasta larga e pasta estreita, embora nenhuma das duas tivesse ganhado um algoritmo.
 
 — Antes de condenar a pasta — disse Esmyke —, vamos separar o que foi contado de como foi guardado.
@@ -105,8 +113,10 @@ Velho Satanico devolve os dois arquivos do começo como exercício. O RAW conté
 
 Uma extensão pergunta se a geração RAW pode ser apagada imediatamente. A resposta depende das condições de coleta. A geração PACKED precisa estar publicada e verificada, leitores antigos precisam ser considerados e o invariante da última cópia capaz de reconstrução deve continuar verdadeiro. Essa análise transforma compactação de uma simples operação de arquivo em um protocolo de ciclo de vida.
 
+> **Lance de Kleber.** A mesma partida pode ser escrita de muitas maneiras. Na notação descritiva dos livros antigos, o primeiro lance de muita gente aparecia como “P4R”; na algébrica, como “e4”. Há a forma curta, a longa, o arquivo PGN com cabeçalhos e o mesmo PGN sem eles. Os bytes mudam, os hashes dos arquivos mudam, e o xeque-mate continua no mesmo lance. Fred motinha, que no começo do capítulo havia anunciado adulteração, comparou duas planilhas da mesma partida de Kleber escritas em notações diferentes e chegou sozinho à conclusão: — Hash diferente, partida igual. Kleber anotou o progresso. Na notação dela, com um ponto de exclamação.
+
 ## Referências de implementação
 
-Consulta local em 1 de outubro de 2026, commit `e354a99c0651438981722600ddb5a0801a5c530d`. Os formatos examinados estão em [v6/raw.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/raw.rs) e [v6/header.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/header.rs). O protocolo de publicação está em [v6/packer.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/packer.rs).
+Releitura em 25 de novembro de 2026 da release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. Os formatos examinados estão em [v6/raw.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/raw.rs) e [v6/header.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/header.rs). O protocolo de publicação está em [v6/packer.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/packer.rs).
 
-A política de coleta está em [v6/gc.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/gc.rs), e o mapa das fronteiras está em [v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/mod.rs). A revisão não executou packing nem ensaios de falha. Não atribuímos taxas de ingestão, alinhamento obrigatório de quatro quilobytes ou proteção WORM física ao formato com base apenas nesses arquivos.
+A política de coleta está em [v6/gc.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/gc.rs), e o mapa das fronteiras está em [v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/mod.rs). No servidor, o empacotamento roda em segundo plano, o HRKI é construído a cada 45 segundos e o GC a cada 300 segundos, por padrão (`v6_hrki_interval_secs` e `v6_gc_interval_secs` em `heraclitus-core/src/config.rs`); uma auditoria de agosto tinha descoberto que o GC do v6 nunca corria, e o defeito foi fechado. A revisão não executou packing nem ensaios de falha. Não atribuímos taxas de ingestão, alinhamento obrigatório de quatro quilobytes ou proteção WORM física ao formato com base apenas nesses arquivos.

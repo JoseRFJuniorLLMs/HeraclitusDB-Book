@@ -1,6 +1,14 @@
 # Corrija informações sem apagar o que foi registrado
 
-Gotardo chegou ao laboratório com uma borracha enorme, dessas que parecem compradas para corrigir o ano inteiro. Colocou-a ao lado da pasta de `P-2026-001` e avisou que era um recurso dramático; as correções seriam no modelo, não no papel. O protocolo tinha Pessoa A, Pessoa A, onde deveria informar Pessoa B, Pessoa B. A tentação era trocar o nome e seguir. Só havia um incômodo: uma aprovação já havia usado a versão anterior.
+> “Errar e não corrigir: isso, sim, é errar.”
+>
+> — Confúcio, *Analectos*, XV.30
+
+> “O vencedor da partida é o jogador que comete o penúltimo erro.”
+>
+> — Savielly Tartakower
+
+Gotardo chegou ao laboratório com uma borracha enorme, dessas que parecem compradas para corrigir o ano inteiro. Colocou-a ao lado da pasta de `P-2026-001` e avisou que era um recurso dramático; as correções seriam no modelo, não no papel. O protocolo tinha Pessoa A onde deveria informar Pessoa B. A tentação era trocar o nome e seguir. Só havia um incômodo: uma aprovação já havia usado a versão anterior.
 
 — Se eu apagar, quem explica aquela aprovação? — perguntou ela.
 
@@ -50,7 +58,7 @@ Fred motinha sugere resolver tudo com um tipo chamado `Atualizado`. Gotardo expe
 
 O documento pode ser produzido às nove horas, recebido pelo conector às dez e admitido no log às onze. Se a aplicação registra apenas um horário, perde essa diferença. A hora de ocorrência descreve uma afirmação da fonte sobre o mundo. A hora de observação descreve quando um componente recebeu a informação. A posição no log descreve a ordem de admissão naquele histórico. Os três valores podem divergir legitimamente.
 
-No tipo `Episode` real, os campos `valid_from` e `valid_to` representam validade no mundo, distinta do horário híbrido e da posição de armazenamento. O intervalo é documentado como meio aberto. Essa estrutura oferece um ponto de apoio para raciocínio bitemporal. Ela não impõe a qualquer conteúdo a interpretação correta do domínio. A aplicação precisa decidir como retificações, revogações e versões usam os intervalos.
+No tipo `Episode` real, os campos `valid_from` e `valid_to` representam validade no mundo, distinta do horário híbrido e da posição de armazenamento. O intervalo é documentado como meio aberto. Essa estrutura oferece um ponto de apoio para raciocínio bitemporal. Ela não impõe a qualquer conteúdo a interpretação correta do domínio. A aplicação precisa decidir como retificações, revogações e versões usam os intervalos. A linguagem de consulta já oferece a pergunta pronta: `VALID AT t` filtra os episódios cujo intervalo contém `t`, enquanto `AS OF` recorta pelo momento da gravação. O capítulo sobre cortes temporais mostra as duas cláusulas trabalhando juntas, e Gotardo garante que nenhuma delas apaga coisa alguma.
 
 Esmyke desenha três dias no quadro. Em 3 de outubro chega uma retificação que declara Pessoa B válida desde 1 de outubro. Se Kleber Giordani pergunta o que o sistema sabia no dia 2, a resposta ainda usa Pessoa A: a informação nova não havia chegado. Se pergunta quem era válida no dia 1 com tudo que sabemos hoje, a regra do exemplo pode usar Pessoa B. As respostas divergem porque as perguntas percorrem eixos diferentes. A isso chamamos raciocínio **bitemporal**: tempo de validade e tempo de conhecimento, cada qual com sua função.
 
@@ -102,14 +110,16 @@ Um segundo modo de falha ocorre quando a retificação cita um evento inexistent
 
 ## Exercício de duas perguntas temporais
 
-Kleber Giordani faz duas perguntas para o exercício. O protocolo com Pessoa A, Pessoa A, entra no dia 1; a aprovação, no dia 2; a retificação para Pessoa B, Pessoa B, chega no dia 3 e declara validade desde o dia 1; o agente lê a retificação e recomenda continuidade no dia 4. Quem aparece numa consulta ao conhecimento do sistema no dia 2? E numa consulta à validade do dia 1 com conhecimento do dia 4? Escreva os dois rótulos antes de escolher as respostas.
+Kleber Giordani faz duas perguntas para o exercício. O protocolo com Pessoa A entra no dia 1; a aprovação, no dia 2; a retificação para Pessoa B chega no dia 3 e declara validade desde o dia 1; o agente lê a retificação e recomenda continuidade no dia 4. Quem aparece numa consulta ao conhecimento do sistema no dia 2? E numa consulta à validade do dia 1 com conhecimento do dia 4? Escreva os dois rótulos antes de escolher as respostas.
 
 **Resposta comentada.** Na primeira consulta, Pessoa A era a informação conhecida antes da retificação. Na segunda, a regra do exemplo reconhece Pessoa B como válido desde o dia 1. A diferença não é contradição. São recortes em dois eixos. A aprovação do dia 2 continua ligada ao protocolo que analisou. A recomendação do dia 4 pode citar a retificação. Para evitar ambiguidades, a interface precisa indicar o eixo temporal solicitado e o limite de conhecimento usado.
 
 O exercício revela que uma única consulta chamada histórico pode esconder semânticas diferentes. A equipe deve nomear as perguntas e documentar as respostas. Também precisa estabelecer como intervalos sobrepostos serão tratados. Se duas fontes informam validade conflitante, o banco pode preservar ambas, mas a projeção requer uma política. Não devemos usar a ordem física de admissão para apagar automaticamente a existência do conflito.
 
+> **Lance de Kleber.** Em partida oficial não existe Ctrl+Z. A regra da peça tocada obriga a jogar a peça que se tocou de propósito, e o lance feito fica na planilha, por mais arrependimento que o jogador demonstre. A correção, quando existe, vem no lance seguinte, com o erro anterior à vista de todos. Gotardo gostou tanto da comparação que aposentou a borracha gigante e a deixou na mesa de Fred motinha com um bilhete: “Para uso exclusivo em rascunhos. Em atos, use o próximo evento.” Fred guardou a borracha. Ainda não sabe se foi um presente ou um diagnóstico.
+
 ## Referências e limites
 
-A revisão usa consulta local de 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. Os campos temporais e de pais estão em [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/event.rs). A identidade canônica e sua separação da codificação física são tratadas em [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/mod.rs).
+A revisão relê a release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`, em 25 de novembro de 2026. Os campos temporais e de pais estão em [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-core/src/event.rs). A identidade canônica e sua separação da codificação física são tratadas em [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/mod.rs).
 
-Os contratos de retificação apresentados são propostas didáticas para o processo sintético. Não afirmam existir como tipos de produção. Não executamos consultas bitemporais nem verificamos procedimentos jurídicos. A advertência em [docs/md/SPEC-new/STATUS.md](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/docs/md/SPEC-new/STATUS.md) reforça que especificações precisam ser confrontadas com o código atual. O próximo capítulo examina como os registros lógicos ganham uma representação física verificável.
+Os contratos de retificação apresentados são propostas didáticas para o processo sintético. Não afirmam existir como tipos de produção. Não executamos consultas bitemporais nem verificamos procedimentos jurídicos. A advertência em [docs/md/SPEC-new/STATUS.md](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/docs/md/SPEC-new/STATUS.md) reforça que especificações precisam ser confrontadas com o código atual. O próximo capítulo examina como os registros lógicos ganham uma representação física verificável.

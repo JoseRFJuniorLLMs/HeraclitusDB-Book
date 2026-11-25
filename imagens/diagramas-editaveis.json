@@ -1164,5 +1164,73 @@
       ]
     ],
     "caption": "Reconstrução e integridade partem dos mesmos eventos, mas respondem perguntas distintas."
+  },
+  {
+    "chapter": "31-governo",
+    "title": "História preservada no serviço público",
+    "nodes": [
+      "Ato registrado nos autos",
+      "Correção como novo evento",
+      "Corte no instante da decisão",
+      "Pacote para o controle",
+      "Projeção pública protegida"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "retificação"
+      ],
+      [
+        1,
+        2,
+        "consulta temporal"
+      ],
+      [
+        2,
+        3,
+        "evidência"
+      ],
+      [
+        3,
+        4,
+        "transparência"
+      ]
+    ],
+    "caption": "O ato, sua correção e o corte da decisão alimentam tanto o pacote para o controle quanto a projeção pública, sem expor dados pessoais."
+  },
+  {
+    "chapter": "32-lacunas",
+    "title": "Da lacuna ao piloto honesto",
+    "nodes": [
+      "Lacuna declarada",
+      "Risco para o órgão",
+      "Trabalho com responsável",
+      "Evidência de fechamento",
+      "Piloto com dados sintéticos"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "avaliação"
+      ],
+      [
+        1,
+        2,
+        "roteiro"
+      ],
+      [
+        2,
+        3,
+        "verificação"
+      ],
+      [
+        3,
+        4,
+        "qualificação"
+      ]
+    ],
+    "caption": "Cada ausência declarada vira risco avaliado, trabalho com responsável e evidência verificável antes de qualquer piloto."
   }
 ]

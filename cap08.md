@@ -1,5 +1,13 @@
 # Recupere falhas sem destruir a evidência
 
+> “Tudo falha, o tempo todo.”
+>
+> — Frase atribuída a Werner Vogels
+
+> “Ninguém jamais venceu uma partida abandonando.”
+>
+> — Savielly Tartakower
+
 A equipe faz um exercício de mesa. Esmyke anuncia: a retificação de `P-2026-001` estava sendo gravada quando o processo do servidor terminou abruptamente. Fred motinha, que finalmente distinguia a pasta do índice, oferece-se para “limpar a pontinha”. Velho Satanico pede primeiro que ele diga qual pontinha.
 
 No segmento ativo há um cabeçalho completo e só parte do conteúdo final. Num segundo cartão do exercício, um bit mudou no meio de um arquivo antigo. Os dois casos podem falhar na verificação. Não podem receber automaticamente a mesma tesoura: uma cauda incompleta é diferente de um histórico selado corrompido.
@@ -64,13 +72,17 @@ Velho Satanico se recusa a chamar de fracasso um serviço que para diante de his
 
 Também há casos ambíguos. Um fechamento completo com identificação esperada, mas checksum inválido, pode resultar de corrupção. A decisão segura examinada no código evita tratá-lo simplesmente como uma cauda ativa. Essa cautela mostra que recuperação não é apenas encontrar o último registro que parece válido. É interpretar o estado de publicação e preservar o que não pode ser classificado com segurança.
 
+A auditoria de 16 de outubro de 2026 transformou essa cautela em regras escritas. Um registro completo com CRC inválido é corrupção e não autoriza alterar um byte. Um comprimento que ultrapassa o fim do arquivo só permite cortar quando a ressincronização não encontra, depois do rasgo, registros íntegros com os LSNs esperados. E há o veto do footer: se, depois do registro rasgado, um footer íntegro fecha o arquivo e declara o LSN que aquele registro deveria ter, existe história confirmada além do rasgo, provavelmente um segmento que caiu entre o selamento e a renomeação. Nesse caso o arranque recusa e informa o offset. O documento de correções registra a decisão do responsável pelo projeto com uma franqueza rara: perder em silêncio um registro confirmado é prioridade zero; recusar o arranque sem perder nada é prioridade dois. Velho Satanico mandou imprimir a frase e colar ao lado da caneca de Torvalds. Fred motinha perguntou se a recusa não incomodaria o usuário. Incomoda, respondeu Kleber Giordani, e é por isso que funciona.
+
+Outra regra nova vale para o caminho de escrita. Se a sincronização de um append falha, o motor fica envenenado e recusa novas escritas até reiniciar, porque, depois de um fsync falhado, ninguém sabe o que a cache de páginas realmente levou ao disco. Continuar aceitando escritas arriscaria o mesmo LSN em dois segmentos e um arranque que se recusa a abrir. É um serviço que prefere parar a fingir.
+
 ## Leia testes como evidência de intenção verificável
 
 O teste `bitrot_nao_trunca.rs` documenta uma regressão importante. Uma versão de comportamento reparava segmentos antigos como se fossem ativos, cortava o arquivo no ponto de corrupção e podia recalcular uma raiz sobre os registros sobreviventes. O teste cria vários segmentos, altera um bit em um selado e espera que a abertura seja recusada sem redução do tamanho do arquivo.
 
 O teste é uma fonte concreta, e Esmyke insiste no tamanho correto da conclusão. Ele descreve o comportamento esperado e o caso coberto; não demonstra que toda corrupção, em qualquer configuração, será inofensiva. Sua presença no repositório também não significa que executamos a suíte nesta revisão. Ler um teste, executá-lo e generalizar seu resultado são passos diferentes, cada um com a evidência correspondente.
 
-O mesmo arquivo contém um caso para manter recuperação de cauda ativa. A dupla cobertura é didática. Corrigir o tratamento de segmento selado não deveria quebrar o caso legítimo de interrupção no ativo. O contraste entre as expectativas mostra o requisito com mais precisão do que um slogan de recuperação automática para qualquer falha.
+As sondas da auditoria de outubro viraram regressões num arquivo próprio do v6, `hrkl_v6_bitrot_nao_trunca.rs`, que separa o cenário de reabertura do cenário de leitura da cauda para que uma asserção não impeça a outra de rodar. O arquivo legado contém um caso para manter recuperação de cauda ativa. A dupla cobertura é didática. Corrigir o tratamento de segmento selado não deveria quebrar o caso legítimo de interrupção no ativo. O contraste entre as expectativas mostra o requisito com mais precisão do que um slogan de recuperação automática para qualquer falha.
 
 O repositório também possui testes de falha HRKL v6 e exemplos de escritores para injeção. Eles são fontes para organizar uma campanha. Para relatar resultados, seria preciso registrar comando, versão, ambiente, sementes, carga e saídas. Sem isso, números de mil mortes, zero corrupção e dezenas de milissegundos permanecem alegações não verificadas e não serão reproduzidos como fatos.
 
@@ -112,8 +124,10 @@ Esmyke entrega dois cartões à equipe: no primeiro, a gravação da retificaç�
 
 Uma extensão distingue término do processo e perda de energia. A equipe deve registrar qual camada foi interrompida e não extrapolar resultados. Também deve medir disponibilidade das projeções separadamente da abertura do log. O exercício produz requisitos de ensaio; não constitui execução de laboratório nesta revisão.
 
+> **Lance de Kleber.** Durante boa parte do século XX, partidas longas podiam ser adiadas. Na hora marcada, o jogador da vez não mexia a peça: escrevia o lance secreto num papel, que ia para um envelope lacrado, assinado e entregue ao árbitro. Na retomada, o envelope era aberto diante dos dois, e a partida continuava daquele ponto. Ninguém chegava propondo “limpar a pontinha” do envelope. Fred motinha leu a descrição duas vezes e chegou à conclusão do capítulo por conta própria: — Era um registro de intenção, durável e com testemunhas, feito antes do efeito. Kleber confirmou. Velho Satanico declarou que o xadrez inventou o *write-ahead log* em papel timbrado.
+
 ## Referências de recuperação e regressão
 
-Consulta local em 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. A função examinada está em [crates/heraclitus-log/src/v6/raw.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/raw.rs). A regressão e as expectativas estão em [crates/heraclitus-log/tests/bitrot_nao_trunca.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/tests/bitrot_nao_trunca.rs).
+Releitura em 25 de novembro de 2026 da release v3.0.6, commit `51aa95e4b30cbc383c720666ae51934a89b598b9`. As regras de rasgo e o veto do footer estão descritos em [docs/CORRECOES-AUDITORIA-2026-10-16-B1-B2-B5-B6.md](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/docs/CORRECOES-AUDITORIA-2026-10-16-B1-B2-B5-B6.md) e testados em [tests/hrkl_v6_bitrot_nao_trunca.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/tests/hrkl_v6_bitrot_nao_trunca.rs); o envenenamento depois de fsync falhado está em `crates/heraclitus-log/src/v6/engine.rs`. A função examinada está em [crates/heraclitus-log/src/v6/raw.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/src/v6/raw.rs). A regressão e as expectativas estão em [crates/heraclitus-log/tests/bitrot_nao_trunca.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/tests/bitrot_nao_trunca.rs).
 
-O repositório contém [tests/hrkl_v6_crash.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/tests/hrkl_v6_crash.rs) e [examples/crash_writer_v6.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/examples/crash_writer_v6.rs), que orientam leitura posterior. A revisão não executou esses ensaios nem mediu tempo de reinício. Não afirmamos equivalência entre SIGKILL e perda de energia, nem ausência universal de corrupção.
+O repositório contém [tests/hrkl_v6_crash.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/tests/hrkl_v6_crash.rs) e [examples/crash_writer_v6.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/51aa95e4b30cbc383c720666ae51934a89b598b9/crates/heraclitus-log/examples/crash_writer_v6.rs), que orientam leitura posterior. A revisão não executou esses ensaios nem mediu tempo de reinício. Não afirmamos equivalência entre SIGKILL e perda de energia, nem ausência universal de corrupção.
