@@ -12,7 +12,7 @@ Uma escrita interrompida na cauda do segmento ativo não é igual a corrupção 
 
 ![Recuperação](imagens/arq-recuperacao.png)
 
-Em outubro, a auditoria recursiva (ler, suspeitar, reproduzir com teste e só então corrigir; sem reprodução, registra-se como não provado) levou a correções de escrita e recuperação. O commit `88ac0054` registra reversão de escrita parcial no escritor RAW; `afcc4ade` registra que uma falha de fsync no append deveria envenenar o motor v6; `a45ade8d` reforça que a verificação do log deve falhar diante de segmento selado corrompido.
+Em outubro, uma auditoria interna (ler, suspeitar, reproduzir com teste e só então corrigir; sem reprodução, registra-se como não provado — e não confundir com a auditoria recursiva de cerca de 348 iterações da virada para 2027) levou a correções de escrita e recuperação. O commit `88ac0054` registra reversão de escrita parcial no escritor RAW; `afcc4ade` registra que uma falha de fsync no append deveria envenenar o motor v6; `a45ade8d` reforça que a verificação do log deve falhar diante de segmento selado corrompido.
 
 — Por que não tentar seguir mesmo assim? — perguntou EVA.
 
@@ -42,7 +42,7 @@ A regra generalizou-se com os artefatos derivados em disco da v4: segmentos do �
 > “Este cosmos, o mesmo para todos, não o fez nenhum dos deuses nem dos homens, mas sempre foi, é e será fogo sempre vivo.”
 > — Heráclito de Éfeso
 
-Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+Trechos reais do HeraclitusDB v4.1.0 — confira no repositório pelo nome da função, da estrutura ou do crate citado em cada trecho.
 
 ### Cauda rasgada ou corrupção: o primeiro veto
 
@@ -67,11 +67,12 @@ pub(crate) fn classificar(resto: &[u8], esperado: Lsn, fmt: &Formato<'_>) -> Ras
                 .into()
         });
     }
+    // ... (trecho cortado: resto da função omitido)
 ```
 
-### Checkpoint ilegível degrada para rebuild, não mata o arranque
+### Checkpoint ilegível degrada para rebuild, não mata a inicialização
 
- O contrato de leitura do checkpoint é assimétrico de propósito: sem checkpoint, ou com checkpoint ilegível, corrompido ou com CRC errado, a view nasce vazia e o registry força replay desde o LSN 0. Um snapshot ilegível nunca pode impedir o boot, porque o estado é derivado e o log é a verdade; mas a degradação deixa aviso — trocar um arranque de cauda por um rebuild integral não pode ser silencioso.
+ O contrato de leitura do checkpoint é assimétrico de propósito: sem checkpoint, ou com checkpoint ilegível, corrompido ou com CRC errado, a view nasce vazia e o registry (o registro que coordena as views) força replay desde o LSN 0. Um snapshot (estado fotografado num corte) ilegível nunca pode impedir o boot (a partida do servidor), porque o estado é derivado e o log é a verdade; mas a degradação deixa aviso — trocar uma partida pela cauda por um rebuild (reconstrução integral por replay) não pode ser silencioso.
 
 ```rust
     /// `Ok(None)` = sem checkpoint OU checkpoint ilegível (formato
@@ -97,4 +98,5 @@ pub(crate) fn classificar(resto: &[u8], esperado: Lsn, fmt: &Formato<'_>) -> Ras
                 tracing::warn!(path = %path.display(), erro = %e,
                     "checkpoint existe mas não se abriu; a view será reconstruída desde o LSN 0");
                 return Ok(None);
+        // ... (trecho cortado: resto da função omitido)
 ```

@@ -47,7 +47,7 @@ Ao lado da GQL moram as outras superfícies: SQL analítico para somar e agrupar
 > “Chego aos campos e vastos palácios da memória, onde estão os tesouros de inumeráveis imagens.”
 > — Santo Agostinho
 
-A v3 consolidou o núcleo e o formato. A v4 cortou o Windows, ganhou o Carontes, os recibos e o auditor — e quase morreu sufocada pelo próprio índice em RAM, morrendo por falta de memória por volta de 5,3 milhões de registros na escrita e batendo no platô de boot de 7.341.000. A v4.1.0 é a versão que aprendeu a lição: índices em disco, vinte milhões de registros com cerca de um gigabyte de memória, dezenas de defeitos de auditoria reproduzidos e corrigidos, e quatro grandes problemas nomeados esperando a próxima versão. Cada versão é um capítulo deste livro porque cada uma foi uma briga diferente com a realidade.
+A v3 consolidou o núcleo e o formato. A v4 cortou o Windows, ganhou o Carontes, os recibos e o auditor — e quase morreu sufocada pelo próprio índice em RAM, morrendo por falta de memória por volta de 5,3 milhões de registros na escrita e batendo no platô de boot de 7.341.000. A v4.1.0 é a versão que aprendeu a lição: índices em disco, vinte milhões de registros com cerca de um gigabyte de memória, dezenas de defeitos de auditoria reproduzidos e corrigidos, e quatro grandes defeitos provados esperando a próxima versão, reunidos na issue #53: orçamento global de memória, compactação de segmentos, autenticação de nós Raft e manifesto de backup assinado. Cada versão é um capítulo deste livro porque cada uma foi uma briga diferente com a realidade.
 
 — E a próxima? — perguntou EVA.
 

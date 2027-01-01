@@ -7,9 +7,13 @@ São capítulos em partes, prólogo e epílogo, incluindo o capítulo das fichas
 ## Organização
 
 - `intro/` — informações editoriais, prefácio e prólogo.
-- `cap01.md` a `cap27.md` — capítulos, título sem numeração manual (a diagramação numera).
+- `cap00.md` — o mapa do sistema, antes da Parte I.
+- `cap01.md` a `cap27.md` — capítulos, título sem numeração manual (a diagramação numera); não há `cap28.md`.
+- `cap29.md` — as geometrias e as linguagens, com exemplos.
+- `cap30.md` — como o banco foi construído.
 - `cap31.md` — cada peça, pelo nome: os 41 membros com função, dependências, testes, limites e exemplo.
 - `cap32.md` — epílogo.
+- `partes.json` — as 10 partes e seus capítulos, espelhando o `sumario.afc`.
 - `cover.jpg` — capa.
 - `book.properties` — metadados no padrão Casa do Código (`cdc-tema`).
 - `sumario.afc` — sumário no formato simples do padrão da editora.

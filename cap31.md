@@ -13,7 +13,7 @@ Quarenta e um membros moram no workspace da v4.1.0. Nem todos entram no servidor
 
 — É o cadastro contado como história. Quem só quer o mapa volta ao capítulo dos quarenta e um; quem quer saber o que cada peça faz, fica.
 
-A contabilidade é a do capítulo 13 e fecha: 41 membros, cerca de 219 mil linhas, 2.505 testes contados — inventário, não promessa de suíte verde. Aqui cada ficha diz onde o membro mora nessa conta.
+A contabilidade é a do capítulo 13 e fecha: 41 membros, cerca de 219 mil linhas, 2.505 testes contados — inventário, não promessa de suíte verde. Aqui cada ficha diz onde o membro mora nessa conta, e o tamanho de cada um vem em LOC (lines of code, linhas de código), porque ficha sem tamanho é currículo sem data.
 
 
 ## 1. Núcleo, persistência e consultas
@@ -189,8 +189,10 @@ compilada e o módulo ligado na configuração.
 ### `heraclitus-index-text` — BM25 derivado (1.553 LOC, 14 testes) · feature `search`
 
 **Função real.** Índice invertido BM25 (k1=1,2; b=0,75), postings em blocos de 128
-codificados por deltas/varints, estatísticas de bloco para salto WAND/block-max
-sem decodificar tudo; tokenização compartilhada com a memtable; checkpoint com
+codificados por deltas/varints (inteiros de tamanho variável: número pequeno,
+poucos bytes), estatísticas de bloco para salto WAND/block-max (pular bloco
+inteiro quando nem o melhor documento dele — o máximo do bloco — entraria no
+top-k) sem decodificar tudo; tokenização compartilhada com a memtable; checkpoint com
 degradação graciosa se incoerente. **Dependências:** internas `core`, `views`,
 `memtable`; externa `serde`. Consumidores: `retrieval`, `server` (via `search`).
 **Testes:** 14 embutidos (ranking BM25, block-max não muda o top-k, checkpoint
@@ -264,6 +266,9 @@ atual é por limiar. Não altera episódios nem cria segunda fonte canônica.
 
 **Como funciona, no cotidiano:** É transformar cem bilhetes soltos num resumo assinado, guardando os bilhetes originais.
 
+> — Ficha de quem resume os outros — disse EVA. — E quem resume a ficha?
+> — Ninguém. Ficha resumida é onde o limite honesto se perde; aqui cada peça assina a própria.
+
 ### `heraclitus-crypto` — cifra em repouso e crypto-shredding (2.751 LOC, 31 testes)
 
 **Função real.** ChaCha20-Poly1305 com chave de 32 bytes por agente, guardada em
@@ -286,7 +291,8 @@ são recusadas na configuração (ver `core`).
 ### `heraclitus-compliance` — camada jurídica/de evidência (17.009 LOC, 184 testes)
 
 **Função real.** Commitments sobre a raiz Merkle, carimbo de tempo RFC 3161 com
-clientes TSA, verificação CMS/X.509, CRLs, trust store, assinatura, recibos,
+clientes TSA, verificação CMS/X.509, CRLs (listas de certificados revogados —
+o obituário oficial das chaves), trust store, assinatura, recibos,
 worker de ancoragem, e módulos `icp`, `profiles`, `classification`, `privacy`,
 `regulatory`, `sovereignty`, `model_bundle`, `dashboard`, `deferred`, `algoritmos`,
 `nomes`, `constraints`, `secure_tsa`, `commit`, `receipt`, `verify`. O próprio
@@ -426,12 +432,16 @@ durável.
 
 **Como funciona, no cotidiano:** São três prédios com o mesmo livro: a maioria decide a próxima página.
 
+> — E se dois prédios discordarem da página? — perguntou EVA.
+> — A maioria assina, a minoria espera. Democracia com fsync: voto sem gravar não conta.
+
 ### `heraclitus-agent` — plano lógico de evidência de agentes (12.700 LOC, 238 testes) · feature `agent`
 
 **Função real.** Agent Black Box sem sockets: identidade, canonização, deduplicação,
 evidência, bundles exportáveis e verificador offline, política determinística de
 autorização/delegação/aprovação humana (`policy`, com YAML), privacidade/redação,
-MCP e OTLP (lógica), store, projeção, métricas, ações, doctor, demo, zip.
+MCP e OTLP (OpenTelemetry Protocol, o protocolo padrão de telemetria; aqui só
+a lógica), store, projeção, métricas, ações, doctor, demo, zip.
 **Dependências:** internas `core`, `log`; externas `serde`, `blake3`, `sha2`,
 `hmac`, `p256`, `rsa`, `prost`, `toml`, `ulid`, `crc32fast`. Consumidores:
 `server` (feature), `cli` (feature), `agent-gateway`, `qualifier`. **Testes:** 203
@@ -445,13 +455,15 @@ fica pendente de verificação até selar.
 
 ### `heraclitus-agent-gateway` — superfícies de rede de agentes (5.546 LOC, 82 testes) · feature `agent`
 
-**Função real.** Abre os listeners do Agent Black Box: consola+API (8080 sugerida),
+**Função real.** Abre os listeners do Agent Black Box: console+API (8080 sugerida),
 OTLP/HTTP (4318), OTLP/gRPC (4317) e proxy MCP com política (8787); módulos `api`,
 `auth`, `console`, `gateway`, `grpc`, `ingest`, `platform`, `runtime`, `upstream`.
 **Dependências:** internas `agent`, `core`, `log`; externas `axum`, `tonic`,
 `hyper`/`hyper-rustls`, `tokio`, `serde` etc. Consumidor: `server` (feature).
-**Testes:** 26 embutidos + 56 em 7 arquivos (CSRF/host/origin, basic auth da
-consola, privacidade MCP, OTLP gRPC, quickstart). **Limites honestos:** proxy não
+**Testes:** 26 embutidos + 56 em 7 arquivos (CSRF — falsificação de pedido
+entre sites, o truque de fazer o navegador da vítima assinar o pedido do
+atacante —/host/origin, basic auth do console, privacidade MCP, OTLP gRPC,
+quickstart). **Limites honestos:** proxy não
 impede bypass de agente com credenciais ou rota direta externa; OIDC sem validador
 configurado não degrada para "todos os papéis" (fail-closed, testado).
 
@@ -470,7 +482,7 @@ runtime das fases posteriores são opt-in e persistem por sink fornecido pelo ho
 **Testes:** 271 embutidos + 18 em 3 arquivos (execução uma-única-vez, adversarial,
 sync de ameaças) e benchmark. **Limites honestos:** modo autônomo é fail-closed sem
 todos os gates/benchmarks de evidência; nem todo módulo (IA, autonomia, ações) está
-ativo por omissão — depende de adaptador e configuração do host. Não bloqueia nem
+ativo por padrão — depende de adaptador e configuração do host. Não bloqueia nem
 reescreve o log: deriva dele.
 
 ## 5. Domínios, operação e plataforma
@@ -540,7 +552,7 @@ WORM nem retenção institucional configurada — isso é do operador.
 
 **Como funciona, no cotidiano:** É o arquivo morto organizado: caixa barata, etiqueta assinada e caminho de volta.
 
-### `heraclitus-analytics` — SQL OLAP read-only (2.437 LOC, 26 testes) · feature `analytics`
+### `heraclitus-analytics` — SQL OLAP (Online Analytical Processing: somar e agrupar o histórico) read-only (2.437 LOC, 26 testes) · feature `analytics`
 
 **Função real.** DataFusion sobre o log imutável: materializa episódios em
 `RecordBatch` Arrow (mesmo schema do espelho Parquet do tier) como tabela `events`,
@@ -578,7 +590,7 @@ CPU (`default = []`). **Dependências:** interna `core`; externas opcionais `wgp
 `pollster`, `bytemuck`. Consumidor único: `index-vector` (feature `gpu`), que o
 servidor só alcança com `search`+`gpu`. **Testes:** 17 embutidos, incluindo
 equivalência GPU×CPU em hardware (`gpu_matches_cpu_on_hardware`) e fallback;
-benchmark GPU vs CPU. **Limites honestos:** sem GPU ativa por omissão em build
+benchmark GPU vs CPU. **Limites honestos:** sem GPU ativa por padrão em build
 nenhum; aceleração depende de hardware e do benchmark na máquina — presença do
 crate não acelera consulta alguma.
 
@@ -698,9 +710,11 @@ consulta — quem o usa decide o quê.
 
 **Como funciona, no cotidiano:** São as peças de motor colunar: blocos, máscaras e seleções rápidas.
 
-### `hume-ir` — representação intermédia SSA (1.135 LOC, 12 testes) · sem consumidor
+### `hume-ir` — representação intermediária SSA (1.135 LOC, 12 testes) · sem consumidor
 
-**Função real.** IR linear em SSA para expressões escalares colunares: `Function`/
+**Função real.** IR linear em SSA (atribuição única estática: cada valor é
+definido uma vez só, e quem usa vem depois de quem define) para expressões
+escalares colunares: `Function`/
 `Builder`, verificador de invariantes (definição única, uso após definição,
 boa-tipagem), interpretador vetorial, passes e, atrás da feature `jit`, geração
 Cranelift. **Dependências:** nenhuma interna; externas opcionais `cranelift`,

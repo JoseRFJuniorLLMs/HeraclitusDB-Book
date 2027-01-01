@@ -1,7 +1,7 @@
 # MachiavelliDB: o futuro hostil
 
-> “Se conheces o inimigo e a ti mesmo, não precisas temer o resultado de cem batalhas.”
-> — Sun Tzu, *A Arte da Guerra*, capítulo 3 (“Ataque por estratagema”)
+> “A fortuna é o árbitro de metade das nossas ações, mas ela nos deixa governar a outra metade.”
+> — Nicolau Maquiavel, *O Príncipe*, capítulo 25
 
 
 *Carimbo de versão: descrição de MachiavelliDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*

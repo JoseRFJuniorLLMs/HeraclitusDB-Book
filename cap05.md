@@ -10,9 +10,9 @@ O índice é um atalho. Se o atalho vira autoridade, a arquitetura fica vulnerá
 
 ![Índices em disco](imagens/arq-indices-disco.png)
 
-O ensaio “Compactação LSM no HeraclitusDB” nasceu dessa mesma irritação: escrever é barato, reorganizar para reler é que custa. Na época eu ainda não sabia que o índice, e não a escrita, seria o vilão dos vinte milhões.
+O ensaio “Compactação LSM no HeraclitusDB” — LSM, Log-Structured Merge-tree: escrever em camadas e reorganizar depois, em vez de atualizar no lugar — nasceu dessa mesma irritação: escrever é barato, reorganizar para reler é que custa. Na época eu ainda não sabia que o índice, e não a escrita, seria o vilão dos vinte milhões.
 
-**O que é um índice?** O índice remissivo no fim de um livro: em vez de folhear 900 páginas procurando "Carontes", você consulta a lista e vai direto à página. **O problema da v4.0.0** era guardar esse índice remissivo inteiro na memória RAM: cerca de 880 bytes por registro no total — aproximadamente 623 bytes do índice de atributos e outros 255 do grafo, que duplicava em RAM o que o índice de atributos já guardava. Com 20 milhões de registros, seriam 17,6 GB — mais que a máquina inteira, e o servidor morria sufocado pelo próprio índice. **A correção da v4.1.0**: o índice de cada segmento selado mora em disco, com CRC, lido por mmap (o sistema operacional empresta páginas do arquivo como se fossem memória, sem carregar tudo); na RAM ficam só os metadados, os bloom filters — uma lista de presença probabilística que responde "com certeza não está aqui" sem abrir o arquivo — e o segmento ativo, com teto. Resultado medido: 20 milhões de registros com 0,87 a 1,20 GB de RAM.
+**O que é um índice?** O índice remissivo no fim de um livro: em vez de folhear 900 páginas procurando "Carontes", você consulta a lista e vai direto à página. **O problema da v4.0.0** era guardar esse índice remissivo inteiro na memória RAM: cerca de 880 bytes por registro no total — aproximadamente 623 bytes do índice de atributos e outros 255 do grafo, que duplicava em RAM o que o índice de atributos já guardava. Com 20 milhões de registros, seriam 17,6 GB — mais que a máquina inteira, e o servidor morria sufocado pelo próprio índice. **A correção da v4.1.0**: o índice de cada segmento selado mora em disco, com CRC (soma de conferência que denuncia arquivo danificado; detecta, não autentica), lido por mmap (o sistema operacional empresta páginas do arquivo como se fossem memória, sem carregar tudo); na RAM ficam só os metadados, os bloom filters — uma lista de presença probabilística que responde "com certeza não está aqui" sem abrir o arquivo — e o segmento ativo, com teto. Resultado medido: 20 milhões de registros com 0,87 a 1,20 GB de RAM.
 
 — Se o índice não encontrou nada, podemos responder vazio? — perguntou EVA.
 
@@ -40,13 +40,14 @@ Há também um custo escondido nessa autoridade. Índice em memória parece grat
 > “Aos que entram nos mesmos rios afluem outras e outras águas.”
 > — Heráclito de Éfeso
 
-Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+Trechos reais do HeraclitusDB v4.1.0 — confira no repositório pelo nome da função, da estrutura ou do crate citado em cada trecho.
 
 ### Sem conjunto completo, não há watermark seguro
 
  O trecho mostra a regra em código, não em slogan: se um segmento selado do índice de atributos é ilegível, ou se há segmentos sem o checkpoint que guardava a cauda ativa, o conjunto é descartado inteiro e o chamador reconstrói por replay desde o LSN 0. Repare que não há tentativa de responder «o que der»: um índice parcial não ganha watermark seguro, porque responder vazio a partir dele confundiria ausência com desconhecimento — exatamente a pergunta de EVA no início do capítulo.
 
 ```rust
+        // ... (trecho cortado: início da função omitido)
         if segmento_ilegivel {
             // Sem o conjunto completo não há watermark seguro: descarta
             // os

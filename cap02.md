@@ -1,7 +1,7 @@
 # O rio não é uma tabela
 
-> “Não se pode entrar duas vezes no mesmo rio.”
-> — Heráclito, na formulação transmitida por Platão, *Crátilo*, 402a (cf. fragmento DK 91)
+> “A natureza ama esconder-se.”
+> — Heráclito, fragmento DK 22 B123
 
 ![Retificar sem substituir a origem](imagens/cap03-fluxo.png)
 

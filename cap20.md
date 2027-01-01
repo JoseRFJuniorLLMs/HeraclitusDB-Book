@@ -65,7 +65,7 @@ E a crítica precisa ser simétrica: HeraclitusDB também pode confundir integri
 > “O ego não é senhor em sua própria casa.”
 > — Sigmund Freud
 
-Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+Trechos do HeraclitusDB v4.1.0, recortados do repositório, com os cortes marcados onde acontecem — o restante mora no código, inteiro, para conferência.
 
 ### A geometria, do lado Heraclitus, é uma assinatura declarada
 
@@ -91,6 +91,7 @@ pub struct Signature {
  O que a memória probatória guarda no próprio registro é o que uma busca vetorial não pode reconstruir depois: os pais causais, arestas explícitas de proveniência entre episódios, e o intervalo de validade no mundo, distinto do relógio de quando foi gravado. Uma busca pode encontrar conteúdo parecido; isso não é recuperar o registro original, com a sua origem e o seu tempo de validade declarados. É a diferença entre a memória que pensa e a memória que pode testemunhar.
 
 ```rust
+    // … (início da struct omitido)
     /// Causal parents (explicit provenance edges between episodes).
     pub parents: Vec<EventId>,
     /// Bi-temporalidade NATIVA (FORMAT v4, SQL:2011/XTDB): desde quando

@@ -48,7 +48,7 @@ O mesmo cuidado vale para cortes: posição pode significar último aplicado ou 
 > “Nos mesmos rios entramos e não entramos; somos e não somos.”
 > — Heráclito de Éfeso
 
-Acompanhe um registro qualquer pelo contrato: ele nasce como episódio lógico — identificador, relógio lógico híbrido, agente, sessão, tipo, conteúdo, atributos. Ao ser admitido, recebe um LSN, a posição que o ordena no log. Serializado, ganha cabeçalho de registro de 24 bytes e entra num segmento com cabeçalho de arquivo de 64 bytes; o CRC-32C cobre os bytes para detectar corrupção acidental, e o digest BLAKE3 (função de hash, uma máquina de impressão digital: entra qualquer conteúdo, sai um código curto e fixo; mudou uma vírgula, muda o código inteiro — identifica o conteúdo, não diz quem escreveu nem se é verdade) é o hash canônico do registro: é ele que alimenta a raiz Merkle BLAKE3 de cada segmento selado. A outra árvore, a de histórico e prova no padrão RFC 9162, usa SHA-256 sobre esse hash canônico — dois hashes, dois trabalhos, e o capítulo 10 separa os dois sem misturar. Na leitura, o caminho inverte: confere-se o CRC antes de confiar nos campos, recalcula-se o digest e compara-se com a referência, e só então o episódio volta a ser episódio. Se o CRC falha na cauda ativa (fim ainda aberto do log; só ali o reparo por truncamento é legítimo), a recuperação pode truncar o ponto incompleto preservando o prefixo aceito; se falha dentro de segmento selado (segmento fechado e verificado; corrupção nele para o motor e preserva os bytes), o sistema recusa abrir em vez de cortar história até parecer boa. CRC, hash, assinatura (liga um conteúdo a uma chave; prova uso da chave, não a verdade do conteúdo) e timestamp são mecanismos diferentes com garantias diferentes — este livro não os mistura, e o registro acima mostra por quê: cada um responde a uma pergunta, e nenhum responde a todas.
+Acompanhe um registro qualquer pelo contrato: ele nasce como episódio lógico — identificador, relógio lógico híbrido, agente, sessão, tipo, conteúdo, atributos. Ao ser admitido, recebe um LSN, a posição que o ordena no log. Serializado, ganha cabeçalho de registro de 24 bytes e entra num segmento com cabeçalho de arquivo de 64 bytes; o CRC-32C cobre os bytes para detectar corrupção acidental, e o digest BLAKE3 (função de hash, uma máquina de impressão digital: entra qualquer conteúdo, sai um código curto e fixo; mudou uma vírgula, muda o código inteiro — identifica o conteúdo, não diz quem escreveu nem se é verdade) é o hash canônico do registro: é ele que alimenta a raiz Merkle BLAKE3 de cada segmento selado. A outra árvore, a de histórico e prova no padrão RFC 9162 (a norma dos registros de transparência: histórico só de acréscimo, com provas de inclusão), usa SHA-256 (função de impressão digital de 256 bits) sobre esse hash canônico — dois hashes, dois trabalhos, e o capítulo 10 separa os dois sem misturar. Na leitura, o caminho inverte: confere-se o CRC antes de confiar nos campos, recalcula-se o digest e compara-se com a referência, e só então o episódio volta a ser episódio. Se o CRC falha na cauda ativa (fim ainda aberto do log; só ali o reparo por truncamento é legítimo), a recuperação pode truncar o ponto incompleto preservando o prefixo aceito; se falha dentro de segmento selado (segmento fechado e verificado; corrupção nele para o motor e preserva os bytes), o sistema recusa abrir em vez de cortar história até parecer boa. CRC, hash, assinatura (liga um conteúdo a uma chave; prova uso da chave, não a verdade do conteúdo) e timestamp são mecanismos diferentes com garantias diferentes — este livro não os mistura, e o registro acima mostra por quê: cada um responde a uma pergunta, e nenhum responde a todas.
 
 > — Versão nova do formato, então — disse EVA.
 > — Versão nova, migração escrita e o passado antigo ainda legível. Burocracia boa é a que impede a outra.
@@ -58,7 +58,7 @@ Acompanhe um registro qualquer pelo contrato: ele nasce como episódio lógico �
 > “A guerra é pai de todas as coisas e rei de todas.”
 > — Heráclito de Éfeso
 
-Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+Trechos reais do HeraclitusDB v4.1.0 — confira no repositório pelo nome da função, da estrutura ou do crate citado em cada trecho.
 
 ### O cabeçalho de arquivo de 64 bytes, campo a campo
 
@@ -83,11 +83,12 @@ impl FileHeaderV6 {
         b[60..64].copy_from_slice(&crc.to_le_bytes());
         b
     }
+    // ... (trecho cortado: resto do impl omitido)
 ```
 
 ### O registro RAW: 24 bytes de cabeçalho e o CRC por último
 
- O registro nasce com o campo de CRC a zeros, recebe tamanho, LSN, relógio lógico híbrido e conteúdo, e só então o CRC é calculado e gravado no seu lugar. A ordem importa: o CRC cobre tamanho, LSN, relógio e conteúdo, saltando o próprio campo — se protegesse só o conteúdo, uma mudança de tamanho ou de posição escaparia à verificação.
+ O registro nasce com o campo de CRC zerado, recebe tamanho, LSN, relógio lógico híbrido e conteúdo, e só então o CRC é calculado e gravado no seu lugar. A ordem importa: o CRC cobre tamanho, LSN, relógio e conteúdo, saltando o próprio campo — se protegesse só o conteúdo, uma mudança de tamanho ou de posição escaparia à verificação.
 
 ```rust
 pub fn encode_raw_record_into(out: &mut Vec<u8>, lsn: Lsn, hlc: u64, payload: &[u8]) -> usize {

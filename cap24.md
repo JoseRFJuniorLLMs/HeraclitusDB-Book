@@ -27,7 +27,7 @@ O resultado da GPU foi um aviso. A investigação do HUME/DataFusion e a decisã
 
 A distinção é fina e decisiva. Teste defeituoso é aquele que mede outra coisa que não o contrato declarado: cronômetro que inclui a compilação de um caminho e não a do outro, colunas já materializadas para um lado e leitura de disco para o outro, limiar de promoção recomendado sem medição com os dois caminhos partindo do mesmo ponto. Corrigir isso é obrigação. Mudar a régua é outra operação: redefinir sucesso depois de ver o número, escolher a métrica que favorece a ideia, comparar contra a linha de base mais fraca disponível. A primeira operação melhora a medida; a segunda melhora o humor. Só uma delas é engenharia.
 
-A medição de dezembro de 2026 e janeiro de 2027 deu a este capítulo os números que ele não tinha nas versões anteriores — e deu também o exemplo completo do ciclo: derrota, diagnóstico, correção, prova. A carga de 20.000.000 de registros na v4.1.0 primeiro morreu por falta de memória por volta de 5,3 milhões de registros na escrita — e cada religamento batia no platô de boot de 7.341.000, reconstruindo os índices que viviam em RAM, custando cerca de 880 bytes por registro, e a memória acabou. O servidor caiu, foi levantado de novo — regra da casa em teste longo: caiu, sobe; nunca deixar parado — e o diagnóstico foi o que o desenho já deveria ter dito: índice é projeção, e projeção não pode exigir a memória que a fonte canônica não exige. A correção levou os índices para o disco. Com ela, a carga completou os 20.000.000 de registros com a RAM do servidor entre 0,87 e 1,20 GB, sobreviveu a encerramento forçado (`kill -9` — morte imediata do processo, sem limpeza; uma camada de falha, não todas) e a reinícios da máquina sem perda nem duplicação, e a exportação Parquet/Iceberg/Delta foi verificada nas mesmas 20.000.000 de linhas — a contagem exportada bateu com a contagem carregada. O Raft foi exercitado com três nós, atrás da feature `replication`, sem que isso apague o fato de que o modo padrão continua sendo log shipping de líder único, sem promessa de failover.
+A medição de dezembro de 2026 e janeiro de 2027 deu também o exemplo completo do ciclo: derrota, diagnóstico, correção, prova. A carga de 20.000.000 de registros, ainda na v4.0.0 — antes da correção que a v4.1.0 traria —, primeiro morreu por falta de memória por volta de 5,3 milhões de registros na escrita — e cada religamento batia no platô de boot de 7.341.000, reconstruindo os índices que viviam em RAM, custando cerca de 880 bytes por registro, e a memória acabou. O servidor caiu, foi levantado de novo — regra da casa em teste longo: caiu, sobe; nunca deixar parado — e o diagnóstico foi o que o desenho já deveria ter dito: índice é projeção, e projeção não pode exigir a memória que a fonte canônica não exige. A correção, que chegou na v4.1.0, levou os índices para o disco. Com ela, a carga completou os 20.000.000 de registros com a RAM do servidor entre 0,87 e 1,20 GB, sobreviveu a encerramento forçado (`kill -9` — morte imediata do processo, sem limpeza; uma camada de falha, não todas) e a reinícios da máquina sem perda nem duplicação, e a exportação Parquet/Iceberg/Delta foi verificada nas mesmas 20.000.000 de linhas — a contagem exportada bateu com a contagem carregada. O Raft foi exercitado com três nós, atrás da feature `replication`, sem que isso apague o fato de que o modo padrão continua sendo log shipping de líder único, sem promessa de failover.
 
 Esses números entram no livro com ambiente e método, nunca como promessa universal de desempenho. E entram acompanhados do limite registrado na mesma fila de testes: busca, grafo, SOC e agente juntos sobre os 20 milhões esgotaram a RAM no replay das views. É o tipo de frase que dá credibilidade a todas as outras. Um relatório de carga sem nenhum limite registrado não é um relatório; é um anúncio.
 
@@ -96,7 +96,7 @@ O método foi ponta a ponta, não microbenchmark de laboratório: tabela no Post
 
 A vazão da tubulação inteira começou perto de 4.400 registros por segundo e caiu para a faixa de 750 a 1.000 por segundo no fim, média perto de 835 por segundo na rodada final — com interrupções, incluindo encerramento forçado provocado e três reinícios da máquina virtual. Isso é a vazão desta tubulação, nesta configuração, com um único escritor e tudo em localhost; não é o teto de escrita do motor, que isolado não foi medido. A queda tem explicação registrada: consultar dezenas de segmentos selados custa, e selar custa.
 
-Nas consultas sob carga, as médias medidas foram: `HISTORY` em 5,1 milissegundos, `AS OF` em 2,9, proveniência em 2,0, prova em 47,6 e estado assinado em 24,4. A consulta por identificador custou em média 76,6 milissegundos, com pico de 2,23 segundos durante a selagem de um segmento — a cauda apareceu, e fica registrada. Percentis p50, p95 e p99 **não foram medidos**; média não vira percentil por vontade do autor.
+Nas consultas sob carga, as médias medidas foram: `HISTORY` em 5,1 milissegundos, `AS OF` em 2,9, proveniência em 2,0, prova em 47,6 e estado assinado em 24,4. A consulta por identificador custou em média 76,6 milissegundos, com pico de 2,23 segundos durante a selagem de um segmento — a cauda apareceu, e fica registrada. Percentis p50, p95 e p99 **não foram medidos** — e o número de consultas por trás de cada média não foi registrado; média não vira percentil por vontade do autor.
 
 A recuperação também tem número: com os vinte milhões gravados, depois de encerramento forçado, o servidor voltou em 2 minutos e 46 segundos, com a história intacta e as consultas conferidas. O gargalo do retorno é reler as views para reconstruí-las, medido com o checkpoint de views praticamente desligado; com checkpoint bem configurado tende a cair — quanto, não foi medido.
 
@@ -134,11 +134,11 @@ O padrão das seis comparações é um só: maturidade, escala distribuída e ec
 > “Onde reina o amor, não há vontade de poder; e onde o poder predomina, falta o amor. Um é a sombra do outro.” — *Sobre a psicologia do inconsciente*
 > — Carl Gustav Jung
 
-Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+Trechos do HeraclitusDB v4.1.0, recortados do repositório — cortes marcados onde acontecem, porque trecho cortado sem aviso é número sem método em versão código.
 
 ### A régua é força bruta exata, declarada antes da medição
 
- O harness de benchmark do índice vetorial declara a régua no comentário da função: constrói o índice sobre um conjunto hierárquico sintético e mede QPS contra recall@10 tendo a força bruta exata como verdade de referência. A régua é escolhida antes do número e não se move depois dele: se o recall cair, o resultado é o recall que caiu. É a forma pequena e quotidiana da disciplina que, na carga de 20 milhões, custou um platô e uma correção de índice.
+ O harness de benchmark do índice vetorial declara a régua no comentário da função: constrói o índice sobre um conjunto hierárquico sintético e mede QPS contra recall@10 tendo a força bruta exata como verdade de referência. A régua é escolhida antes do número e não se move depois dele: se o recall cair, o resultado é o recall que caiu. É a forma pequena e cotidiana da disciplina que, na carga de 20 milhões, custou um platô e uma correção de índice.
 
 ```rust
 /// The M7 harness core: build the index over a hierarchical dataset,
@@ -151,6 +151,7 @@ pub fn bench_recall(n: usize, dim: usize, queries: usize) -> BenchReport {
     let n = n.max(1);
     let dim = dim.max(1);
     let pts = synth_tree(n, dim, 42);
+    // … (restante da função omitido)
 ```
 
 ### Snapshot antigo íntegro é velho demais: a marca de água do auditor
@@ -183,4 +184,5 @@ pub fn bench_recall(n: usize, dim: usize, queries: usize) -> BenchReport {
                      ({} registros) — o ficheiro foi reposto para um passado. \
                      Se foi de propósito, apague também {}",
                     caminho.display(),
+                    // … (restante omitido)
 ```

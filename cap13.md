@@ -5,7 +5,7 @@
 
 ![Candidatos não são conclusões](imagens/cap14-fluxo.png)
 
-O log sozinho não responde com eficiência a todas as perguntas. Por isso a v4 organiza projeções derivadas. `heraclitus-views` define o contrato de view, replay determinístico (mesmas entradas e condições declaradas, mesmo resultado), watermark e checkpoint. Um checkpoint acelera o arranque; não se torna a fonte de verdade. Se ele faltar, a view pode ser reconstruída por replay.
+O log sozinho não responde com eficiência a todas as perguntas. Por isso a v4 organiza projeções derivadas. `heraclitus-views` define o contrato de view, replay determinístico (mesmas entradas e condições declaradas, mesmo resultado), watermark e checkpoint. Um checkpoint acelera a inicialização; não se torna a fonte de verdade. Se ele faltar, a view pode ser reconstruída por replay.
 
 > — O checkpoint lembra de tudo — disse EVA.
 > — Lembra do resultado. Se perguntarem como chegou lá, ele aponta para o log e sai de fininho.
@@ -13,7 +13,7 @@ O log sozinho não responde com eficiência a todas as perguntas. Por isso a v4 
 
 ![Views](imagens/arq-views.png)
 
-“Fusion Optimizer”, “Reciprocal Rank Fusion (RRF)” e “Re-ranking com Cross-Encoders” — reordenar candidatos com leitura conjunta de pergunta e documento; critério novo, versão nova — foram os ensaios onde eu briguei com a ideia de um sinal só mandando na busca. As views deste capítulo são essa briga depois que ela virou arquitetura.
+“Fusion Optimizer”, “Reciprocal Rank Fusion (RRF)” — fusão por posição recíproca: cada lista de candidatos vota com um sobre sessenta mais a posição, sem somar pontuações incompatíveis — e “Re-ranking com Cross-Encoders” — reordenar candidatos com leitura conjunta de pergunta e documento; critério novo, versão nova — foram os ensaios onde eu briguei com a ideia de um sinal só mandando na busca. As views deste capítulo são essa briga depois que ela virou arquitetura.
 
 **O que é uma view?** Uma fotografia revelada a partir do negativo. O log é o negativo: guarda tudo, mas não é prático de consultar. A view é a foto: o estado atual organizado para responder rápido — quem é quem (atributos), busca por texto, ligações de grafo. **A regra de ouro**: foto rasgada se revela de novo; negativo, nunca se joga fora. Se uma view corromper, apaga-se e reconstrói-se relendo o log (o replay). É por isso que views podem ser rápidas e até errar temporariamente, mas o log não pode.
 
@@ -21,7 +21,7 @@ Guardar acontecimentos não elimina a regra que calcula o efeito deles. Uma proj
 
 A ficha sobre a pasta responde depressa — e pode responder errado quando a retificação chega e ela ainda diz o anterior. Materializar é conservar um resultado derivado como estrutura consultável; a engenharia está em manter a ligação entre resultado, sequência de entrada e regra que o produziu. Sem esse vínculo, reconstruir gera um valor correto agora e não explica o que foi mostrado ontem. **Watermark** é o marcador de progresso segundo o contrato do componente; **cache** guarda para reutilizar sob chaves, versões e invalidação. Defasagem mede-se em posições ou tempo, mas o impacto depende do conteúdo: omitir uma retificação não é omitir uma observação sem efeito.
 
-No código, o contrato de view define o ciclo de vida — aplicar eventos, informar o maior LSN aplicado, recuperar estado — e um registro coordena as views. O detalhe que ensina mais do que qualquer promessa genérica é o do marcador órfão: um arquivo de watermarks pode anunciar progresso alto ao lado de uma projeção vazia, e confiar nessa promessa sem estado faria a recuperação pular justamente os eventos necessários. A regra implementada é a inversa: sem snapshot (estado fotografado num corte; íntegro pode estar velho) válido, o replay parte do início aplicável; com snapshot, o marcador dele prevalece sobre o arquivo divergente. O velocímetro não convence ninguém de que o carro chegou. Os checkpoints, na 4.1.0, ganharam formato com magic, versão e CRC verificado em streaming antes de decodificar — antes, leitura crua inteira para RAM, com pico duplicado no arranque. Reconstruir vinte milhões de registros é operação com orçamento, não gesto trivial; checkpoints e segmentos selados existem porque replay total não escala como rotina.
+No código, o contrato de view define o ciclo de vida — aplicar eventos, informar o maior LSN aplicado, recuperar estado — e um registro coordena as views. O detalhe que ensina mais do que qualquer promessa genérica é o do marcador órfão: um arquivo de watermarks pode anunciar progresso alto ao lado de uma projeção vazia, e confiar nessa promessa sem estado faria a recuperação pular justamente os eventos necessários. A regra implementada é a inversa: sem snapshot (estado fotografado num corte; íntegro pode estar velho) válido, o replay parte do início aplicável; com snapshot, o marcador dele prevalece sobre o arquivo divergente. O velocímetro não convence ninguém de que o carro chegou. Os checkpoints, na 4.1.0, ganharam formato com magic, versão e CRC verificado em streaming antes de decodificar — antes, leitura crua inteira para RAM, com pico duplicado na partida. Reconstruir vinte milhões de registros é operação com orçamento, não gesto trivial; checkpoints e segmentos selados existem porque replay total não escala como rotina.
 
 Reconstruir exige procedimento: identificar projeção e versão, conferir entradas e integridade, escolher corte, reconstruir em separado, verificar invariantes e amostras antes de promover, publicar com a posição verdadeira e aplicar a cauda coordenando a troca com as consultas. Contagem de linhas não verifica conteúdo — duas projeções do mesmo tamanho podem diferir em tudo que importa; amostras úteis incluem retificação antes e depois da aprovação, que exercitam regras distintas. Evento examinado sem alterar a representação também avança o progresso: contar linhas e medir watermark são medidas diferentes, e uma view que ignora certos eventos não está atrasada para sempre. Replay não executa efeitos: notificação, pagamento e comando são operações com identidade e controle próprios; reaplicar a história para construir uma tela nova não pode reenviar avisos antigos. Eventos antigos evoluem sem reescrever a origem: campo que passou a ser obrigatório não nasce preenchido no passado, e a adaptação na leitura preserva o significado possível e explicita o que falta.
 
@@ -61,7 +61,7 @@ E os cortes temporais atravessam tudo isso. Depende de qual ontem: a retificaç�
 > “O que não me mata torna-me mais forte.” — *Crepúsculo dos ídolos*
 > — Friedrich Nietzsche
 
-Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+Trechos reais do HeraclitusDB v4.1.0 — confira no repositório pelo nome da função, da estrutura ou do crate citado em cada trecho.
 
 ### O contrato `View`: determinismo, watermark, checkpoint, restore
 
@@ -90,13 +90,15 @@ pub trait View: Send + Sync {
     fn restore(&mut self, _dir: &Path) -> Result<bool, HeraclitusError> {
         Ok(false)
     }
+    // ... (trecho cortado: resto do trait omitido)
 ```
 
-### Watermark ilegível custa um rebuild, não o arranque
+### Watermark ilegível custa um rebuild, não a inicialização
 
- As watermarks são estado derivado — dizem só até onde as views já foram materializadas — e perdê-las custa um rebuild, lento mas correto. O defeito que o comentário registra era a assimetria: arquivo ausente arrancava, checkpoint corrompido degradava, mas um JSON malformado propagava o erro e o servidor não abria, exigindo apagar à mão um arquivo reconstruível. A correção trata os três casos como o mesmo caso: derivado ilegível reconstrói.
+ As watermarks são estado derivado — dizem só até onde as views já foram materializadas — e perdê-las custa um rebuild, lento mas correto. O defeito que o comentário registra era a assimetria: arquivo ausente subia, checkpoint corrompido degradava, mas um JSON malformado propagava o erro e o servidor não abria, exigindo apagar à mão um arquivo reconstruível. A correção trata os três casos como o mesmo caso: derivado ilegível reconstrói.
 
 ```rust
+        // ... (trecho cortado: início da função omitido)
         // Um `watermarks.json` ilegível NÃO pode matar o arranque. As
         // watermarks são estado derivado — dizem só até onde as views
         // já foram
@@ -120,4 +122,5 @@ pub trait View: Send + Sync {
                         "watermarks.json ilegível; as views vão ser reconstruídas do LSN 0"
                     );
                     HashMap::new()
+        // ... (trecho cortado: resto da função omitido)
 ```

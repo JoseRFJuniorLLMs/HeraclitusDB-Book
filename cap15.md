@@ -29,7 +29,7 @@ A comparação é uma metáfora de arquitetura, não uma equivalência literal. 
 
 ## Antes da ponte, a fronteira
 
-> “É preciso ainda ter caos dentro de si para poder dar à luz uma estrela dançante.” — *Assim falou Zaratustra*
+> “Quem luta com monstros deve cuidar para não se tornar também um monstro.” — *Além do bem e do mal*, § 146
 > — Friedrich Nietzsche
 
 Um fato pode estar registrado localmente sem que o servidor central saiba dele. Essa frase simples organiza toda a ingestão. A origem declara, o transporte leva a declaração e o receptor verifica o contrato de admissão. São três acontecimentos, não um, e a história precisa conservá-los separados: tempo da observação, tempo do recebimento e identidade da mensagem.
@@ -88,7 +88,7 @@ O caminho completo de um evento, sem atalhos: (1) a aplicação escreve na sua t
 > “Um livro deve ser o machado para o mar gelado dentro de nós.”
 > — Franz Kafka
 
-Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+Trechos do HeraclitusDB v4.1.0, recortados do repositório — cortes marcados onde acontecem; o código inteiro mora lá, para quem quiser conferir sem pressa.
 
 ### O trigger escreve na outbox dentro da mesma transação
 
@@ -109,7 +109,7 @@ begin
     insert into heraclitus.outbox (rel, op, key, new, old)
     values (tg_table_schema || '.' || tg_table_name, tg_op, k, n, o);
     return null;
-end
+end;
 $$;
 ```
 

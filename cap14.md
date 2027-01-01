@@ -6,7 +6,7 @@
 ![Análise com orçamento](imagens/cap15-fluxo.png)
 
 
-A geometria de produto hiperbólica, esférica e euclidiana vive em `heraclitus-manifold`. Ela fornece distâncias e projeções para os índices vetoriais: suporte estrutural a representações compostas, não prova de que qualquer conjunto de dados terá sua geometria ideal descoberta automaticamente. A GPU, em `heraclitus-gpu`, pode calcular distâncias euclidianas e de manifold em lote com kernel WGSL, quantização para invariância ordinal entre GPUs, fallback de CPU sempre presente e autovalidação contra a CPU em hardware real; a CPU continua a arbitrar. O dispatch real é feature `gpu`, que arrasta `search`, fora da edição de núcleo. Não se deve chamar aceleração universal a uma capacidade condicional que precisa ser medida no hardware e no workload certos — Santa Maria já cobrou essa frase uma vez.
+A geometria de produto hiperbólica, esférica e euclidiana vive em `heraclitus-manifold`. Ela fornece distâncias e projeções para os índices vetoriais: suporte estrutural a representações compostas, não prova de que qualquer conjunto de dados terá sua geometria ideal descoberta automaticamente. A GPU, em `heraclitus-gpu`, pode calcular distâncias euclidianas e de manifold em lote com kernel WGSL (WGSL é a linguagem de shaders da WebGPU; kernel é o programinha que roda em massa na GPU), quantização para invariância ordinal entre GPUs, fallback de CPU (plano B: se a GPU não serve, a CPU faz) sempre presente e autovalidação contra a CPU em hardware real; a CPU continua a arbitrar. O dispatch (o disparo desse trabalho para a GPU) real é feature `gpu`, que arrasta `search`, fora da edição de núcleo. Não se deve chamar aceleração universal a uma capacidade condicional que precisa ser medida no hardware e no workload certos — Santa Maria já cobrou essa frase uma vez.
 
 > — A geometria achou os vizinhos — disse EVA.
 > — Achou vizinhos no espaço dela. Quem decide se eles entram em casa é outra camada, com outra chave.
@@ -20,13 +20,13 @@ A camada de segurança também é separada. `heraclitus-crypto` cifra conteúdo 
 
 Separar as perguntas da verificação é a disciplina deste bairro. Checksum (conferência contra corrupção acidental; não autentica quem escreveu) detecta corrupção acidental. Hash resume bytes e permite comparar compromissos. Assinatura liga o compromisso a uma chave privada sob algoritmo e política de confiança. Carimbo de tempo vincula o compromisso ao instante declarado por uma autoridade. Prova de inclusão mostra participação num conjunto comprometido. Nenhuma peça faz tudo: assinatura sem vínculo de identidade verificado demonstra o uso de uma chave, não quem a detinha legitimamente; carimbo matematicamente correto pode vir de autoridade que o verificador não aceita; árvore recalculada por quem adulterou o conteúdo continua estruturalmente coerente.
 
-— Temos assinatura institucional, então? — perguntou EVA.
+— Assinatura institucional é carimbo com brasão? — perguntou EVA.
 
-— Temos o contrato e a fronteira. A honestidade está em dizer onde ela para.
+— É chave protegida, identidade conferida e fronteira declarada. O brasão, sozinho, só enfeita o envelope.
 
-No código, o contrato de assinador institucional traz um assinador em software marcado como somente para desenvolvimento — chave em arquivo no hospedeiro do banco é exatamente o que uma revisão de segurança institucional tende a recusar — e a fronteira PKCS#11 (interface padrão para falar com o HSM, o hardware que protege a chave; no livro, fronteira pronta e backend ainda a qualificar) para HSM, cujo caminho de assinatura retorna explicitamente “não suportado” até que o provedor homologado do órgão seja ligado. A fronteira existe; o backend concreto ainda precisa ser fornecido e qualificado. E mesmo um HSM instalado corretamente pode assinar uma decisão indevida solicitada por aplicação autorizada: ele protege a chave, não conhece a legitimidade do ato.
+No código, o contrato de assinador institucional traz um assinador em software marcado como somente para desenvolvimento — chave em arquivo na máquina do banco é exatamente o que uma revisão de segurança institucional tende a recusar — e a fronteira PKCS#11 (interface padrão para falar com o HSM, o hardware que protege a chave; no livro, fronteira pronta e backend ainda a qualificar) para HSM, cujo caminho de assinatura retorna explicitamente “não suportado” até que o provedor homologado do órgão seja ligado. A fronteira existe; o backend concreto ainda precisa ser fornecido e qualificado. E mesmo um HSM instalado corretamente pode assinar uma decisão indevida solicitada por aplicação autorizada: ele protege a chave, não conhece a legitimidade do ato.
 
-O carimbo RFC 3161 merece a mesma exatidão. A autoridade recebe um compromisso da mensagem, não necessariamente o documento, e devolve um token (comprovante verificável de identidade ou de carimbo; não se repassa adiante) que o cliente precisa verificar por inteiro: status dentro do protocolo, imprint correspondente, nonce, política, assinatura e cadeia. HTTP (protocolo web; 202 Accepted é “recebido na fila”, não “confirmado no destino”) 200 é a entrega do envelope, não a concessão do carimbo — e o histórico do projeto registra o erro concreto de uma implementação anterior que persistia o corpo da resposta sem interpretar o status, podendo guardar uma recusa como se fosse evidência válida. A correção passou a interpretar status e motivos de falha e a verificar dentro da própria operação. Âncoras reais de infraestrutura pública de chaves não vêm instaladas: a organização precisa obtê-las pelo canal oficial e conferi-las fora de banda, e com o repositório de confiança vazio o modo de produção deve recusar o início em vez de fingir validação. Os testes usam PKI sintética, que demonstra comportamento do verificador sob casos controlados — não interoperabilidade comprovada com autoridade credenciada real. Quem afirma conformidade integral a partir de formato de log está vendendo a sigla.
+O carimbo RFC 3161 merece a mesma exatidão. A autoridade recebe um compromisso da mensagem, não necessariamente o documento, e devolve um token (comprovante verificável de identidade ou de carimbo; não se repassa adiante) que o cliente precisa verificar por inteiro: status dentro do protocolo, imprint correspondente (a impressão digital da mensagem que o carimbo amarra), nonce (número de uso único que amarra pedido e resposta), política, assinatura e cadeia. HTTP (protocolo web; 202 Accepted é “recebido na fila”, não “confirmado no destino”) 200 é a entrega do envelope, não a concessão do carimbo — e o histórico do projeto registra o erro concreto de uma implementação anterior que persistia o corpo da resposta sem interpretar o status, podendo guardar uma recusa como se fosse evidência válida. A correção passou a interpretar status e motivos de falha e a verificar dentro da própria operação. Âncoras reais de infraestrutura pública de chaves não vêm instaladas: a organização precisa obtê-las pelo canal oficial e conferi-las fora de banda, e com o repositório de confiança vazio o modo de produção deve recusar o início em vez de fingir validação. Os testes usam PKI sintética, que demonstra comportamento do verificador sob casos controlados — não interoperabilidade comprovada com autoridade credenciada real. Quem afirma conformidade integral a partir de formato de log está vendendo a sigla.
 
 — Então a integridade do banco não é a mesma coisa que a verdade do que alguém escreveu?
 
@@ -52,7 +52,7 @@ Na partição (grupos isolados entre si; maioria confirma, minoria espera), a ma
 > “Quem luta com monstros deve acautelar-se para não se tornar também um monstro. E se olhares longamente para um abismo, o abismo também olha para dentro de ti.” — *Além do bem e do mal*
 > — Friedrich Nietzsche
 
-Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+Trechos reais do HeraclitusDB v4.1.0 — confira no repositório pelo nome da função, da estrutura ou do crate citado em cada trecho.
 
 ### A distância de produto, com recusa do não-finito
 
@@ -80,6 +80,7 @@ impl ProductMetric {
         let [w1, w2, w3] = self.sig.weights;
         (w1 * dh * dh + w2 * ds * ds + w3 * de * de).sqrt()
     }
+    // ... (trecho cortado: resto do impl omitido)
 ```
 
 ### Abrir um envelope é autenticar o contexto, não só decifrar

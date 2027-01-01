@@ -1,15 +1,15 @@
 # As geometrias e as linguagens — exemplos que dá para seguir com o dedo
 
 > “Tudo flui, nada permanece.”
-> — Heráclito
+> — Heráclito (paráfrase consagrada)
 
 “HNSW e Busca Vetorial no Azure AI Search”, “O Pecado Original dos Embeddings”, “Priming Semântico em EVA-Mind” e “GraphRAG com Amazon Bedrock” são os ensaios por trás das geometrias deste capítulo.
 
 
 ## A ideia em uma frase
 
-> “Pensar é esquecer diferenças, é generalizar, abstrair.”
-> — Jorge Luis Borges
+> “Todos os homens, por natureza, desejam saber.”
+> — Aristóteles, *Metafísica*, livro I, frase de abertura
 
 O HeraclitusDB não tem "um modelo de dados com índices". Tem **um log** (a
 história, append-only) e **várias geometrias derivadas** sobre ele — cada uma
@@ -43,7 +43,7 @@ módulo ligado na configuração, `NEIGHBORS` e companhia recusam dizendo por
 quê. Crate presente não é operador ligado.
 
 
-“BM25”, “Pinecone Vector Store — Hybrid Search” e “ACT-R” — três ensaios, três geometrias. Este capítulo mostra o que elas viraram quando entraram no mesmo banco.
+“BM25”, “Pinecone Vector Store — Hybrid Search” e “ACT-R (Adaptive Control of Thought-Rational)” — três ensaios, três geometrias. Este capítulo mostra o que elas viraram quando entraram no mesmo banco.
 
 ## O cenário único: contratos de um tribunal
 
@@ -113,8 +113,8 @@ numérica na consulta coage string numérica quando o outro lado é número (ver
 
 ## 1. Tabular / atributos — a pergunta de igualdade e de faixa
 
-> “O universo (que outros chamam a Biblioteca) compõe-se de um número indefinido, e talvez infinito, de galerias hexagonais.”
-> — Jorge Luis Borges
+> “Conhecimento é poder.”
+> — Francis Bacon (paráfrase consagrada)
 
 **Cenário.** A auditoria pergunta: "quais contratos da sede passam de um
 milhão?" Num banco relacional seria um `WHERE`; aqui é o mesmo gesto, mas sobre
@@ -155,8 +155,8 @@ linguagem: somar por fornecedor é trabalho da geometria colunar (§10).
 
 ## 2. Tempo — as duas datas (HISTORY / VALID AT / AS OF)
 
-> “O tempo se bifurca perpetuamente para inumeráveis futuros.”
-> — Jorge Luis Borges
+> “O tempo é uma criança brincando, movendo as peças de um jogo; o reinado é da criança.”
+> — Heráclito, fragmento DK 52
 
 **Cenário.** Em agosto o aditivo reajusta o contrato com efeito a partir de
 agosto; em setembro, uma retificação corrige o valor com efeito retroativo a
@@ -283,6 +283,9 @@ nunca é "o mais próximo" por acidente.
 bge-small via fastembed, fora do motor. O primeiro embedding fixa o layout do
 corpus; misturar modelos/dimensões é recusado na gravação. Similaridade é
 candidatura a leitura, não parentesco administrativo — a frase do capítulo 14, aqui com o exemplo na frente.
+
+> — Então o vizinho mais próximo é o primo? — perguntou EVA.
+> — É o primo que a geometria apontou. Parentesco quem prova é documento; distância só apresenta a família.
 
 
 ## 5. Grafo — duas perguntas diferentes com a mesma palavra
@@ -517,6 +520,9 @@ se explica linha a linha, e o candidato de consenso (forte nos três, topo em
 nenhum) é quem ela foi feita para revelar. Mesmos insumos + mesmos pesos +
 mesma versão = mesmo ranking, sempre.
 
+> — O consenso venceu sem ganhar de ninguém? — perguntou EVA.
+> — Democracia de testemunhas: ninguém gritou, todo mundo apontou. É o candidato que a fusão existe para não deixar passar.
+
 
 ## 10. Colunar / analítica — a pergunta de somar
 
@@ -578,7 +584,7 @@ MATCH (n:FactDerived) RETURN n ORDER BY n.lsn DESC LIMIT 5
 > “Não ajas como se fosses viver dez mil anos.”
 > — Marco Aurélio
 
-Geometria é a pergunta; linguagem é a boca que faz a pergunta. O HeraclitusDB tem uma linguagem própria, a GQL, e várias superfícies emprestadas — SQL para análise, HTTP e gRPC para integração, SDK para quem programa, MCP para agentes, Sigma para detecção. Cada superfície enxerga o mesmo log por uma janela diferente, e nenhuma janela é a casa inteira: quem consulta por SQL não prova inclusão; quem prova inclusão não agrega; quem agrega não decide. Os termos próprios seguem a mesma regra do livro inteiro: aparecem explicados onde são usados, porque termo sem explicação é senha de clube, e este banco foi feito para ser auditado por quem não estava na sala quando ele nasceu.
+Geometria é a pergunta; linguagem é a boca que faz a pergunta. O HeraclitusDB tem uma linguagem própria, a GQL — não existe HQL, por mais que o nome do banco convide ao batismo; quem procurar HQL na gramática vai encontrar só o convite recusado. Ao lado dela, várias superfícies emprestadas — SQL para análise, HTTP e gRPC para integração, SDK para quem programa, MCP para agentes, Sigma para detecção. Cada superfície enxerga o mesmo log por uma janela diferente, e nenhuma janela é a casa inteira: quem consulta por SQL não prova inclusão; quem prova inclusão não agrega; quem agrega não decide. Os termos próprios seguem a mesma regra do livro inteiro: aparecem explicados onde são usados, porque termo sem explicação é senha de clube, e este banco foi feito para ser auditado por quem não estava na sala quando ele nasceu.
 
 — Então é um banco poliglota — disse EVA.
 
