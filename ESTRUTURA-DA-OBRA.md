@@ -64,3 +64,10 @@ A divisão nas oito partes recupera a organização proposta pelo autor. A sequ�
 ## Alterações de títulos e alcance
 
 O capítulo sobre ordenação distingue posição no log, horário e causalidade, em vez de prometer uma ordem causal absoluta. O capítulo sobre testes descreve critérios e limites, sem prometer perda zero sob qualquer falha. O estudo AGU/STF é explicitamente simulado, pois as fontes consultadas não demonstraram implantação real. A integração com HSM e ICP-Brasil é examinada como mecanismo e requisito; não é apresentada como conformidade institucional automaticamente obtida.
+
+
+## Apêndice técnico
+
+[Arquitetura e catálogo dos crates do HeraclitusDB](apendice-tecnico-crates.md)
+
+O apêndice integra a composição após o laboratório. Não cria um novo capítulo numerado: documenta a organização do workspace, as responsabilidades iniciais dos crates e os limites de evidência da inspeção. A expansão crate por crate — com módulos, tipos, algoritmos, fluxos, testes e histórico — permanece como aprofundamento técnico editorial.
