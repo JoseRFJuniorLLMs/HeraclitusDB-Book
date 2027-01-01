@@ -119,6 +119,34 @@ Um painel útil reúne progresso de leitura, persistência, entrega e projeção
 
 Gotardo percorre a cadeia inteira: retificação identificada na origem, persistida na borda, confirmada no servidor e interpretada na projeção apropriada. Cada condição pode ter acontecido num instante diferente. O painel de operação precisa explicar esses intervalos, inclusive quando uma fonte naturalmente silenciosa não deveria gerar alerta. Fred motinha fecha o terminal com o procedimento documentado. Agora a equipe sabe quais sinais observar quando ele não estiver presente para contar como a demonstração funcionou.
 
+## Carontes: fila durável entre a origem e o servidor
+
+Na versão v4.1.0, a integração com PostgreSQL ganhou uma fronteira própria: `heraclitus-carontes`. Esmyke abre o manifesto e encontra dois executáveis que partilham o mesmo ponto de entrada: `heraclitus-carontes` e `heraclitus-intake`, este último mantido para compatibilidade com instalações existentes. A dependência do protocolo PostgreSQL fica neste processo. O servidor HeraclitusDB continua a receber eventos pelo seu cliente e protocolo; não precisa incorporar o driver PostgreSQL.
+
+Carontes oferece dois modos principais. O modo HTTP expõe `POST /v1/events`, `GET /healthz` e `GET /status`. A requisição é validada, recebe uma chave de idempotência quando não traz uma e é gravada numa fila JSONL em disco. A resposta HTTP `202 Accepted` significa que a fila aceitou e persistiu o pedido; **não significa que o HeraclitusDB já confirmou a gravação**. Essa diferença é essencial para que o operador não confunda recepção com entrega.
+
+A fila conserva arquivos numerados, cursor de arquivo e byte, limite de tamanho e sincronização em disco. O código indica que uma linha só conta depois do `fsync`; na recuperação, uma cauda incompleta pode ser truncada porque não corresponde a uma requisição cuja aceitação tenha sido concluída. A fila também aplica limite de capacidade: quando está cheia, o serviço responde com indisponibilidade em vez de fingir que recebeu o evento. O status expõe pendências e rejeições para acompanhamento operacional.
+
+O segundo modo liga-se ao PostgreSQL. O comando de preparação gera SQL para criar o esquema `heraclitus`, a tabela `heraclitus.outbox` e a função `heraclitus.capture()`. Triggers de INSERT, UPDATE e DELETE escrevem na outbox dentro da mesma transação que alterou a tabela de origem. Se a transação for revertida, a captura também é revertida. O evento contém relação, operação, chave e imagens anterior e posterior em JSONB, conforme a operação.
+
+O processo Carontes lê as linhas pendentes, agrupa-as por transação e envia os eventos pelo cliente HeraclitusDB. A ordenação é feita pela última linha de cada transação observada na janela, evitando tratar um identificador crescente como se fosse, isoladamente, um marcador global de confirmação. Transações grandes podem ser divididas em partes. Depois que o servidor confirma, Carontes remove as linhas correspondentes; se houver uma rejeição permanente, registra o motivo na outbox para intervenção e nova tentativa após correção.
+
+— E se o processo cair depois de o servidor gravar, mas antes de a origem confirmar? — pergunta Gotardo.
+
+A resposta não é “isso nunca acontece”. O contrato é repetir com a mesma identidade idempotente e só confirmar a origem depois da aceitação do destino. A entrega pode ser tentada mais de uma vez; o desenho precisa impedir que uma repetição crie outro efeito lógico. A idempotência depende de a origem conservar a chave apropriada. Se a integração gerar uma chave nova para cada tentativa, destrói a proteção que deveria oferecer.
+
+Carontes também pode pseudonimizar `agent_id` com HMAC-SHA256 quando recebe o segredo configurado. Isso reduz a exposição direta do identificador no fluxo, mas não equivale a anonimização irreversível: quem controla o segredo pode reproduzir a transformação. O segredo, sua rotação, o backup e a associação ao titular continuam sendo responsabilidades operacionais. A ligação PostgreSQL admite configuração TLS e CA; credenciais e permissões devem ser limitadas à tabela outbox e às operações necessárias.
+
+Há limites que o nome “ponte PostgreSQL” não deve esconder. A captura é feita por triggers e transactional outbox, **não por leitura direta do WAL e não por replicação lógica nativa**. A integração não promete migração automática de esquema nem conversão universal de tipos. O administrador escolhe tabelas e colunas de chave ao gerar o SQL; precisa avaliar volume, retenção, privilégios, crescimento da outbox, transações extensas e recuperação de rejeições. Também precisa decidir como restaurar backup sem reenviar inadvertidamente fatos já entregues.
+
+### O que os testes existentes cobrem — e o que ainda falta executar
+
+O arquivo `crates/heraclitus-carontes/tests/entrada.rs` contém testes de integração para a fila HTTP quando a base está parada e o processo é interrompido, para a exigência de token fora de loopback, para a captura PostgreSQL quando o ambiente oferece esse serviço e para a ordem de versões que chegam em transações distintas. A presença desses casos no repositório demonstra intenção e cobertura escrita; não demonstra que foram executados com sucesso nesta revisão do livro.
+
+A matriz de validação deve registrar separadamente: compilação dos dois binários; testes unitários e de integração; cenário com PostgreSQL real; falha e reinício da base; interrupção abrupta de Carontes; disco cheio; rejeição permanente; rotação de credenciais; e restauração de backup. Até haver logs de execução vinculados ao commit e ao ambiente, a formulação correta é “testes identificados no código”, não “testes aprovados”.
+
+A figura mental para o operador tem quatro recibos: alteração confirmada no PostgreSQL, linha criada na outbox, evento confirmado no HeraclitusDB e projeção atualizada para consulta. Cada recibo responde a uma pergunta diferente. Se a tela ainda não mudou, a investigação deve localizar a fronteira que parou, não reiniciar indiscriminadamente todos os processos.
+
 ## Fontes e limites da implementação
 
 Foram consultados localmente `D:/DEV/Heraclitus-Forge/rust/src/bin/ingest.rs`, `windows/forge-ingest-service.ps1`, `README.md` e `INTEGRATION_CONTRACT.md`. Não foi fixado hash Git do Forge. O exemplo Windows se apoia no script existente. Um procedimento systemd deve ser verificado separadamente no ambiente Linux, sem assumir que toda instrução mencionada em propostas está implantada. Não foram instalados serviços nem realizados testes de rotação nesta revisão editorial.
