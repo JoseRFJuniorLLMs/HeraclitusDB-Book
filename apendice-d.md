@@ -3,14 +3,7 @@
 
 
 
-**Base conferida:** HeraclitusDB v4.1.0 — branch `v4/linux-only` head `983eba5` (tag `v4.1.0`), mergeada na `main` em `1d03d62`; PR #52 foi o veículo dos índices em disco e das correções da auditoria. Mesmo conteúdo nas duas referências, mais o commit de merge.
-(`Cargo.toml` raiz: Rust 2021, licença GPL-2.0-only, `overflow-checks = true` no
-release). Método: leitura de texto apenas — manifesto raiz, `Cargo.toml` de cada
-membro, `src/lib.rs`/`src/main.rs` e módulos principais, contagem de
-`#[test]`/`#[tokio::test]` e de arquivos `tests/`. **Nada foi compilado nem
-executado nesta revisão**; contagem de testes é contagem de código de teste
-existente, não prova de suíte verde. Linhas de código (LOC) contam só `src/`
-(inclui testes embutidos), sem `tests/` nem `benches/`.
+HeraclitusDB v4.1.0, `main` em `1d03d62`.
 
 O manifesto declara **41 membros** e exclui explicitamente `sdk/python-embedded`
 (binding PyO3, compila sozinho via maturin) e `fuzz`. Nem todo membro é biblioteca
@@ -688,54 +681,3 @@ merge = união, CountMin não subestima), 1 `#[ignore]`. **Limites honestos:** i
 `hume-ir`: presença no workspace ≠ integração; foram apagados numa limpeza e
 restaurados no mesmo dia quando a SPEC apareceu — "sem dependentes" e "morto" não
 são a mesma coisa, mas também não são "em uso".
-
-
-## Correções em relação ao apêndice anterior
-
-O apêndice antigo misturava uma primeira leitura da linha v3.0.6 (38 membros,
-crates "a confirmar") com um dossiê v4.1.0 acrescentado depois. Contra o código
-atual, as correções materiais são:
-
-1. **Versão e contagem:** workspace é 4.1.0 (não 3.0.6) e tem **41 membros**;
-   a parte antiga subcontava e tratava vários crates como não examinados.
-2. **`heraclitus-index-graph` não tem mais índice de propriedades** — removido na
-   issue #49 por duplicar o `index-attr` e custar memória na carga de 20M. O texto
-   antigo ainda o descrevia com "índice de atributos com bitmaps".
-3. **Estado no servidor default agora é explícito:** `default = []`; search, SOC,
-   agentes, replicação, analytics, tier e distill são features, e a lista `modules`
-   da configuração ainda precisa ligá-los. O dossiê antigo dizia parte disso, mas
-   sem separar os 14 ativos dos 16 opcionais nem notar que a feature `graph` é
-   vazia (grafo é obrigatório) e que o comentário "agente é produto default" não
-   corresponde ao `default` real.
-4. **`heraclitus-btree` tem papel e limite concretos:** persistência de páginas de
-   views, consumido por `log` e `server`, sem retenção de gerações históricas —
-   antes era "papel a confirmar".
-5. **`heraclitus-retrieval`:** feature `rerank-onnx` é nome sem dependência ONNX;
-   confirmado no manifesto, não é runtime neural.
-6. **`heraclitus-ingestor` tem zero testes** e não usa chave estável de
-   idempotência — o antigo não registrava nenhum dos dois.
-7. **`heraclitus-cli` carrega 2 testes `#[ignore]` "provado-pendente"** de defeitos
-   de backup conhecidos (auditoria 2027-01-01 #10).
-8. **`heraclitus-qualifier` depende de `client` e `agent`** (o antigo não listava
-   dependências internas dele); `heraclitus-proof` e `heraclitus-auditor`, ausentes
-   da primeira parte, estão documentados com função e limites.
-9. **Contagens reais de LOC e testes por membro** substituem impressões: 2.505
-   testes contados no total, com os extremos nomeados (log 406; ingestor 0;
-   distill 5; sim 2).
-10. **Incompatibilidades e recusas explícitas registradas:** replicação+cifra
-    recusadas na configuração; demote legado sem suporte a `storage_format=v6`;
-    provedor de assinatura do compliance fora do crate aberto; HDBSCAN e checkpoint
-    RocksDB como planejados, não implementados.
-
-## Lacunas desta revisão
-
-- Nenhum teste foi executado e nenhum build por feature foi feito (leitura de
-  texto apenas, por instrução): "testes contados" não é "suíte verde", e combinações
-  de features podem ter quebras que só a compilação revela.
-- Módulos internos de crates grandes (`core`, `compliance`, `sentinel`, `agent`,
-  `server`) foram mapeados pela superfície pública e cabeçalhos, não linha a linha;
-  consumidores de submódulos específicos (ex.: `decision`/`adaptive` do grafo,
-  partes do `core`) não foram provados um a um.
-- Benchmarks foram inventariados por nome, sem resultados nem metodologia —
-  nenhum número de desempenho deste apêndice deve ser citado como medição.
-- `sdk/python-embedded` e `fuzz` estão fora do workspace e fora deste apêndice.
