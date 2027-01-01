@@ -4,7 +4,7 @@ Manuscrito em 31 capítulos e um laboratório complementar, com um apêndice té
 
 ## Livro completo
 
-As edições locais PDF e EPUB ainda correspondem à composição anterior e não incluem o novo apêndice técnico. A próxima edição deverá regenerar PDF e EPUB com o apêndice incorporado, atualizar diagramas e passar novamente pela validação editorial. A revisão narrativa de 26 out. 2026 está nos capítulos Markdown e nessas edições locais. O manuscrito é uma edição de trabalho e não representa aprovação ou composição oficial da editora.
+As edições PDF e EPUB estão sendo regeneradas pela automação GitHub Actions a partir da composição atual, incluindo o apêndice técnico e as alterações narrativas de Carontes. A automação registra os hashes em `SHA256SUMS.txt`; a validação editorial e a inspeção final dos artefatos devem ser conferidas após a execução. A revisão narrativa de 26 out. 2026 está nos capítulos Markdown e nessas edições locais. O manuscrito é uma edição de trabalho e não representa aprovação ou composição oficial da editora.
 
 A [release v1.1.0](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/tag/v1.1.0) é a publicação anterior e antecede esta revisão narrativa local. Os arquivos Word da release v1.0.0 também pertencem à versão anterior.
 
