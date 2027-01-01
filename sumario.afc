@@ -1,6 +1,7 @@
 <div class="toc">
 <h1>Sumário</h1>
 <ul>
+<li>O mapa do sistema</li>
 <li>O problema antes do nome</li>
 <li>O rio não é uma tabela</li>
 <li>De C para Rust: a mudança que mudou o método</li>
@@ -28,17 +29,20 @@
 <li>O agente precisa provar o que fez</li>
 <li>Confiança institucional, um caso simulado e a qualificação</li>
 <li>Memorial dos ensaios — artigos que viraram código</li>
+<li>As geometrias e as linguagens — exemplos que dá para seguir com o dedo</li>
 <li>Epílogo — O homem, a máquina e o rio</li>
 <li>Apêndice A — Linha do tempo técnica documentada</li>
 <li>Apêndice B — Projetos e seus papéis</li>
 <li>Apêndice C — Fontes primárias</li>
 <li>Apêndice D — Os 41 membros do workspace v4.1.0</li>
+<li>Apêndice E — Glossário</li>
 </ul>
 </div>
 <div class="infoSection">
 <h1 class="infoSection-titulo">Sumário</h1>
 <div class="infoSection-texto">
 <ul>
+<li>O mapa do sistema</li>
 <li>O problema antes do nome</li>
 <li>O rio não é uma tabela</li>
 <li>De C para Rust: a mudança que mudou o método</li>
@@ -66,11 +70,13 @@
 <li>O agente precisa provar o que fez</li>
 <li>Confiança institucional, um caso simulado e a qualificação</li>
 <li>Memorial dos ensaios — artigos que viraram código</li>
+<li>As geometrias e as linguagens — exemplos que dá para seguir com o dedo</li>
 <li>Epílogo — O homem, a máquina e o rio</li>
 <li>Apêndice A — Linha do tempo técnica documentada</li>
 <li>Apêndice B — Projetos e seus papéis</li>
 <li>Apêndice C — Fontes primárias</li>
 <li>Apêndice D — Os 41 membros do workspace v4.1.0</li>
+<li>Apêndice E — Glossário</li>
 </ul>
 </div>
 </div>

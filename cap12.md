@@ -1,9 +1,57 @@
 # Quarenta e um membros, uma única fonte de verdade
 
+> “Ouvindo não a mim, mas ao Logos, é sábio concordar que todas as coisas são um.”
+> — Heráclito, fragmento DK 50
+
+
 *Parte V — A Arquitetura V4: O Rio Ganha Uma Cidade*
 
 
 A versão 4 não é simplesmente a versão 3 com mais módulos. Na referência desta edição — versão **4.1.0**, `main` no commit `1d03d62` (merge da linha `v4/linux-only`, head `983eba5` com a tag `v4.1.0`; PR #52 foi o veículo dos índices em disco e da auditoria) — o workspace declara 41 membros. O número importa menos que a divisão de responsabilidades: o log guarda a história; as views e índices organizam leituras; os serviços expõem contratos; as ferramentas qualificam e transportam dados.
+
+> — Quarenta e um membros — disse EVA. — Isso é um banco ou uma assembleia?
+> — É uma assembleia com uma única ata. E a ata manda.
+
+![As peças e como se encaixam](imagens/arq-componentes.png)
+
+## Termos deste capítulo, sem sair do livro
+
+> **analytics (SQL analítico)** — Análise sobre o histórico inteiro, com SQL somente leitura e orçamento de memória declarado.
+
+> **tier / tiering (tier frio)** — Segmentos selados no depósito barato, com recibo e caminho de volta.
+
+> **zero-copy / zero-allocation** — Evitar cópia ou alocação numa fronteira nomeada; sem nomear, é slogan.
+
+> **payload** — Conteúdo útil, fora os cabeçalhos; pode ser hostil e continua sendo dado, não ordem.
+
+> **memtable** — Cauda recente em memória para ler a própria escrita antes da materialização.
+
+> **manifold / geometria de produto** — Espaços com forma própria para medir distâncias; a forma é premissa, não descoberta automática.
+
+> **grafo causal** — Ligações de dependência declarada para explicar e prever impacto, com limites declarados.
+
+> **BM25** — Pontuação de relevância textual por frequência, raridade do termo e tamanho do documento.
+
+> **SDK** — Biblioteca cliente oficial para usar o serviço pelo contrato.
+
+> **gateway de agentes** — Porteiro de política entre agente e ferramentas; shadow observa, enforce bloqueia.
+
+> **event-sourced (orientado a eventos)** — Estado reconstruído dos eventos, não sobrescrito numa linha atual.
+
+> **lakehouse** — Arquivos colunares com organização de tabela; destino de exportação, não fonte canônica.
+
+> **SQL** — Linguagem de consulta; no livro, somente leitura sobre o histórico materializado.
+
+> **ETL** — Extrair, transformar e carregar dados entre sistemas.
+
+> **HUME** — Infraestrutura colunar do workspace; parte em uso, parte sem consumidor no snapshot.
+
+> **NUMA** — Memória com custo conforme a distância do processador; plataforma faz parte da medição.
+
+
+![A arquitetura inteira num desenho só](imagens/arq-mestre.png)
+
+Antes do inventário, o mapa. Pense no HeraclitusDB como uma cidade pequena com repartições: a **portaria** (Carontes, API, SDK) recebe quem chega; o **cartório** (log HRKL) registra tudo em livro que não aceita borracha; a **biblioteca de fichas** (views e índices) organiza para achar rápido; o **fiscal de fora** (auditor) confere sem pedir licença; o **arquivo morto organizado** (tier/Parquet) guarda cópia para estudo; e as **filiais** (Raft) mantêm o mesmo livro em três prédios. Cada repartição tem um trabalho só — quando uma falha, sabe-se exatamente quem chamou quem.
 
 — Quarenta e um componentes? — perguntou EVA.
 
@@ -28,3 +76,61 @@ A plataforma merece uma frase própria, porque é contrato, não detalhe: a linh
 — Quarenta e um membros é muita cidade para um rio só — disse EVA.
 
 — É. Por isso cada bairro precisa dizer se está aceso, apagado atrás de feature, ou apenas desenhado no mapa. Presença no workspace não é participação no caminho de escrita.
+
+> — E quem discorda da fonte de verdade? — perguntou EVA.
+> — Reconstrói a partir dela e mostra o erro. Discordar sem replay é só opinião com dependências.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### `default = []`: presença no workspace não é participação
+
+
+
+
+ O manifesto do servidor diz em voz alta o que o capítulo argumenta: a edição de núcleo, o default, não leva módulos opcionais — grava, consulta, prova e responde a WHY e AS OF. Busca, grafo, SOC, agente e replicação entram pela edição `full` e só ligam pela configuração; o que arrasta muito peso pede-se à parte. Quarenta e um membros declarados não são quarenta e um componentes ligados no caminho de escrita.
+
+```toml
+[features]
+# A edição de núcleo, o default, não leva módulos opcionais: grava, consulta,
+# prova, responde a WHY e AS OF. `full` é a edição completa: leva o código dos
+# módulos, que a lista `modules` da configuração (vazia por omissão) liga, e a
+# replicação entre servidores, que `[replication]` liga. O que arrasta muito
+# peso (analytics, tier, distill, gpu) pede-se à parte.
+default = []
+full = ["search", "graph", "soc", "agent", "replication"]
+# RECALL, NEAREST, FUSE: texto, vetores e ativação.
+search = [
+    "dep:heraclitus-memtable",
+    "dep:heraclitus-index-vector",
+    "dep:heraclitus-index-text",
+    "dep:heraclitus-activation",
+    "dep:heraclitus-retrieval",
+]
+```
+
+
+### O `Episode`: a linguagem comum do centro
+
+
+
+
+ «A unidade de verdade» é uma struct, não uma metáfora: identificador, relógio lógico híbrido, agente, sessão, tipo, conteúdo, vetor opcional, atributos e pais causais. Os episódios são acrescentados ao log e nunca mutados; tudo o resto da cidade — índices, views, grafo, busca — é projeção derivada desta unidade. É por isso que a verdade está no log e não nos índices: os índices podem ser reconstruídos a partir daqui.
+
+```rust
+/// The unit of truth. Episodes are appended to the log and never mutated.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Episode {
+    pub id: EventId,
+    pub ts_hlc: u64,
+    pub agent_id: String,
+    pub session_id: String,
+    pub kind: EventKind,
+    #[serde(with = "serde_bytes_vec")]
+    pub content: Vec<u8>,
+    pub embedding: Option<ProductPoint>,
+    pub attrs: BTreeMap<String, String>,
+    /// Causal parents (explicit provenance edges between episodes).
+    pub parents: Vec<EventId>,
+```

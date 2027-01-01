@@ -1,11 +1,95 @@
 # O problema antes do nome
 
+> “Embora o Logos seja comum, a maioria vive como se tivesse um entendimento particular.”
+> — Heráclito, fragmento DK 2
+
+
 *Parte I — Portugal: A Pergunta*
 
 
 Em Portugal, comecei a organizar a ideia que viria a se tornar HeraclitusDB. O problema não era simplesmente guardar dados. Bancos tradicionais são excelentes em muitas tarefas, mas uma aplicação que precisa explicar uma decisão histórica enfrenta outra exigência: preservar os acontecimentos, reconstruir estados derivados e tornar verificável a sequência que levou ao resultado.
 
+> — Então o banco guarda o passado — disse EVA.
+> — Guarda o registro. O passado, quem tinha era a gente, e olha o estado em que ele chegou.
+
 Uma linha atualizada responde: “qual é o valor agora?”. Um histórico de eventos pode responder: “quais mudanças foram registradas para chegarmos aqui?”. A segunda pergunta é mais cara, mas em auditoria, investigação e sistemas de agentes pode ser decisiva.
+
+## Termos deste capítulo, sem sair do livro
+
+> **EVA / EVA-Mind** — IA interlocutora do autor; questiona e propõe, sem substituir prova nem responsabilidade.
+
+> **canônico / fonte canônica** — A referência oficial de reconstrução; ser canônico não é ser verdadeiro no mundo.
+
+> **projeção** — Leitura derivada e reconstruível a partir do log; não substitui a história.
+
+> **log** — Sequência ordenada de entradas; no livro, a fonte canônica da história.
+
+> **índice** — Atalho derivado de leitura; ausência no índice não prova ausência no log.
+
+> **view** — Projeção mantida e reconstruível, com marcador de progresso visível.
+
+> **estado** — Como algo está num recorte; foto do presente, não o caminho até ele.
+
+> **retificação** — Correção como novo registro citado e justificado; o original permanece.
+
+> **integridade do registro** — Não alterado segundo a verificação; integridade não é verdade do conteúdo.
+
+> **comando × evento** — Comando pede e pode ser recusado; evento registra o que foi admitido.
+
+> **autorização** — Permissão para aquela ação, com aqueles argumentos; aprovação genérica não cobre troca de conteúdo.
+
+> **Episode (episódio)** — Unidade do log com identidade, tempo, conteúdo, pais e validade; o resto deriva dela.
+
+> **HLC (relógio lógico híbrido)** — Tempo físico mais contador lógico num inteiro; ordena sem confiar só no relógio de parede.
+
+> **agente (de IA)** — Programa que propõe/executa ações com ferramentas; a declaração dele não é evidência do efeito.
+
+> **embedding** — Vetor que representa conteúdo para busca por proximidade; vizinhança não é parentesco nem prova.
+
+> **pais (dependências declaradas)** — Antecedentes declarados de um episódio; vazio também precisa de interpretação.
+
+> **validade (valid_from / valid_to)** — Quando o fato vale no mundo, distinto de quando foi registrado.
+
+> **esquema (schema) e sua versão** — Contrato de campos e unidades, versionado; ausência antiga não vira confirmação.
+
+> **buffer / cache do sistema operacional** — Memória temporária antes do disco; escrever nela não é ter gravado em definitivo.
+
+> **cache** — Cópia para reutilizar depressa; sem invalidação correta, acelera o erro.
+
+> **idempotência** — Repetir com a mesma identidade não duplica o efeito.
+
+> **transação** — Unidade indivisível de alterações, com garantias declaradas.
+
+> **atomicidade** — Tudo ou nada: o conjunto de alterações entra inteiro ou não entra.
+
+> **consistência (transacional)** — Preservar as regras declaradas; regra não escrita não é conferida.
+
+> **isolamento (transacional)** — Concorrentes não enxergam o trabalho inacabado um do outro além do declarado.
+
+> **durabilidade** — O que sobrevive a qual falha, na configuração declarada.
+
+> **ACID** — As quatro garantias de uma transação (atomicidade, consistência, isolamento, durabilidade) — sempre dentro de um contrato declarado.
+
+> **MVCC** — Versões internas para concorrência; não é histórico de auditoria.
+
+> **retenção** — Prazo e finalidade de guarda; nem esquecer cedo, nem reter sem limite.
+
+> **WAL** — Log físico de recuperação; não é histórico administrativo nem é lido pelo Carontes.
+
+> **política (de autorização)** — Regras versionadas de permitir/negar/exigir humano; persuasão não altera política.
+
+> **Carontes** — Ponte de ingestão com fila persistente e outbox; transporta eventos, não decide o significado deles.
+
+> **outbox transacional** — Intenção de publicação gravada na mesma transação da origem; remoção só após confirmação.
+
+> **trigger (gatilho)** — Ação automática do banco na alteração; gera a outbox na mesma transação.
+
+> **invariante** — Regra que tem de valer sempre; é o que o teste tenta quebrar.
+
+> **deduplicação** — Repetição reconhecida pela identidade não gera segundo efeito.
+
+> **crypto-shredding** — Destruir a chave para tornar o conteúdo ilegível, preservando o registro e suas provas.
+
 
 — Você quer um banco de dados ou uma máquina do tempo? — perguntou EVA.
 
@@ -34,3 +118,6 @@ O ponto onde arquiteturas com dois sistemas costumam falhar não é nenhum dos d
 A comparação honesta termina numa tabela de responsabilidades — alteração indivisível pede transação e invariantes; estado anterior explicável pede histórico com contexto; repetição segura pede identidade e deduplicação; consulta rápida pede projeção e índices; integridade verificável pede identidade canônica e referência confiável — e numa folha de custos: tempo de reconstrução, espaço por episódio, conteúdo sensível, comportamento da fila quando a captura falha. O HeraclitusDB entra ao lado dos sistemas existentes, sem substituir nenhum. Quem promete substituir tudo deve mais explicações, não menos.
 
 Por fim, a lição que volta em todo o livro: não basta registrar o que escrevemos; é preciso registrar o que lemos antes de decidir. Uma projeção atrasada pode fazer um agente recomendar com a beneficiária antiga e, depois de alcançar o log, a tela passa a contar a conversa como se sempre tivesse estado em dia. Nenhum byte foi adulterado e, mesmo assim, a conclusão histórica está errada. Fronteira de leitura e identificadores das entradas consumidas fazem parte da evidência da decisão. Preservar também tem custo — espaço, dados sensíveis, interpretação futura — e a arquitetura precisaria de uma exceção desenhada para apagar conteúdo sem apagar o registro. Ela viria com o crypto-shredding: destrói-se a chave, não a história. Mas isso é assunto da Parte V. Em Portugal, o que existia era a pergunta, e a pergunta já era exigente o bastante.
+
+> — Quatro verbos para uma gravação — disse EVA.
+> — Um só bastava, até o dia em que ele faltou no plantão.

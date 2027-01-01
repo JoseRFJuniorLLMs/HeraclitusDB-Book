@@ -1,7 +1,45 @@
 # As views: lembrar sem tomar o lugar da história
 
+> “Só o que não cessa de causar dor permanece na memória.”
+> — Friedrich Nietzsche, *Genealogia da Moral* (1887), segunda dissertação, § 3
+
+
 
 O log sozinho não responde com eficiência a todas as perguntas. Por isso a v4 organiza projeções derivadas. `heraclitus-views` define o contrato de view, replay determinístico, watermark e checkpoint. Um checkpoint acelera o arranque; não se torna a fonte de verdade. Se ele faltar, a view pode ser reconstruída por replay.
+
+> — O checkpoint lembra de tudo — disse EVA.
+> — Lembra do resultado. Se perguntarem como chegou lá, ele aponta para o log e sai de fininho.
+
+![Views](imagens/arq-views.png)
+
+## Termos deste capítulo, sem sair do livro
+
+> **reducer** — Estado mais entrada produz próximo estado, evento a evento.
+
+> **determinismo** — Mesmas entradas e condições declaradas, mesmo resultado.
+
+> **materialização** — Resultado derivado guardado para consulta, com vínculo à entrada e à regra.
+
+> **snapshot** — Estado fotografado num corte; íntegro pode estar velho.
+
+> **fan-out** — Consulta espalhada pelas partes, juntando as respostas.
+
+> **adjacência (grafo)** — Quem está ligado a quem num grafo; no livro, as ligações causais derivadas dos pais declarados.
+
+> **índice textual / postings** — Da palavra para os documentos: listas de ocorrências pontuadas por BM25.
+
+> **bitmap** — Mapa de bits para filtrar candidatos rapidamente antes do cálculo caro.
+
+> **ACT-R (ativação)** — Ordenação da memória pelo uso recente/frequente, inspirada na teoria cognitiva ACT-R; acessibilidade não é correção.
+
+> **fusão por posição recíproca (RRF)** — Fundir listas pela colocação (1/(60+posição)), não somando pontuações incompatíveis.
+
+> **cross-encoder / re-ranking** — Reordenar candidatos com leitura conjunta de pergunta e documento; critério novo, versão nova.
+
+> **causalidade / pais** — Dependências declaradas entre episódios; proximidade no tempo não é causa.
+
+
+**O que é uma view?** Uma fotografia revelada a partir do negativo. O log é o negativo: guarda tudo, mas não é prático de consultar. A view é a foto: o estado atual organizado para responder rápido — quem é quem (atributos), busca por texto, ligações de grafo. **A regra de ouro**: foto rasgada se revela de novo; negativo, nunca se joga fora. Se uma view corromper, apaga-se e reconstrói-se relendo o log (o replay). É por isso que views podem ser rápidas e até errar temporariamente, mas o log não pode.
 
 Guardar acontecimentos não elimina a regra que calcula o efeito deles. Uma projeção é uma interpretação aplicada a uma sequência: começa vazia, lê o protocolo, aplica a retificação, registra a aprovação com a sua referência, acrescenta a decisão e as suas entradas. Mudar a interpretação muda a resposta sem mudar os eventos — por isso o resultado importante carrega o recorte dos dados e a versão da regra. **Replay** é reaplicar eventos para reconstruir; **reducer** é a função estado mais entrada produzindo o próximo estado; **determinismo** é mesmas entradas e condições declaradas produzirem o mesmo resultado. Consultar um serviço externo mutável durante a redução introduz uma dependência que precisa ser registrada ou eliminada: a internet não acorda com a mesma resposta seis meses depois. E reexecutar um modelo de linguagem sobre entradas antigas não garante repetir a saída; preservar a saída registrada é o que explica o que aconteceu. Não se transfere a garantia de uma camada para outra.
 
@@ -38,3 +76,67 @@ E os cortes temporais atravessam tudo isso. Depende de qual ontem: a retificaç�
 — Então lembrar é um trabalho, não um dom — disse EVA.
 
 — É um trabalho derivado, com watermark, corte e custo. A história é o que fica quando o trabalho é refeito.
+
+> — Lembrar sem tomar o lugar — disse EVA.
+> — É a definição de view e, desconfio, de boa companhia.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### O contrato `View`: determinismo, watermark, checkpoint, restore
+
+
+
+
+ O trait inteiro é a tese do capítulo em assinatura: aplicar um evento tem de ser determinístico em (LSN, evento); cada view declara o seu watermark, o maior LSN aplicado; checkpoint é opcional e restore devolve se o estado derivado foi mesmo restaurado. Sem esse par, confiar no watermark persistido esvaziaria a view no restart — o registry força replay desde 0 quando o restore não acontece. Lembrar, aqui, é um trabalho com corte declarado.
+
+```rust
+pub trait View: Send + Sync {
+    fn name(&self) -> &str;
+    /// Apply one event. MUST be deterministic in (lsn, event).
+    fn apply(&mut self, lsn: Lsn, event: &Episode);
+    /// Highest LSN applied.
+    fn watermark(&self) -> Lsn;
+    /// Persist derived state (optional; views may be RAM-only).
+    fn checkpoint(&self, _dir: &Path) -> Result<(), HeraclitusError> {
+        Ok(())
+    }
+    /// Restaura o estado derivado persistido por [`checkpoint`](View::checkpoint).
+    /// Devolve `true` se restaurou (o watermark persistido passa a ser válido) ou
+    /// `false` (default) se a view nasce vazia — nesse caso o registry FORÇA o
+    /// replay desde 0 para não perder `(0, watermark]`. Sem este par
+    /// checkpoint+restore, confiar no watermark persistido esvazia a view no restart.
+    fn restore(&mut self, _dir: &Path) -> Result<bool, HeraclitusError> {
+        Ok(false)
+    }
+```
+
+
+### Watermark ilegível custa um rebuild, não o arranque
+
+
+
+
+ As watermarks são estado derivado — dizem só até onde as views já foram materializadas — e perdê-las custa um rebuild, lento mas correto. O defeito que o comentário registra era a assimetria: ficheiro ausente arrancava, checkpoint corrompido degradava, mas um JSON malformado propagava o erro e o servidor não abria, exigindo apagar à mão um ficheiro reconstruível. A correção trata os três casos como o mesmo caso: derivado ilegível reconstrói.
+
+```rust
+        // Um `watermarks.json` ilegível NÃO pode matar o arranque. As
+        // watermarks são estado derivado — dizem só até onde as views já foram
+        // materializadas — e perdê-las custa um rebuild, que é lento mas
+        // correcto. A assimetria era o defeito: o ficheiro ausente dava mapa
+        // vazio e arrancava, um checkpoint corrompido degradava para rebuild,
+        // mas um JSON malformado propagava o erro e o servidor não abria de
+        // todo, exigindo intervenção manual para apagar um ficheiro
+        // reconstruível.
+        let watermarks = match std::fs::read_to_string(&wm_path) {
+            Ok(raw) => match serde_json::from_str(&raw) {
+                Ok(mapa) => mapa,
+                Err(error) => {
+                    tracing::warn!(
+                        error = %error,
+                        path = %wm_path.display(),
+                        "watermarks.json ilegível; as views vão ser reconstruídas do LSN 0"
+                    );
+                    HashMap::new()
+```

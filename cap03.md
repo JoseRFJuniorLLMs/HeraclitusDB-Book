@@ -1,9 +1,29 @@
 # De C para Rust: a mudança que mudou o método
 
+> “O texto de Cervantes e o de Menard são verbalmente idênticos, mas o segundo é quase infinitamente mais rico.”
+> — Jorge Luis Borges, “Pierre Menard, autor do Quixote”, em *Ficções* (1944)
+
+
 
 A passagem de C para Rust foi uma decisão de engenharia, não uma troca de moda. C permite controle direto e exige disciplina rigorosa com memória, ponteiros, concorrência e ciclo de vida. Rust oferece ownership, borrowing, lifetimes e verificações em compilação que tornam certas classes de erro mais difíceis de introduzir.
 
+> — O compilador recusou de novo — disse EVA.
+> — Ele não recusa por implicância. Recusa porque eu tentei emprestar a mesma memória a dois donos e chamar isso de arquitetura.
+
 — Rust vai eliminar os bugs? — perguntou EVA.
+
+## Termos deste capítulo, sem sair do livro
+
+> **ownership (posse, Rust)** — Cada valor tem um dono, com posse e empréstimos verificados pelo compilador.
+
+> **borrowing (empréstimo, Rust)** — Usar um valor emprestado, sem virar dono, sob regras verificadas pelo compilador.
+
+> **workspace** — Conjunto declarado de crates; presença não é participação no servidor.
+
+> **crate** — Módulo Rust com fronteira de responsabilidade declarada.
+
+> **feature (flag de compilação)** — Interruptor que liga a capacidade no binário; existir no código não é estar ativo.
+
 
 — Não. Vai me obrigar a expressar melhor algumas regras e vai reduzir certas possibilidades de erro. Ainda posso desenhar uma arquitetura ruim.
 
@@ -20,3 +40,6 @@ Há uma consequência menos visível dessa escolha que só apareceria anos depoi
 — Então a linguagem é parte da prova? — perguntou EVA.
 
 — Não. É parte do método. Prova continua sendo teste, medição e reprodução. Rust só torna mais difícil mentir para mim mesmo sobre memória e concorrência. O resto continua sendo meu trabalho.
+
+> — Rust eliminou os bugs? — perguntou EVA.
+> — Eliminou uma família inteira deles e me apresentou, com nome e sobrenome, os que sobraram.

@@ -1,7 +1,33 @@
 # A engenharia não termina no manifesto
 
+> “A invencibilidade depende de nós; a vulnerabilidade do inimigo, dele.”
+> — Sun Tzu, *A Arte da Guerra*, capítulo 4 (“Disposições táticas”)
+
+
 
 O workspace também contém `heraclitus-sentinel`, um plano derivado de segurança atrás da feature `soc`; `heraclitus-agent` e `heraclitus-agent-gateway`, que separam lógica de evidência e superfícies de rede atrás da feature `agent`; `heraclitus-telemetry-health`, que reconstrói saúde de sensores a partir de eventos; e `heraclitus-qualifier`, um harness para qualificação reproduzível. Há ainda ferramentas de ETL de dados abertos, simulador determinístico de falhas e infraestrutura HUME. Mas presença no workspace não é prova de integração.
+
+> — Vinte milhões — disse EVA.
+> — Vinte milhões medidos, com RAM anotada e o tombo no meio do caminho registrado. Número sem método é torcida.
+
+![Tier](imagens/arq-tier.png)
+
+## Termos deste capítulo, sem sair do livro
+
+> **SSA (atribuição única estática)** — Cada valor definido uma vez; dependências ficam verificáveis.
+
+> **sketch probabilístico** — Resumo compacto com erro controlado, sem guardar o fluxo inteiro.
+
+
+**O tier** é o arquivo de estudo: exporta cada segmento selado uma única vez como Parquet — formato aberto, colunar, feito para análise — com metadados Iceberg/Delta por cima. O analista estuda no lago; para provar, volta ao log. Verificado com 20 milhões de linhas.
+
+![Raft](imagens/arq-raft.png)
+
+**Raft** é o acordo entre três cartórios: a escrita só vale quando a maioria — dois de três — confirma ter registrado. Um prédio pode pegar fogo (ou tomar kill -9, que é a versão digital) sem a história se perder. Cada nó guarda a história inteira: é replicação, não fragmentação.
+
+![Recuperação](imagens/arq-recuperacao.png)
+
+**Recuperação** é levantar do tombo sem perder o fio: no boot, o servidor lê só os metadados dos segmentos — não reconstrói o mundo na RAM —, faz replay das views e o Carontes retoma a fila de onde parou. Medido com 20 milhões: 2min46s, nada perdido, nada duplicado.
 
 Compilar para acelerar é uma frase fácil de dizer e difícil de sustentar. Antes de compilar qualquer coisa, é preciso saber onde o tempo está sendo gasto: leitura, materialização das colunas, planejamento e execução são trabalhos diferentes. Se carregar os dados do disco domina o custo, compilar o filtro não faz os dados chegarem mais depressa.
 
@@ -47,3 +73,59 @@ Técnica enxertada na Parte IX: tecnica-cap16-31.md. Apêndice D: apendice-41-me
 Os números da carga merecem o ambiente junto, porque número sem método é propaganda. A carga de 20.000.000 de registros rodou numa máquina virtual pequena: Ubuntu 24.04, 4 CPUs visíveis com cota garantida menor, 7,8 GB de RAM total compartilhada entre PostgreSQL, Carontes e o servidor. Os registros entraram pelo caminho real de integração — PostgreSQL, outbox, Carontes, HeraclitusDB — gerados por script, em lotes, sem acumular tudo em memória. Antes da correção dos índices, a mesma carga estourou a memória por volta de 5,3 milhões de registros e encontrou um platô de boot em 7.341.000, com os índices residentes custando cerca de 880 bytes por registro. Depois da correção — segmentos selados em disco, grafo enxuto — a carga fechou os 20.000.000 com RAM do servidor entre 0,87 e 1,20 GB, sobrevivendo a encerramento forçado e a reinícios da máquina sem perda nem duplicação, e a exportação Parquet/Iceberg/Delta foi verificada nas mesmas 20.000.000 de linhas. São resultados medidos nesse ambiente e relatados com ele; não são reprodução por terceiros, e um leitor que queira repeti-los precisa do mesmo caminho: código na referência v4.1.0, gerador em lotes, contagem conferida nas duas pontas e verificação de perda e duplicação ao final. Igualdade de contagem, sozinha, não prova equivalência semântica da exportação — prova contagem.
 
 Gate de execução desta edição, com data e limite: em 1º de janeiro de 2027, sobre a `main` em `1d03d62`, `cargo check` do núcleo e do Carontes passou; os testes unitários do núcleo executados passaram; já os testes de integração do Carontes que exigem PostgreSQL falharam por timeout num ambiente sem PostgreSQL instalado — registrado como não executado com sucesso, não como defeito provado nem como integração demonstrada. A matriz completa do workspace, benchmarks e HSM continuam sem execução nesta edição. Contagem de testes continua sendo inventário; execução é outra coisa, e agora o leitor sabe exatamente qual parte foi qual.
+
+> — O manifesto prometeu — disse EVA.
+> — Manifesto promete; engenharia entrega a ata do que conseguiu.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### O platô dos 7,34 milhões, registrado no cabeçalho do módulo
+
+
+
+
+ O número que o benchmark disse — e o «não» que ele disse primeiro — ficou escrito no cabeçalho do módulo que o corrigiu: antes, o índice mantinha todos os postings e o dicionário em RAM, cerca de 623 bytes por registro medidos numa carga de 20 milhões, com platô por falta de memória em 7,34 milhões numa máquina de 7,8 GB. Depois, o snapshot residente é só o segmento ativo, com teto em bytes; ao passar do teto, sela em ficheiro imutável ordenado e a RAM é libertada. Engenharia que não termina no manifesto é isto: a medição vira comentário permanente junto do código que ela condenou.
+
+```rust
+//! Segmentos selados do índice de atributos em disco (issue #49).
+//!
+//! Antes desta correção, o `AttrIndex` mantinha TODOS os postings e o
+//! dicionário inteiro em RAM (~623 B/registro medidos numa carga de 20M;
+//! platô por OOM em 7,34M numa VM de 7,8 GB, e o boot morria a reconstruir
+//! os índices). Agora o snapshot residente é só o segmento ATIVO, com teto
+//! em bytes: ao passar do teto, ele é selado num ficheiro imutável ordenado
+//! e a RAM é libertada. Consultas fazem fan-out ativo + segmentos.
+```
+
+
+### Antes da velocidade, o verificador da IR
+
+
+
+
+ O verificador confere as três invariantes que habilitam qualquer tier de compilação a assumir a IR válida sem revalidar: numeração densa com definição única, dominância causal (cada operando definido antes do uso) e boa-tipagem. O interpretador de referência avalia a mesma representação sem otimização e serve de régua: se um passe de otimização divergir dele, quem está errado é o passe. Compilar para acelerar só depois de saber o que se está acelerando — e de poder conferir.
+
+```rust
+///
+/// 1. **Definição única + numeração densa:** `insts[i].result == i`.
+/// 2. **Dominância causal:** cada operando é um valor com id `< i` (definido
+///    antes na linha linear).
+/// 3. **Boa-tipagem:** aritmética entre numéricos do mesmo tipo; comparações
+///    numéricas → `Bool`; lógicas sobre `Bool`.
+pub fn verify(f: &Function) -> Result<Vec<Ty>, IrError> {
+    let mut types: Vec<Ty> = Vec::with_capacity(f.insts.len());
+    for (i, inst) in f.insts.iter().enumerate() {
+        let i = i as ValueId;
+        if inst.result != i {
+            return Err(IrError::BadNumbering {
+                index: i as usize,
+                result: inst.result,
+            });
+        }
+        // Operando tem de estar definido antes (id < i).
+        let operand_ty = |v: ValueId| -> Result<Ty, IrError> {
+            if v >= i {
+                Err(IrError::UseBeforeDef { at: i, used: v })
+```

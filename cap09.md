@@ -1,9 +1,27 @@
 # A árvore que prova apenas o que promete
 
+> “O universo (que outros chamam a Biblioteca) compõe-se de um número indefinido, e talvez infinito, de galerias hexagonais.”
+> — Jorge Luis Borges, “A Biblioteca de Babel”, em *Ficções* (1944)
+
+
 
 Hashes e árvores de Merkle ajudam a verificar integridade e inclusão. Assinaturas podem associar declarações a chaves. Carimbos de tempo podem acrescentar evidência temporal. Mas nenhum mecanismo isolado resolve a verdade do mundo.
 
+> — Então está provado — disse EVA.
+> — Está provado que estes bytes são estes bytes. O resto continua sendo trabalho de gente.
+
 Um hash não prova autoria. Uma prova de inclusão não prova completude. Uma assinatura não prova que o conteúdo assinado é verdadeiro. Um carimbo de tempo depende de protocolo, autoridade e validação.
+
+## Termos deste capítulo, sem sair do livro
+
+> **completude** — Nada relevante faltando; integridade dos entregues não garante completude.
+
+> **revogação** — Invalidar antes do prazo; o risco mora entre verificar e usar.
+
+> **âncora de confiança** — Referência confiável vinda de fora do pacote verificado; sem ela, a prova se atesta a si mesma.
+
+> **qualificação** — Evidência do tamanho da promessa; implementado não é qualificado.
+
 
 — Então não podemos chamar isso de prova? — perguntou EVA.
 
@@ -22,3 +40,60 @@ Verificar localmente começa por versões: codec canônico, regras da árvore, c
 Resultados negativos também pedem precisão: verificação que falha pode ser conteúdo alterado, prova errada, raiz errada, codec incompatível ou erro do verificador. Indica que a combinação não satisfaz o contrato; não demonstra ataque nem distribui etiquetas de “hardware” e “fraude”. E o positivo proporcional diz exatamente isto: o conteúdo apresentado produz esta identidade, incluída nesta raiz, sob este contrato. Não diz que o documento é verdadeiro, que a aprovação é legítima ou que nada foi omitido.
 
 Na v4, essa tese ganhou inventário: comprovante por registro conferível fora do banco, estado assinado, árvore no padrão RFC 9162, auditor externo que guarda o último estado assinado e compara históricos, carimbos RFC 3161 com âncoras instaladas pelo operador — nenhuma vem pronta. Isso não muda a tese; muda o que já existe para sustentá-la, e cada mecanismo entra com o seu limite: assinatura é da base, não de quem gravou; carimbo depende da autoridade escolhida; âncora institucional real é qualificação do operador, não capacidade que o livro possa declarar pronta. A árvore prova apenas o que promete. O resto é trabalho de quem verifica.
+
+> — A árvore é honesta — disse EVA.
+> — Ela promete pouco e cumpre tudo. Queria eu dizer isso de cada reunião.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### Folha e nó com domínios separados (RFC 9162)
+
+
+
+
+ A separação de domínio é de um byte e é tudo: folha é SHA-256 de 0x00 seguido do dado; nó interno é SHA-256 de 0x01 seguido dos dois filhos. Sem esse byte, um nó interno poderia ser apresentado como folha e a prova de inclusão provaria a coisa errada com a matemática certa. É a versão em código da tese do capítulo: a árvore prova inclusão e consistência segundo o padrão — nada além disso.
+
+```rust
+/// `SHA-256(0x00 || dado)`.
+pub fn folha(dado: &[u8]) -> Hash {
+    Sha256::new()
+        .chain_update([0u8])
+        .chain_update(dado)
+        .finalize()
+        .into()
+}
+
+/// `SHA-256(0x01 || esquerda || direita)`.
+pub fn no(esquerda: &Hash, direita: &Hash) -> Hash {
+    Sha256::new()
+        .chain_update([1u8])
+        .chain_update(esquerda)
+        .chain_update(direita)
+        .finalize()
+        .into()
+}
+```
+
+
+### O estado assinado é pequeno de propósito
+
+
+
+
+ O estado que o auditor guarda fora do banco cabe em cinco campos: origem, tamanho (quantos registros), raiz, LSN da primeira folha e a hora em que o servidor assinou. É essa pequenez que torna a comparação possível: quem guarda o último estado assinado pode conferir se o histórico apresentado hoje é um crescimento do de ontem, ou uma reescrita com a mesma cara.
+
+```rust
+/// Um estado do log: quantos registos tem e a raiz deles.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Estado {
+    pub origem: String,
+    pub tamanho: u64,
+    pub raiz: [u8; 32],
+    /// LSN da primeira folha.
+    pub base_lsn: u64,
+    /// O relógio do servidor quando assinou.
+    pub hora: String,
+}
+```

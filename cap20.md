@@ -1,11 +1,25 @@
 # NietzscheDB, o irmão que pensa em outra direção
 
+> “É preciso ainda ter caos dentro de si para dar à luz uma estrela dançante.”
+> — Friedrich Nietzsche, *Assim Falou Zaratustra* (1883–1885), Prólogo, § 5
+
+
 *Carimbo de versão: descrição de NietzscheDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
 *Parte Viii — Os Irmãos E Os Projetos Que Ainda Vêm*
 
+> — Você está criticando o NietzscheDB porque é seu concorrente? — perguntou EVA.
+> — Estou criticando porque é meu irmão. Concorrente a gente ignora; irmão a gente lê até o fim.
+
 
 NietzscheDB é um projeto existente, com repositório e releases. Seu README o apresenta como banco de grafos multi-manifold para AGI, escrito em Rust, com perspectivas geométricas Poincaré, Klein, Minkowski e Riemann, busca vetorial, mecanismos cognitivos, evolução de parâmetros, visualização e ciclos de memória. É o irmão mais velho em ambição e o mais distante em temperamento. Onde o HeraclitusDB pergunta pelo registro, o NietzscheDB pergunta pela relação.
+
+## Termos deste capítulo, sem sair do livro
+
+> **principal (identidade)** — Identidade verificada a quem a política se aplica.
+
+> **tenant** — Inquilino isolado no sistema compartilhado; isolamento se testa no caminho inteiro.
+
 
 NietzscheDB pergunta: como representar, relacionar e explorar conhecimento? Como permitir que uma memória semântica encontre padrões, organize abstrações e proponha novas relações? São perguntas legítimas e difíceis. Um sistema que só preserva eventos, sem nunca propor o que eles significam juntos, entrega ao usuário uma história íntegra e muda. Um sistema que só propõe significados, sem preservar de onde eles vieram, entrega uma interpretação fluente e órfã. A família de projetos existe porque nenhuma das duas metades, sozinha, basta — e porque misturá-las sem fronteira produz o pior dos dois mundos: hipótese com aparência de fato.
 
@@ -42,3 +56,53 @@ O contrato de consumo declara até onde a memória leu, conserva identificadores
 — Estou criticando porque é meu. Se eu não puder apontar seus riscos, vou transformar o projeto em religião.
 
 E a crítica precisa ser simétrica: HeraclitusDB também pode confundir integridade com verdade, log com imutabilidade absoluta e especificação com capacidade pronta. Um histórico append-only pode preservar com perfeição uma história incompleta: o que nunca foi registrado não aparece, e a ausência não vem marcada como ausência. A régua deve ser a mesma para os dois irmãos, ou não é régua.
+
+> — Semelhança de 0,92 — disse EVA.
+> — Semelhança não é identidade, nem com duas casas decimais de confiança.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### A geometria, do lado Heraclitus, é uma assinatura declarada
+
+
+
+
+ Do lado do HeraclitusDB, a geometria também existe — e é uma struct pequena e declarada: dimensões hiperbólica, esférica e euclidiana, curvaturas com sinal convencionado e três pesos. Nada aqui «descobre» a estrutura do conhecimento; é uma assinatura aprendida ou configurada, com parâmetros que podem ser inspecionados, versionados e contestados. A crítica ao irmão não é à geometria: é a tratar distância como prova de causalidade, score como conhecimento.
+
+```rust
+/// The learned signature of the product manifold.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Signature {
+    pub a: usize,
+    pub b: usize,
+    pub c: usize,
+    /// Hyperbolic curvature, k1 < 0 (we store |k1| as `c1 > 0`).
+    pub k1: f64,
+    /// Spherical curvature, k2 > 0.
+    pub k2: f64,
+    pub weights: [f64; 3],
+}
+```
+
+
+### Proveniência e bitemporalidade no registro, não na busca
+
+
+
+
+ O que a memória probatória guarda no próprio registro é o que uma busca vetorial não pode reconstruir depois: os pais causais, arestas explícitas de proveniência entre episódios, e o intervalo de validade no mundo, distinto do relógio de quando foi gravado. Uma busca pode encontrar conteúdo parecido; isso não é recuperar o registro original, com a sua origem e o seu tempo de validade declarados. É a diferença entre a memória que pensa e a memória que pode testemunhar.
+
+```rust
+    /// Causal parents (explicit provenance edges between episodes).
+    pub parents: Vec<EventId>,
+    /// Bi-temporalidade NATIVA (FORMAT v4, SQL:2011/XTDB): desde quando o
+    /// facto é válido NO MUNDO (valid time), distinto do `ts_hlc`/LSN
+    /// (transaction time — quando foi gravado). `None` = desde sempre.
+    /// Intervalo meio-aberto `[valid_from, valid_to)`.
+    pub valid_from: Option<u64>,
+    /// Fim da validade no mundo. `None` = ainda válido.
+    pub valid_to: Option<u64>,
+}
+```

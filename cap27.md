@@ -1,10 +1,28 @@
 # Memorial dos ensaios — artigos que viraram código
 
+> “Ao outro, a Borges, é que acontecem as coisas.”
+> — Jorge Luis Borges, “Borges e Eu”, em *O Fazedor* (*El hacedor*, 1960) [original: “Al otro, a Borges, es a quien le ocurren las cosas.”]
+
+
 *Parte IX — A guerra contra o autoengano*
 
 Antes de ser capítulo, muita ideia deste livro foi artigo. Entre 2018 e 2026, o autor publicou no LinkedIn cerca de 250 ensaios — alguns técnicos, alguns especulativos, alguns francamente fora do escopo de qualquer banco de dados. Este capítulo é um memorial desse caminho: o que ele estava pensando, o artigo que saiu, e o que nasceu disso no HeraclitusDB e no ecossistema. A disciplina é a mesma do resto do livro: memória declarada como memória, ensaio não é evidência de implementação, e especulação nomeada como especulação. Um artigo pode originar uma pergunta arquitetural sem provar a resposta.
 
+> — Esse artigo virou sistema? — perguntou EVA.
+> — Esse virou pergunta boa em público. Nem todo ensaio é fundação; alguns são só o autor pensando alto, e está tudo bem desde que a ata diga isso.
+
 ## O arco inteiro, com datas
+
+## Termos deste capítulo, sem sair do livro
+
+> **SCD (dimensão de variação lenta)** — Guardar a versão anterior com vigência, em vez de sobrescrever.
+
+> **RAG** — Recuperar documentos como contexto do modelo; fonte recuperada não vira autoridade.
+
+> **busca híbrida** — Vários canais de busca fundidos; testemunha não é juiz e localizar não é conferir.
+
+> **LSM (compactação LSM)** — Escrever em sequência e reorganizar depois; no livro, origem de ensaio, não o desenho do banco.
+
 
 O memorial não começa em 2023. Ele começa em **2018–2021**, nos anos de engenharia de dados: lakehouse, grafos e fraude. Lei de Benford para farejar número inventado, PyTorch Geometric, Louvain para comunidades, Cypher, dimensões de variação lenta (SCD) e esquema estrela. Na época eram ferramentas de trabalho; relidos hoje, são a pré-história das perguntas do livro — Benford virou desconfiança metódica diante de número sem método, Louvain e Cypher viraram o grafo como testemunha, e o SCD, que guarda a versão anterior da dimensão em vez de sobrescrevê-la, foi talvez a primeira forma prática da ideia de que corrigir não é apagar.
 
@@ -37,3 +55,6 @@ Nem todo ensaio virou código, e o memorial seria desonesto se fingisse que viro
 ## O que o memorial prova
 
 Nada — e é esse o ponto. Artigo é rascunho de ideia com plateia. Alguns rascunhos viraram pergunta arquitetural, algumas perguntas viraram código, algum código virou defeito provado e correção. O caminho inverso também aconteceu: código que ensinou o artigo seguinte a ser mais modesto. Se este livro tem uma tese sobre evidência, o memorial é a sua aplicação ao próprio autor: a origem de uma ideia não a valida; quem valida é o teste, a medição e a correção que sobrevive à reprodução.
+
+> — Memorial é elogio? — perguntou EVA.
+> — Memorial é inventário. Elogio a gente deixa para quem não leu os rascunhos.

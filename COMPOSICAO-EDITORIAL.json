@@ -5,6 +5,7 @@
     "intro/02-prologo.md"
   ],
   "body": [
+    "cap00.md",
     "cap01.md",
     "cap02.md",
     "cap03.md",
@@ -32,13 +33,15 @@
     "cap25.md",
     "cap26.md",
     "cap27.md",
+    "cap29.md",
     "cap28.md"
   ],
   "appendices": [
     "apendice-a.md",
     "apendice-b.md",
     "apendice-c.md",
-    "apendice-d.md"
+    "apendice-d.md",
+    "apendice-e.md"
   ],
   "generated_toc": "sumario.afc",
   "base": "LIVRO-REESCRITO-2027 (reconstrução 2027)",

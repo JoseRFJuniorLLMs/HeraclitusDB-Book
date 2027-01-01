@@ -1,11 +1,41 @@
 # O código muda com o terreno
 
+> “Assim como a água não tem forma constante, na guerra não há condições constantes.”
+> — Sun Tzu, *A Arte da Guerra*, capítulo 6 (“Pontos fracos e fortes”)
+
+
 *Parte Ii — Santa Maria: Aprender A Escolher*
 
 
 Depois de Portugal, continuei o trabalho em Santa Maria, no Distrito Federal. O projeto já não era apenas uma ideia de log. Precisava enfrentar escolhas de desempenho, estruturas de armazenamento e compromissos de implementação.
 
+> — O plano era simples — disse EVA.
+> — Era. Aí o terreno leu o plano.
+
 A engenharia não acontece num vácuo. O mesmo algoritmo se comporta de forma diferente conforme hardware, sistema operacional, tamanho dos dados, concorrência, padrão de acesso e custo de transferência.
+
+## Termos deste capítulo, sem sair do livro
+
+> **HNSW** — Busca vetorial aproximada em grafo de camadas; rapidez em troca de cobertura.
+
+> **recall (cobertura)** — Cobertura dos vizinhos verdadeiros recuperados; não é taxa de decisões certas.
+
+> **hash (criptográfico)** — Impressão digital dos bytes; identifica conteúdo, não prova autoria nem verdade.
+
+> **checkpoint** — Estado salvo com sua posição para retomar rápido; não substitui a fonte.
+
+> **SIMD** — Uma instrução, vários valores; ganho se mede, não se promete pelo laço.
+
+> **benchmark** — Medição de desempenho com ambiente e método declarados; sem isso, o número não compara nada.
+
+> **corpus** — O conjunto de documentos da busca; sem declará-lo, medida de busca não compara nada.
+
+> **latência, percentil e vazão** — Demora por operação (em percentis) e operações por tempo; média esconde a cauda.
+
+> **geração (de arquivo/segmento)** — Versão física publicada após verificação; nunca se apaga a última geração boa.
+
+> **segmento** — Pedaço delimitado do log em arquivo próprio.
+
 
 A pergunta deixou de ser “isso parece rápido?” e passou a ser “em qual carga, em qual máquina, com qual distribuição e comparado a quê?”.
 
@@ -28,3 +58,6 @@ Benchmark reproduzível identifica commit, hardware, sistema, compilador, corpus
 O mesmo período registrou uma investigação de desempenho no append do log. O commit `ae746962`, de 17 de agosto, identifica comportamento quadrático por segmento. Em 18 de agosto, o commit `da134ef9` registra a redução do tamanho máximo do segmento de 256 MiB para 8 MiB, associada a uma carga descrita de um milhão de registros. Um append que fica mais lento à medida que o segmento cresce é uma promessa quebrada em câmera lenta: o log é a porta de entrada de tudo, e porta que estreita com o uso transforma história longa em castigo. Reduzir o segmento não era elegância; era devolver ao append um custo que não dependesse do tamanho do passado.
 
 A lição de Santa Maria foi estratégica: não lutar contra o benchmark. Se a medição contradiz a intuição, a intuição precisa voltar para a mesa. Anos depois, essa lição cobraria seu preço mais alto — uma carga de vinte milhões de registros que parou por volta de 7,34 milhões porque os índices viviam em RAM — e também pagaria seu dividendo: corrigidos os índices para disco, a mesma carga terminou com memória do servidor entre 0,87 e 1,20 GB. O número pertence à Parte V; o método que o tornou possível nasceu aqui, quando uma GPU cinco vezes mais lenta me ensinou a acreditar na régua.
+
+> — Otimizamos tudo? — perguntou EVA.
+> — Otimizamos o que foi medido. O resto é decoração com gráfico.

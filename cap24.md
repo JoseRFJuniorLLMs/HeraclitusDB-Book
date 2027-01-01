@@ -1,9 +1,29 @@
 # O benchmark que diz não, a auditoria que não pede licença
 
+> “Procurei a mim mesmo.”
+> — Heráclito, fragmento DK 101
+
+
 *Parte Ix — A Guerra Contra O Autoengano*
 
 
 Sun Tzu ensina, em leitura ampla, que estratégia também é escolher batalhas. Na engenharia, insistir numa solução só porque já gastamos tempo nela é desperdiçar recursos duas vezes: uma no caminho errado, outra no adiamento do caminho certo. A guerra contra o autoengano começa, portanto, antes do teste: começa na disposição de ouvir um resultado que contraria a ideia que nos custou semanas.
+
+> — O benchmark disse não — disse EVA.
+> — Disse, com números. É o “não” mais útil que este projeto já ouviu.
+
+![Auditor](imagens/arq-auditor.png)
+
+## Termos deste capítulo, sem sair do livro
+
+> **kill -9 (encerramento forçado)** — Morte imediata do processo, sem limpeza; uma camada de falha, não todas.
+
+> **fixture** — Bancada preparada e descrita do experimento; sem ela, resultado não se interpreta.
+
+> **cursor** — Posição de leitura de um consumidor; não transfere permissões entre donos.
+
+
+**O auditor** é o fiscal que não trabalha na casa: um programa separado que recebe o recibo assinado do estado e recalcula hashes e árvore de Merkle por conta própria. Ele não pergunta ao servidor "está tudo certo?"; ele confere a matemática. Se um byte foi adulterado, o auditor aponta onde a corrente quebrou.
 
 O resultado da GPU foi um aviso. A investigação do HUME/DataFusion e a decisão de parar uma segunda via analítica também mostram que um caminho pode ser abandonado. O histórico registra o benchmark negativo em `2b149269` e a decisão de produto em `ebbb5076`. Registrar o benchmark negativo no histórico, com hash, é um gesto que merece ser nomeado: o resultado inconveniente vira parte da história canônica do projeto, consultável por quem vier depois, em vez de virar uma lembrança constrangedora que cada um conta de um jeito. Um projeto que preserva os próprios "nãos" está praticando consigo mesmo o que o banco promete aos outros.
 
@@ -58,3 +78,59 @@ As famílias se agrupam pelo que protegem. **Verdade temporal:** um snapshot ant
 ## Os dois grupos de quatro — sem ambiguidade
 
 Há dois conjuntos de quatro nesta história, e eles não são o mesmo conjunto. **Primeiro grupo:** quatro achados da auditoria que **não foram reproduzidos** quando testados — portanto não foram corrigidos, e estão registrados como não provados. **Segundo grupo:** quatro grandes defeitos que **foram provados** e permaneciam pendentes na v4.1.0, reunidos na issue #53 — orçamento global de memória, compactação de segmentos, autenticação de nós Raft e manifesto de backup assinado. Confundir os dois grupos inverteria o sentido da auditoria: um grupo é o que a evidência derrubou; o outro é o que a evidência confirmou e o calendário adiou.
+
+> — Corrigimos tudo que a auditoria achou? — perguntou EVA.
+> — Corrigimos o que foi reproduzido. O resto foi para a issue pública, que é onde a vergonha vira fila de trabalho.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### A régua é força bruta exata, declarada antes da medição
+
+
+
+
+ O harness de benchmark do índice vetorial declara a régua no comentário da função: constrói o índice sobre um conjunto hierárquico sintético e mede QPS contra recall@10 tendo a força bruta exata como verdade de referência. A régua é escolhida antes do número e não se move depois dele: se o recall cair, o resultado é o recall que caiu. É a forma pequena e quotidiana da disciplina que, na carga de 20 milhões, custou um platô e uma correção de índice.
+
+```rust
+/// The M7 harness core: build the index over a hierarchical dataset, then
+/// measure QPS × recall@10 against exact brute-force ground truth.
+pub fn bench_recall(n: usize, dim: usize, queries: usize) -> BenchReport {
+    // `--n 0` dava resto-por-zero em `(q * 37) % n`; dim=0 daria distâncias
+    // triviais. Clamp com o mínimo útil em vez de panicar.
+    let n = n.max(1);
+    let dim = dim.max(1);
+    let pts = synth_tree(n, dim, 42);
+```
+
+
+### Snapshot antigo íntegro é velho demais: a marca de água do auditor
+
+
+
+
+ A hipótese da verdade temporal virou código no auditor externo: o estado local confiado não tinha marca de água, e repor uma cópia antiga do ficheiro — backup, rollback de máquina virtual, mão alheia — fazia o auditor voltar a confiar num passado e aceitar como crescimento o que já tinha visto, incluindo uma reescrita posterior. A marca de água vive num ficheiro ao lado, e estado atrás dela é recusado com o motivo escrito. Checksum confere integridade interna; atualidade exige referência externa do avanço já visto.
+
+```rust
+        // Auditoria 2027-01-01: o estado local não tinha MAC nem marca de
+        // água — repor uma cópia antiga do ficheiro (backup, rollback de
+        // VM, mão alheia) fazia o auditor voltar a confiar num passado e
+        // aceitar como crescimento o que já tinha visto, incluindo uma
+        // reescrita posterior a esse ponto. A marca de água vive num
+        // ficheiro ao lado: repor só o estado principal é detectado.
+        // Repor os DOIS continua a ser possível para quem escreve na
+        // pasta — sem um segredo/HSM não há MAC que o impeça, e fingir o
+        // contrário seria pior. Quem precisa disso guarda a pasta noutra
+        // máquina/dono, como o cabeçalho deste crate já manda.
+        if let Some(hwm) = Self::ler_hwm(caminho)? {
+            let (tamanho, raiz) = confiado
+                .as_ref()
+                .map_or((0, [0u8; 32]), |c| (c.estado.tamanho, c.estado.raiz));
+            if tamanho < hwm.tamanho || (tamanho == hwm.tamanho && raiz != hwm.raiz) {
+                return Err(format!(
+                    "{}: o estado guardado ({tamanho} registros) está atrás da marca de água \
+                     ({} registros) — o ficheiro foi reposto para um passado. \
+                     Se foi de propósito, apague também {}",
+                    caminho.display(),
+```

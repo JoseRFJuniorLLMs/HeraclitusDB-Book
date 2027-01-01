@@ -1,8 +1,15 @@
 # Cansado de navegar como todo mundo
 
+> “Por mares nunca de antes navegados.”
+> — Luís de Camões, *Os Lusíadas* (1572), Canto I, estrofe 1
+
+
 *Carimbo de versão: descrição de NeuralIA conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
 *Parte Vii — O Navegador: Neuralia*
+
+> — Mais uma aba? — perguntou EVA.
+> — Era a quadragésima. O navegador virou depósito, e eu virei o almoxarife.
 
 
 O NeuralIA nasceu de uma frustração prática: navegar na web não deveria obrigar o usuário a abrir dezenas de abas, copiar trechos, alternar entre assistentes e perder o contexto de onde veio cada resposta. Quem pesquisa um assunto sério hoje mantém, sem perceber, um arquivo mental de proveniência: esta afirmação veio daquela página, aquela página foi aberta por causa de outra, o assistente resumiu as duas e misturou as fontes. Quando o arquivo mental falha — e ele falha sempre, porque foi feito para outra coisa — resta uma resposta fluente sem origem. O NeuralIA é a tentativa de tirar a proveniência da cabeça do usuário e colocá-la na ferramenta.
@@ -26,3 +33,6 @@ A timeline de fontes e respostas merece atenção porque é onde o NeuralIA enco
 A crítica que o livro deve manter é a mesma do HeraclitusDB: "AI-first" não significa "AI-autorizado para tudo". O navegador facilita a vida quando reduz atrito sem retirar do usuário o controle. Um agente web que navega por você é uma ferramenta; um agente web que paga, autentica e confirma por você é uma transferência de responsabilidade disfarçada de conveniência. A fronteira desenhada no NeuralIA — agente limitado por etapas e política, ações sensíveis sob controle humano — é a versão de produto da regra do gateway: intenção não é autorização, e autorização genérica não cobre o ato concreto. Quem constrói um banco que exige aprovação vinculada a argumentos exatos não pode construir um navegador que clica em "confirmar" em nome do usuário. A coerência entre os projetos não está no código compartilhado. Está nas recusas compartilhadas.
 
 Também aqui vale a separação de estados. O README descreve a versão e as capacidades; a descrição é a visão declarada do projeto, e cada capacidade deve ser lida conforme seu estado real de implementação e teste. O livro não transforma a página do repositório em certificação, nem a ambição AI-first em promessa de que a pesquisa ficou resolvida. O que o NeuralIA demonstra, como projeto existente, é uma direção: a superfície onde o usuário encontra a informação pode ser desenhada para conservar proveniência em vez de descartá-la. Se essa direção um dia se ligar às outras peças da família — a EVA como interface cognitiva, o HeraclitusDB como registro verificável — será por contratos e testes, não por afinidade de nomes. O capítulo 23 trata exatamente dessa fronteira entre direção e promessa.
+
+> — Navegar diferente é navegar sem fonte? — perguntou EVA.
+> — É o contrário: é saber, de cada página, de onde ela veio e o que ela não prova.

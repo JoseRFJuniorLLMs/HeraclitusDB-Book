@@ -1,9 +1,31 @@
 # O rio não é uma tabela
 
+> “Não se pode entrar duas vezes no mesmo rio.”
+> — Heráclito, na formulação transmitida por Platão, *Crátilo*, 402a (cf. fragmento DK 91)
+
+
 
 A arquitetura começou a se orientar em torno de um log append-only: novos acontecimentos são acrescentados, e o sistema evita tratar a história como um conjunto de linhas que podem ser reescritas sem deixar vestígios.
 
+> — E se eu quiser corrigir o rio? — perguntou EVA.
+> — Você registra uma nova água dizendo que a anterior estava errada. O rio aceita; a borracha, não.
+
 Mas append-only não significa invulnerabilidade física. Um administrador pode alterar arquivos; um disco pode falhar; uma escrita pode ser interrompida. O contrato precisa dizer o que é detectável, o que é recuperável e o que deve fazer o motor parar.
+
+## Termos deste capítulo, sem sair do livro
+
+> **append-only** — Só se acrescenta no fim; correção é um novo registro, não uma reescrita silenciosa do antigo.
+
+> **supersessão** — Novo registro substitui o efeito do anterior, que permanece examinável.
+
+> **proveniência** — Origem e percurso da informação, ligando decisão às entradas usadas.
+
+> **bitemporal (raciocínio)** — Separar validade no mundo de conhecimento no sistema; informação futura não julga decisão passada.
+
+> **VALID AT** — Filtrar pela validade com conhecimento atual; diferente do corte por posição.
+
+> **AS OF LSN n** — Consulta ao que estava registrado antes da posição `n` do log (o próprio `n` fica fora).
+
 
 EVA fez a pergunta que voltaria muitas vezes:
 
@@ -28,3 +50,6 @@ Por fim, concorrência: duas retificações nascidas da mesma versão, admitidas
 — Não volta. Mas pode ser relido em qualquer ponto, desde que digamos qual ponto. Depende de qual ontem estamos falando.
 
 Essa é a diferença entre uma tabela e um rio. A tabela responde pelo presente e esquece o caminho. O rio guarda o caminho e obriga cada resposta a declarar de onde olhou.
+
+> — Tabela é foto — disse EVA. — Rio é filme.
+> — Filme sem botão de rebobinar a cena, só de rever a fita.

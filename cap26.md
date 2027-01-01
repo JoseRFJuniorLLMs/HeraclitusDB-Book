@@ -1,9 +1,21 @@
 # Confiança institucional, um caso simulado e a qualificação
 
+> “Devo à conjunção de um espelho e de uma enciclopédia a descoberta de Uqbar.”
+> — Jorge Luis Borges, “Tlön, Uqbar, Orbis Tertius”, em *Ficções* (1944) [original: “Debo a la conjunción de un espejo y de una enciclopedia el descubrimiento de Uqbar.”]
+
+
 
 ## Integridade criptográfica não é confiança institucional
 
+> — O hash confere — disse EVA.
+> — Confere com o bilhete que veio junto. Se trocaram os dois, conferem em coro.
+
 Um documento, um hash ao lado e um bilhete dizendo "conferido, pode confiar". O hash ainda coincide com o valor guardado junto dele. E se alguém trocou os dois? A cena resume o capítulo: confiança não é uma propriedade dos bytes, é uma história verificável sobre compromissos, identidades, tempo e custódia.
+
+## Termos deste capítulo, sem sair do livro
+
+> **RPO / RTO** — Quanto pode perder (RPO) e quanto pode demorar a voltar (RTO).
+
 
 A primeira disciplina é separar as perguntas, porque cada mecanismo responde a uma. Checksum ajuda a detectar corrupção acidental. Hash criptográfico resume bytes e permite comparar compromissos. Assinatura liga o compromisso a uma chave privada sob algoritmo e política de confiança. Carimbo de tempo vincula o compromisso ao instante declarado por uma autoridade. Prova de inclusão mostra participação num conjunto comprometido. Nenhuma peça faz tudo: assinatura sem vínculo de identidade verificado demonstra o uso de uma chave, não quem a detinha legitimamente; carimbo matematicamente correto pode vir de autoridade que o verificador não aceita; árvore de Merkle recalculada por quem adulterou o conteúdo continua estruturalmente coerente. As chaves e os compromissos confiáveis fazem parte da entrada da verificação — importar cegamente a raiz vinda do próprio pacote é aceitar uma carteira de identidade acompanhada apenas da frase "eu mesmo atesto".
 
@@ -56,3 +68,6 @@ Quando o piloto termina, a operação não pode depender da memória de quem con
 ## Matriz institucional de avaliação
 
 Quem avalia o HeraclitusDB para uso institucional deve separar sete perguntas, porque cada uma tem evidência própria: **integridade** — o conteúdo foi alterado?; **autenticidade** — quem produziu ou assinou a declaração?; **temporalidade** — quando o evento ocorreu ou foi registrado?; **completude** — há lacunas ou eventos ausentes?; **autorização** — a ação foi autorizada?; **operação** — o sistema funciona sob falhas reais?; **governança** — quem responde, audita e controla o processo? Nenhum mecanismo isolado responde às sete: CRC detecta corrupção acidental, hash identifica conteúdo, Merkle estrutura provas de inclusão, assinatura vincula declaração a uma chave, timestamp acrescenta evidência temporal. E nenhum deles, sozinho ou somado, prova que o conteúdo é verdadeiro. Enquanto os quatro grandes defeitos da issue #53 não forem corrigidos e aceitos, a v4.1.0 não deve ser apresentada como integralmente qualificada para qualquer implantação institucional.
+
+> — Qualificado, então? — perguntou EVA.
+> — Qualificado é evidência do tamanho da promessa. Promessa grande com evidência pequena é só oratória com anexo.

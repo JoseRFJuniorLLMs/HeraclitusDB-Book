@@ -1,7 +1,51 @@
 # A fronteira entre cálculo, segurança e serviço
 
+> “O tempo se bifurca perpetuamente para inumeráveis futuros.”
+> — Jorge Luis Borges, “O jardim de caminhos que se bifurcam”, em *Ficções* (1944) [original: “El tiempo se bifurca perpetuamente hacia innumerables futuros.”]
+
+
 
 A geometria de produto hiperbólica, esférica e euclidiana vive em `heraclitus-manifold`. Ela fornece distâncias e projeções para os índices vetoriais: suporte estrutural a representações compostas, não prova de que qualquer conjunto de dados terá sua geometria ideal descoberta automaticamente. A GPU, em `heraclitus-gpu`, pode calcular distâncias euclidianas e de manifold em lote com kernel WGSL, quantização para invariância ordinal entre GPUs, fallback de CPU sempre presente e autovalidação contra a CPU em hardware real; a CPU continua a arbitrar. O dispatch real é feature `gpu`, que arrasta `search`, fora da edição de núcleo. Não se deve chamar aceleração universal a uma capacidade condicional que precisa ser medida no hardware e no workload certos — Santa Maria já cobrou essa frase uma vez.
+
+> — A geometria achou os vizinhos — disse EVA.
+> — Achou vizinhos no espaço dela. Quem decide se eles entram em casa é outra camada, com outra chave.
+
+**Sentinel** é o vigia da portaria: observa padrões de acesso e comportamento suspeito e levanta a mão antes do estrago — não decide sozinho o destino de ninguém, registra e alerta. **Hume** é a calculadora da casa: a camada de cálculo e inferência sobre os dados, separada do log para que calcular nunca possa reescrever a história. A fronteira é a lição: quem guarda o passado (log), quem vigia o presente (sentinel) e quem calcula o futuro (Hume) são peças diferentes, com permissões diferentes.
+
+## Termos deste capítulo, sem sair do livro
+
+> **ChaCha20-Poly1305 / cifra em repouso** — Cifra do conteúdo gravado em disco; protege o guardado, não o uso.
+
+> **PKI / ICP-Brasil / X.509 / CMS** — Certificados e autoridades que ligam chave a identidade; âncora real é instalação do operador.
+
+> **checksum** — Conferência contra corrupção acidental; não autentica quem escreveu.
+
+> **HSM / PKCS#11** — Hardware que protege a chave; no livro, fronteira pronta e backend ainda a qualificar.
+
+> **token** — Comprovante verificável de identidade ou de carimbo; não se repassa adiante.
+
+> **REST / HTTP / 202 Accepted** — Serviço web por HTTP; 202 é “recebido na fila”, não “confirmado no destino”.
+
+> **gRPC / Protobuf** — Chamadas entre serviços com contratos de mensagem definidos em Protobuf.
+
+> **CLI** — Ferramenta de terminal para inspecionar, verificar e reconstruir.
+
+> **Arrow (Apache Arrow)** — Formato colunar em memória para intercâmbio/análise; Parquet é o formato de arquivo correspondente.
+
+> **object storage** — Depósito de objetos para o tier frio, com recibos; integridade não é disponibilidade.
+
+> **log shipping** — Líder envia entradas, réplicas aplicam na ordem; modo padrão, sem failover prometido.
+
+> **anti-entropy / catch-up** — Réplica atrasada busca o que falta e alcança a posição confirmada antes de responder como atual.
+
+> **failover** — Outro assume a liderança na queda; o modo padrão do livro não promete isso.
+
+> **consenso** — Réplicas concordando numa única história confirmada, mesmo sob falhas.
+
+> **partição de rede** — Grupos isolados entre si; maioria confirma, minoria espera.
+
+> **quórum / maioria** — Mínimo de réplicas para confirmar; sem maioria, não há confirmação.
+
 
 A camada de segurança também é separada. `heraclitus-crypto` cifra conteúdo em repouso com ChaCha20-Poly1305 e chaves por agente. O crypto-shredding destrói a chave para tornar o ciphertext ilegível, mas não apaga fisicamente os bytes do log — é a exceção desenhada à regra de não apagar, e ela deve ser explicada, não escondida: apaga-se o conteúdo de um titular destruindo a chave, sem quebrar as provas sobre o registro. Cópias, caches e exportações, porém, precisam de inventário antes de qualquer promessa de apagamento. `heraclitus-proof` permite verificar pacotes de prova sem abrir o banco nem depender da rede. `heraclitus-compliance` organiza recibos, RFC 3161, CMS/X.509 e trust stores; `heraclitus-forensic` empacota e verifica evidências; `heraclitus-auditor` acompanha se o histórico continua compatível com o último estado confiado.
 
@@ -30,3 +74,64 @@ Separadas ficam três coisas que é fácil confundir: analytics SQL em memória 
 A replicação merece ressalva própria. O modo default descrito é log shipping de líder único com anti-entropy catch-up; não promete failover. O consenso OpenRaft aparece atrás da feature `replication`, incluída na edição completa e fora do núcleo, e foi exercitado com três nós na fila de testes da 4.1.0. Dizer “tem Raft” sem mencionar a feature e o modo efetivamente construído seria esconder uma distinção operacional. No código, a pergunta que muda o alcance de qualquer demonstração é qual armazenamento estava configurado: log de Raft em memória mostra o protocolo e não comprova recuperação durável; log de Raft em arquivo persiste com recuperação. A máquina de estados guarda metadados — posição aplicada, composição do grupo — que precisam acompanhar o conteúdo recuperado: restaurar episódios esquecendo até onde foram aplicados repete efeitos; restaurar a posição sem o conteúdo pula efeitos. Índice Raft não é LSN de episódio: camadas diferentes, correlação só com contrato explícito.
 
 Na partição, a maioria confirma e a minoria aguarda. Nem com prioridade no chamado: anunciar confirmação inexistente viola o contrato. Confirmar também não é disponibilizar em toda projeção: a leitura que precisa observar determinada escrita carrega o requisito, e o backend que ainda não atingiu a posição recusa em vez de responder como se estivesse atual. Timeout informa que a resposta não chegou no prazo; a confirmação pode já ter ocorrido, e esclarecer sem duplicar exige identidade estável da operação. Réplica que volta não recebe alta por responder ao ping: recupera estado compatível antes de servir leituras que dependem dele. Cinco processos verdes podem ser cinco incomunicáveis: liderança, composição, posição confirmada e posição aplicada observam-se juntas. E dois limites ficam nomeados: autenticação entre nós Raft é defeito grande pendente na issue #53, e cifra em disco e replicação ainda não funcionam juntas — o servidor recusa a combinação. O livro que promete consistência verificável deve listar o que ainda não verifica.
+
+> — Fronteira é burocracia? — perguntou EVA.
+> — Fronteira é o lugar onde um erro de cálculo não vira, automaticamente, um erro de segurança.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### A distância de produto, com recusa do não-finito
+
+
+
+
+ A distância é a raiz da soma ponderada dos quadrados das três componentes — hiperbólica, esférica e euclidiana. O detalhe que merece o livro é a ordem: o não-finito propaga antes dos pesos, porque com peso 0,0 o produto 0,0 × infinito daria NaN e o candidato recusado voltaria a ordenar como plausível. Cálculo também tem fronteira: um número que não é número não pode entrar disfarçado de distância pequena.
+
+```rust
+impl ProductMetric {
+    /// Product-manifold distance: sqrt of weighted squared component distances.
+    pub fn dist(&self, a: &ProductPoint, b: &ProductPoint) -> f64 {
+        let c1 = -self.sig.k1; // store curvature as k1 < 0
+        let dh = dist_hyp(&a.hyp, &b.hyp, c1);
+        let ds = dist_sph(&a.sph, &b.sph, self.sig.k2);
+        let de = dist_euc(&a.euc, &b.euc);
+        // Auditoria 2026-09-05 (A03): propagar o nao-finito ANTES de aplicar os
+        // pesos. Com um peso a 0.0, `0.0 * inf` daria NaN e o candidato recusado
+        // voltava a ordenar como plausivel — exactamente o defeito que a recusa
+        // por dimensao existe para fechar.
+        if !dh.is_finite() || !ds.is_finite() || !de.is_finite() {
+            return f64::INFINITY;
+        }
+        let [w1, w2, w3] = self.sig.weights;
+        (w1 * dh * dh + w2 * ds * ds + w3 * de * de).sqrt()
+    }
+```
+
+
+### Abrir um envelope é autenticar o contexto, não só decifrar
+
+
+
+
+ Abrir o envelope v2 autentica o contexto do registro — agente, evento, finalidade — e devolve `None` se o blob não for um envelope, se a chave estiver errada ou se a tag falhar, incluindo um blob válido transplantado de outro evento. E o legado v1 não entra por esta porta: exige a política persistida da loja de chaves; o magic sozinho não concede permissão de compatibilidade. Separar as perguntas da verificação é isto, em código.
+
+```rust
+/// Abre um envelope v2 autenticando `ctx`. Dados v1 exigem a política
+/// persistida de [`KeyStore::open_record`]; o magic sozinho não concede
+/// permissão de compatibilidade. Devolve `None` se o blob não for um
+/// envelope, a chave estiver errada, ou a tag falhar (adulteração, corrupção,
+/// ou blob v2 de outro evento/finalidade).
+pub fn open_record(
+    key: &[u8; 32],
+    blob: &[u8],
+    ctx: &RecordContext<'_>,
+    _legacy_aad: &[u8],
+) -> Option<Vec<u8>> {
+    match sealed_version(blob)? {
+        SealVersion::V1 => None,
+        SealVersion::V2 => open_body(key, blob, &ctx.aad()),
+    }
+}
+```

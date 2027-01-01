@@ -1,7 +1,31 @@
 # Carontes: a ponte que não toma o lugar do destino
 
+> “O que é grande no homem é ser ele uma ponte e não um fim.”
+> — Friedrich Nietzsche, *Assim Falou Zaratustra* (1883–1885), Prólogo, § 4
+
+
 
 ## O nome do barqueiro
+
+> — Chegou duas vezes. Aconteceu duas vezes? — perguntou EVA.
+> — Aconteceu uma travessia e uma repetição. O barqueiro cobra por identidade, não por eco.
+
+![Carontes](imagens/arq-carontes.png)
+
+## Termos deste capítulo, sem sair do livro
+
+> **entrega pelo menos uma vez** — Pode entregar repetido; a idempotência impede efeito duplicado.
+
+> **pseudonimização** — Substituto reversível do identificador; reduz exposição, não anonimiza.
+
+> **HMAC** — Assinatura com segredo; pseudonimiza, não anonimiza.
+
+> **quarentena (de ingestão)** — Separar o não compreendido para investigar, sem descartar nem inventar.
+
+> **JSON / JSONB / JSONL** — Texto chave-valor; JSONB é a forma binária do PostgreSQL e JSONL, um por linha.
+
+
+**O que é o Carontes?** O barqueiro entre dois mundos: de um lado o PostgreSQL do órgão, que continua funcionando como sempre; do outro, o log do HeraclitusDB. **Como funciona?** Um trigger no Postgres — um vigia automático — copia cada mudança para uma tabela-fila chamada outbox, dentro da mesma transação: ou a mudança e a fila gravam juntas, ou nenhuma grava. O Carontes lê a fila, atravessa cada registro com uma chave de idempotência (o número da passagem: se ele cair no rio e tentar de novo, o destino reconhece a passagem e não cobra duas vezes) e só apaga da fila depois que o HeraclitusDB confirma com recibo. Não é leitura de WAL — o diário interno do Postgres — e o livro não finge que é: é outbox transacional, simples e honesta.
 
 Antes de falar de filas, triggers e confirmações, é preciso entender o nome. Caronte — Charon, na tradição grega — é o barqueiro que conduz as almas dos mortos pelas águas que separam o mundo dos vivos do reino de Hades. Os rios Estige e Aqueronte aparecem associados a essa travessia. Em antigos costumes funerários, uma moeda chamada óbolo podia acompanhar o morto como pagamento simbólico ao barqueiro.
 
@@ -54,3 +78,59 @@ O nome é apropriado: uma travessia. Mas a travessia não é o destino. O barque
 ## A sequência, passo a passo
 
 O caminho completo de um evento, sem atalhos: (1) a aplicação escreve na sua transação do PostgreSQL; (2) a mesma transação grava a linha na tabela outbox — ou as duas coisas acontecem, ou nenhuma; (3) a transação confirma; (4) o Carontes captura a linha da outbox — ele **não lê o WAL** do PostgreSQL, lê a tabela que a transação alimentou; (5) o evento é persistido na fila local com fsync, e só então o `202 Accepted` pode ser respondido no caminho HTTP; (6) o Carontes tenta a entrega ao HeraclitusDB com chave de idempotência; (7) o destino confirma; (8) só depois da confirmação o evento é marcado como entregue na origem; (9) em falha ou reinício, o que não foi confirmado é reenviado, e a idempotência impede duplicação. O que é garantido: nada confirmado na origem se perde em silêncio, e reenvio não duplica. O que depende de configuração: ritmo de captura, tamanho de lote, limites da fila e credenciais. O que está fora do escopo: evolução de schema da aplicação, ordenação global entre fontes distintas e transações grandes demais para a outbox — cada um desses é decisão de quem integra, nomeada aqui para não virar surpresa.
+
+> — E a moeda do barqueiro? — perguntou EVA.
+> — Idempotência. Sem ela, ninguém atravessa duas vezes fingindo que foi uma.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### O trigger escreve na outbox dentro da mesma transação
+
+
+
+
+ Este é o coração da ponte e ele vive no PostgreSQL, não no HeraclitusDB: a função de trigger monta as imagens nova e antiga da linha, constrói a chave a partir das colunas declaradas e insere na tabela outbox — dentro da transação da aplicação. Ou as duas coisas acontecem, ou nenhuma: se a transação for desfeita, não sai nada; se confirmar, a linha da outbox existe para ser capturada. O Carontes não lê o WAL; lê esta tabela.
+
+```sql
+create or replace function heraclitus.capture() returns trigger
+language plpgsql security definer set search_path = pg_catalog as $$
+declare
+    n jsonb;
+    o jsonb;
+    k text;
+begin
+    if tg_op in ('INSERT', 'UPDATE') then n := to_jsonb(new); end if;
+    if tg_op in ('UPDATE', 'DELETE') then o := to_jsonb(old); end if;
+    select string_agg(coalesce(coalesce(n, o) ->> c, ''), ':' order by i)
+      into k from unnest(tg_argv) with ordinality as a(c, i);
+    insert into heraclitus.outbox (rel, op, key, new, old)
+    values (tg_table_schema || '.' || tg_table_name, tg_op, k, n, o);
+    return null;
+end
+$$;
+```
+
+
+### A ordem é a da última linha de cada transação
+
+
+
+
+ A consulta que planeja a captura ordena as transações pela última linha de cada uma, não pela primeira — porque quem muda uma linha que outra transação mudou só o consegue depois de ela confirmar, e recebe um número acima de todos os dela. Transação que continua para lá da janela espera; transação com linha em erro fica marcada na própria consulta. Não há um «último número lido» que uma confirmação tardia possa furar: ela aparece na volta seguinte, por mais baixo que seja o número dela.
+
+```rust
+/// As transações que acabam dentro da janela, pela ordem da última linha. Uma que
+/// continue para lá dela espera: à frente pode haver outras que têm de ir primeiro.
+const PLANO: &str = "\
+    with janela as materialized ( \
+        select id, tx, coalesce(pg_column_size(new), 0) + coalesce(pg_column_size(old), 0) as peso \
+        from heraclitus.outbox where error is null order by id limit $1), \
+    fim as (select max(id) as id, count(*) as linhas from janela) \
+    select j.tx, count(*), sum(j.peso)::bigint, f.linhas, \
+        exists (select 1 from heraclitus.outbox o where o.tx = j.tx and o.error is not null), \
+        exists (select 1 from heraclitus.outbox o \
+                where o.tx = j.tx and o.id > f.id and o.error is null) \
+    from janela j cross join fim f group by j.tx, f.id, f.linhas order by max(j.id)";
+```

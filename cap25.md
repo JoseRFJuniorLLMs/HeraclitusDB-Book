@@ -1,5 +1,9 @@
 # O agente precisa provar o que fez
 
+> “O que permite ao soberano esclarecido e ao bom general vencerem [...] é o conhecimento prévio.”
+> — Sun Tzu, *A Arte da Guerra*, capítulo 13 (“O uso de espiões”)
+
+
 
 Se EVA ou outro agente diz que executou uma ação, a declaração não basta. É necessário observar o sistema de destino, confirmar o efeito e registrar a evidência. Essa regra se aplica a qualquer ferramenta:
 - intenção não é autorização;
@@ -8,7 +12,19 @@ Se EVA ou outro agente diz que executou uma ação, a declaração não basta. �
 - resultado confirmado precisa de proveniência;
 - falha precisa ser registrada sem maquiagem.
 
+> — Executei — disse EVA.
+> — Mostra o efeito no sistema de destino. “Executei” é o começo da conversa, não o comprovante.
+
 O mesmo vale para mim. Eu não posso dizer que corrigi um índice se só criei uma branch. O padrão de verdade que exijo de EVA deve ser o padrão que aplico ao meu próprio trabalho. A correção dos índices em disco só virou fato deste livro quando a carga de 20.000.000 de registros completou, sobreviveu a `kill -9` e a reinícios, e os números foram registrados; antes disso, era uma branch com uma esperança.
+
+## Termos deste capítulo, sem sair do livro
+
+> **MCP** — Protocolo de chamada de ferramentas por modelos; no livro, atrás do gateway com política.
+
+> **caixa-preta (do agente)** — Registro observável da atuação do agente; não é leitura da mente do modelo.
+
+> **Sigma (regras)** — Regras de detecção; o livro executa subconjunto declarado e recusa o resto.
+
 
 ## Governar chamadas de ferramentas com evidência
 
@@ -41,3 +57,66 @@ A investigação assistida por modelo trabalha com contexto limitado e evidênci
 — O executor instalado é o de ensaio. Ele mudou um mapa em memória. Em qual destino real o efeito foi observado?
 
 Executores de infraestrutura de verdade são fornecidos pelo ambiente que integra o componente, com credenciais, idempotência e pós-condição próprias para qualificar. No código da v4.1.0, os executores presentes são de bancada — `DryRunExecutor` e `MemoryReversibleExecutor` — e o modo autônomo é rejeitado até existirem permissão verificada e executor qualificado. Habilitar o gate não instala o executor. Autonomia, aqui, é resultado de evidência acumulada: acertos, falsos positivos com denominador claro, latência, cobertura e recuperação medidos, sem extrapolar percentual de dados sintéticos restritos para uma organização inteira. E o feedback do analista entra como registro acrescentado para avaliação fora do fluxo, melhorando a próxima versão sem apagar que a anterior gerou o sinal. O Sentinel, portanto, não é apresentado neste livro como um SOC operado nem com métricas reais de detecção: providers, credenciais e executores reais dependem do hospedeiro que o integrar. O dado operacional honesto que a carga de 20 milhões deixou sobre ele é o limite já registrado: busca, grafo, SOC e agente juntos esgotaram a memória no replay das views. Painel que apresenta eventos persistidos não é detector autônomo — e detector sem executor qualificado não é proteção, é observação bem organizada. Observação bem organizada já é muito. Só não é a mesma coisa.
+
+> — Confiança no agente, então? — perguntou EVA.
+> — Confiança com recibo. Sem recibo, é só simpatia automatizada.
+
+## O código, sem maquiagem
+
+Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
+
+### A evidência distingue pedir, autorizar, executar e observar
+
+
+
+
+ O vocabulário da evidência é uma enumeração fechada, e a ordem das variantes é parte do formato porque a tag entra no hash canônico: corrida iniciada e terminada, modelo invocado, ferramenta pedida, autorizada, negada, invocada, terminada, aprovação humana pedida, concedida, negada, política avaliada — e, separada de todas, efeito externo observado. Intenção não é autorização, autorização não é execução, execução iniciada não é resultado: cada uma é um evento distinto, e só o efeito observado no destino fecha a cadeia.
+
+```rust
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum AgentEvidenceKindV1 {
+    RunStarted,
+    RunFinished,
+    ModelInvocationStarted,
+    ModelInvocationFinished,
+    ToolRequested,
+    ToolAuthorized,
+    ToolDenied,
+    ToolInvocationStarted,
+    ToolInvocationFinished,
+    HumanApprovalRequested,
+    HumanApprovalGranted,
+    HumanApprovalDenied,
+    PolicyEvaluated,
+    AgentOutputProduced,
+    ExternalEffectObserved,
+    ErrorObserved,
+    ArtifactReferenced,
+}
+```
+
+
+### Autonomia falha fechada: sem gates e benchmark, não habilita
+
+
+
+
+ O portão da autonomia acumula o que falta — tamanho do benchmark abaixo do mínimo, taxa de falsos positivos acima do teto, gates adversariais não passados — e, havendo qualquer falta, devolve erro com a lista, em vez de habilitar com um aviso. Não há caminho em que explicação persuasiva promova proposta a execução: ou a evidência exigida existe e é verificável, ou o estado autônomo nem se constrói. Habilitar o gate, ainda assim, não instala o executor.
+
+```rust
+        if evidence.benchmark_events < requirements.min_benchmark_events {
+            missing.push("benchmark-size".to_owned());
+        }
+        if evidence.false_positive_rate > requirements.max_false_positive_rate {
+            missing.push("false-positive-rate".to_owned());
+        }
+        if !missing.is_empty() {
+            return Err(AutonomyError::GatesNotPassed(missing));
+        }
+        Ok(Self {
+            enabled: true,
+            activated_at_lsn,
+            benchmark_id: evidence.benchmark_id,
+        })
+    }
+```

@@ -1,9 +1,37 @@
 # O que a v6 não pode fingir
 
+> “Toda guerra se baseia no engano.”
+> — Sun Tzu, *A Arte da Guerra*, capítulo 1 (“Avaliações”)
+
+
 
 Concluir uma versão não significa que todas as promessas do projeto estejam demonstradas. A existência de módulos não equivale à qualificação integral. Uma especificação não é implementação. Um teste escrito não é um teste executado. Um build verde não prova semântica correta.
 
+> — Mas o módulo existe — disse EVA.
+> — Existe. Eu também existo e nem por isso estou qualificado para tudo que o meu nome sugere.
+
 O HeraclitusDB precisa distinguir:
+
+## Termos deste capítulo, sem sair do livro
+
+> **índices em disco** — Índices selados em disco, RAM só para o mapa; foi o que destravou a carga de 20 milhões.
+
+> **Delta Lake / Iceberg (formatos de tabela)** — Formatos que versionam tabelas colunares no lakehouse; contagem igual não prova equivalência total.
+
+> **Raft (OpenRaft)** — Consenso por maioria com líder; no livro, atrás de feature e com autenticação de nós pendente.
+
+> **Sentinel / SOC** — Análise de segurança derivada dos eventos; observação organizada, não SOC operado.
+
+> **falta de memória (OOM)** — Sem RAM para continuar; foi o teto dos índices residentes na carga de 20 milhões.
+
+> **orçamento global de memória** — Teto de RAM coordenado entre componentes; pendência provada da issue #53.
+
+> **compactação de segmentos** — Reorganizar segmentos sem mudar a história; na v4.1.0 é pendência provada da issue #53.
+
+> **autenticação** — Provar quem está agindo, com credencial verificável; nome declarado não basta.
+
+> **backup / manifesto de backup assinado** — Cópia com inventário verificável; na v4.1.0 ainda sem assinatura que prove a origem (pendência da issue #53).
+
 
 1. mecanismo implementado;
 2. mecanismo testado;
@@ -24,3 +52,6 @@ Os pontos concretos que a Parte V vai relatar são estes, e convém anunciá-los
 Uma matriz de aceitação honesta tem essas linhas escritas, com estado e responsável, em vez de substituí-las por linguagem de certeza. Inconclusivo não conta como aprovação, falha do laboratório não vira vulnerabilidade do banco, e candidato adversarial exige reprodução independente com estado inicial controlado. Corrigir só o que foi provado é a regra — e ela é narrável, porque foi exatamente o que separou os cerca de 48 defeitos corrigidos dos que foram registrados e não corrigidos por não terem sido reproduzidos.
 
 É com essa régua que entramos na arquitetura v4. Cada capítulo seguinte nomeia a feature que liga a capacidade, o modo efetivamente construído e o limite conhecido. Onde o livro não puder sustentar a frase, ele dirá que não pode. EVA vigia.
+
+> — Então a v6 está pronta? — perguntou EVA.
+> — Está pronta para dizer, item por item, onde ainda não está. É o começo de qualquer prontidão séria.
