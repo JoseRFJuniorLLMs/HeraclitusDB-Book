@@ -119,6 +119,18 @@ Um painel útil reúne progresso de leitura, persistência, entrega e projeção
 
 Gotardo percorre a cadeia inteira: retificação identificada na origem, persistida na borda, confirmada no servidor e interpretada na projeção apropriada. Cada condição pode ter acontecido num instante diferente. O painel de operação precisa explicar esses intervalos, inclusive quando uma fonte naturalmente silenciosa não deveria gerar alerta. Fred motinha fecha o terminal com o procedimento documentado. Agora a equipe sabe quais sinais observar quando ele não estiver presente para contar como a demonstração funcionou.
 
+## Por que Carontes? O barqueiro da mitologia grega
+
+O nome vem de Caronte — Charon, em grego —, o barqueiro do mundo dos mortos na mitologia grega. Na tradição clássica, ele conduz as almas através das águas que separam o mundo dos vivos do domínio de Hades, frequentemente associadas aos rios Estige e Aqueronte. A imagem mais conhecida é a do barqueiro que recebe os passageiros e os transporta para o outro lado. Em costumes funerários antigos, uma moeda, o óbolo, podia ser colocada junto ao morto como pagamento simbólico da travessia.
+
+Caronte não é o juiz das almas nem o soberano do destino para o qual navegam. Sua função é mais delimitada: realizar a passagem entre duas margens. É justamente essa imagem que dá sentido ao nome da crate `heraclitus-carontes`.
+
+Na arquitetura do HeraclitusDB, Carontes ocupa a fronteira entre sistemas externos e o registro de eventos do banco. Recebe acontecimentos produzidos em outro ambiente, conserva-os numa fila persistente e os conduz até o HeraclitusDB, acompanhando a confirmação da entrega. PostgreSQL é uma das origens possíveis; a entrada HTTP é outra. O destino, porém, não é Carontes: é o próprio HeraclitusDB.
+
+A analogia tem limites e é importante respeitá-los. Eventos não são almas, a fila não é um rio mitológico e o banco não é o Hades. A metáfora descreve uma responsabilidade arquitetural: transportar dados entre dois mundos sem confundir a ponte com a origem ou com o destino. A persistência da fila, as tentativas de entrega e a idempotência são os mecanismos concretos que dão consistência a essa travessia.
+
+**Carontes não decide o significado do acontecimento. Ele garante, dentro dos limites do seu contrato, que o evento recebido atravesse a fronteira e chegue ao sistema responsável por registrá-lo.**
+
 ## Carontes: fila durável entre a origem e o servidor
 
 Na versão v4.1.0, a integração com PostgreSQL ganhou uma fronteira própria: `heraclitus-carontes`. Esmyke abre o manifesto e encontra dois executáveis que partilham o mesmo ponto de entrada: `heraclitus-carontes` e `heraclitus-intake`, este último mantido para compatibilidade com instalações existentes. A dependência do protocolo PostgreSQL fica neste processo. O servidor HeraclitusDB continua a receber eventos pelo seu cliente e protocolo; não precisa incorporar o driver PostgreSQL.
