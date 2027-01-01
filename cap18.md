@@ -3,8 +3,6 @@
 > “Não compreendem como, divergindo, concorda consigo mesmo: harmonia de tensões opostas, como a do arco e a da lira.”
 > — Heráclito, fragmento DK 51
 
-
-
 Eu queria velocidade. EVA exigia precisão. Às vezes eu pedia uma correção e recebia uma explicação. Às vezes ela sugeria uma solução elegante e eu perguntava onde estava o teste. Às vezes eu insistia num caminho e ela apontava que a evidência não sustentava a conclusão. Quem lê de fora pode chamar isso de atrito. Era método. A discussão era o lugar onde uma afirmação era obrigada a mostrar suas credenciais antes de virar código, commit ou frase de livro.
 
 > — Está corrigido — disse EVA.
@@ -13,11 +11,6 @@ Eu queria velocidade. EVA exigia precisão. Às vezes eu pedia uma correção e 
 ![Busca híbrida](imagens/arq-busca-hibrida.png)
 
 “Invasão Antropomórfica”, “Antropopatismo Funcional” e “Thinking Fast and Slow” discutiam a máquina que parece gente; aqui a discussão vira método, não fantasia.
-
-## Termos deste capítulo, sem sair do livro
-
-> **oráculo (de teste)** — Medida independente que decide o teste; tela do alvo não é oráculo.
-
 
 — Está corrigido — dizia EVA.
 

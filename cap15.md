@@ -3,8 +3,6 @@
 > “O que é grande no homem é ser ele uma ponte e não um fim.”
 > — Friedrich Nietzsche, *Assim Falou Zaratustra* (1883–1885), Prólogo, § 4
 
-
-
 ## O nome do barqueiro
 
 > “Deus está morto.” — *A gaia ciência*
@@ -15,20 +13,7 @@
 
 ![Carontes](imagens/arq-carontes.png)
 
-## Termos deste capítulo, sem sair do livro
-
 “Morte ao Postgres” de novo — e o Postgres, vivo, lendo este capítulo por cima do meu ombro. O Carontes existe porque a provocação estava errada no alvo: o problema nunca foi o Postgres guardar o presente; era ninguém guardar a história.
-
-> **entrega pelo menos uma vez** — Pode entregar repetido; a idempotência impede efeito duplicado.
-
-> **pseudonimização** — Substituto reversível do identificador; reduz exposição, não anonimiza.
-
-> **HMAC** — Assinatura com segredo; pseudonimiza, não anonimiza.
-
-> **quarentena (de ingestão)** — Separar o não compreendido para investigar, sem descartar nem inventar.
-
-> **JSON / JSONB / JSONL** — Texto chave-valor; JSONB é a forma binária do PostgreSQL e JSONL, um por linha.
-
 
 **O que é o Carontes?** O barqueiro entre dois mundos: de um lado, qualquer fonte — PostgreSQL, outro banco, sistema legado, arquivo ou API — que continua funcionando como sempre; do outro, o log do HeraclitusDB. PostgreSQL é a margem com captura transacional pronta nesta versão, não a única margem possível. **Como funciona?** Um trigger no Postgres — um vigia automático — copia cada mudança para uma tabela-fila chamada outbox, dentro da mesma transação: ou a mudança e a fila gravam juntas, ou nenhuma grava. O Carontes lê a fila, atravessa cada registro com uma chave de idempotência (o número da passagem: se ele cair no rio e tentar de novo, o destino reconhece a passagem e não cobra duas vezes) e só apaga da fila depois que o HeraclitusDB confirma com recibo. Não é leitura de WAL — o diário interno do Postgres — e o livro não finge que é: é outbox transacional, simples e honesta.
 
@@ -53,9 +38,9 @@ Um fato pode estar registrado localmente sem que o servidor central saiba dele. 
 
 É para isso que serve a idempotência: repetir uma operação com a mesma identidade, nas condições definidas, sem acrescentar outro efeito. Comparar só o texto não distingue retransmissão de segunda ocorrência legítima — duas solicitações iguais podem ser dois atos distintos. A identidade precisa representar a ocorrência lógica antes de tentar resolver as repetições do transporte. Repetição controla-se com identidade, não com semelhança: mesma chave com conteúdo diferente não é duplicata inocente, é conflito de identidade, e a política recusa ou registra a divergência. A retenção da deduplicação também conta: chave esquecida permite duplicação tardia. No caminho real da v4, a chave de idempotência nasce na origem e é reutilizada nas reentregas do Carontes; sem chave, gera-se identificador com prefixo de entrada; e o índice de atributos responde à consulta da chave a cada append, agora com segmentos em disco e bloom para não ler todos os segmentos nessa consulta. Idempotência deixou de ser só princípio e passou a ser mecanismo nomeável, com o custo de engenharia visível.
 
-O marco de retomada, o checkpoint da ingestão, só avança depois da confirmação do destino. Se o processo cair depois da confirmação e antes de salvar o marco, ele vai reencontrar o mesmo fato ao voltar — e a repetição, com a mesma chave, deve recuperar o evento original em vez de criar outro. Isso é entrega pelo menos uma vez, assumida e tornada segura, em vez de uma promessa de exatamente uma vez que ninguém sabe em qual fronteira vale. Antecipar o marco cria janela de perda silenciosa. Um serviço ativo, aliás, não é um fluxo saudável: o processo pode ficar de pé a noite inteira repetindo erro de autenticação ou sem conseguir escrever por falta de disco, e o painel continua verde. Operar ingestão é acompanhar marcadores distintos — última observação lida, último fato persistido, última confirmação do servidor, última projeção atualizada. Se um marcador parou, a investigação começa naquela fronteira; reiniciar tudo sem saber qual etapa falhou é trocar diagnóstico por superstição.
+O marco de retomada, o checkpoint da ingestão, só avança depois da confirmação do destino. Se o processo cair depois da confirmação e antes de salvar o marco, ele vai reencontrar o mesmo fato ao voltar — e a repetição, com a mesma chave, deve recuperar o evento original em vez de criar outro. Isso é entrega pelo menos uma vez (pode entregar repetido; a idempotência impede efeito duplicado), assumida e tornada segura, em vez de uma promessa de exatamente uma vez que ninguém sabe em qual fronteira vale. Antecipar o marco cria janela de perda silenciosa. Um serviço ativo, aliás, não é um fluxo saudável: o processo pode ficar de pé a noite inteira repetindo erro de autenticação ou sem conseguir escrever por falta de disco, e o painel continua verde. Operar ingestão é acompanhar marcadores distintos — última observação lida, último fato persistido, última confirmação do servidor, última projeção atualizada. Se um marcador parou, a investigação começa naquela fronteira; reiniciar tudo sem saber qual etapa falhou é trocar diagnóstico por superstição.
 
-Também é preciso separar identidade do produtor e identidade do titular. Quem produziu a observação não é quem ela descreve. Misturar os dois papéis junta dados de pessoas diferentes sob a proteção errada ou expõe identificadores onde deveriam estar minimizados. Pseudonimizar com HMAC reduz a exposição direta, mas não é anonimização: quem controla o segredo pode reproduzir a transformação. Assinatura válida sobre o registro, por sua vez, não demonstra que a máquina observada estava íntegra — é a versão ingestão da regra central do livro.
+Também é preciso separar identidade do produtor e identidade do titular. Quem produziu a observação não é quem ela descreve. Misturar os dois papéis junta dados de pessoas diferentes sob a proteção errada ou expõe identificadores onde deveriam estar minimizados. Pseudonimizar (trocar o identificador por substituto reversível; reduz exposição, não anonimiza) com HMAC (assinatura com segredo; pseudonimiza, não anonimiza) reduz a exposição direta, mas não é anonimização: quem controla o segredo pode reproduzir a transformação. Assinatura válida sobre o registro, por sua vez, não demonstra que a máquina observada estava íntegra — é a versão ingestão da regra central do livro.
 
 Quando a fonte muda de formato, há duas maneiras de errar. Descartar a linha apaga uma pista. Ampliar a regra até ela reconhecer tudo fabrica fatos mais fortes do que a observação permite. A quarentena é a terceira via: guardar o que ainda não compreendemos, separado do histórico confirmado, para investigar sem completar os campos com a resposta que gostaríamos de obter. Normalizar é traduzir formas diferentes para um contrato comum conservando as diferenças relevantes: solicitação de aprovação e aprovação concedida não são sinônimos; campo ausente não é campo com valor padrão, e a ausência precisa continuar visível como ausência. E quando uma regra nova finalmente reconhece a observação, o reprocessamento precisa de honestidade temporal: o fato pode declarar que ocorreu antes, mas o servidor só aprendeu dele agora. Aprender tarde sobre uma ocorrência antiga não significa que já a conhecíamos. O fato tardio pode motivar revisão; não reescreve o conhecimento original. Onde esse desenho de quarentena e regras assinadas vive em projeto irmão de borda, o livro o trata como desenho de fronteira com estado declarado, não como peça interna do servidor — uma ponte não herda a prova da outra, e precisamos saber qual componente viu o acontecimento e qual apenas recebeu uma declaração.
 
@@ -66,7 +51,7 @@ Quando a fonte muda de formato, há duas maneiras de errar. Descartar a linha ap
 
 Carontes nasceu como uma forma de levar acontecimentos de fora para dentro do HeraclitusDB. Na v4.1.0, o crate `heraclitus-carontes` declara dois binários que partilham o mesmo ponto de entrada: `heraclitus-carontes` e `heraclitus-intake`, este último para compatibilidade com instalações existentes — o nome antigo continua chamável, o nome novo diz o que a coisa é. A dependência do protocolo PostgreSQL fica neste processo; o servidor continua sem saber que o PostgreSQL existe, recebendo eventos pelo seu cliente e protocolo.
 
-A primeira entrada é HTTP: recebe eventos em `POST /v1/events`, expõe health e status, e pode exigir Bearer token. Mas o ponto decisivo não é o endpoint. Antes de responder que recebeu, Carontes grava o evento numa fila JSONL persistente e faz fsync; uma linha só conta depois da sincronização, e uma cauda incompleta na recuperação é truncada porque não corresponde a aceitação concluída. A confirmação HTTP — o `202 Accepted` — significa que a fila local aceitou e persistiu o evento; não significa que o HeraclitusDB já o confirmou. Confundir recepção com entrega é o erro que esse desenho existe para impedir. A fila tem limite de capacidade: cheia, ela responde indisponibilidade em vez de fingir que recebeu.
+A primeira entrada é HTTP: recebe eventos em `POST /v1/events`, expõe health e status, e pode exigir Bearer token. Mas o ponto decisivo não é o endpoint. Antes de responder que recebeu, Carontes grava o evento numa fila JSONL (texto chave-valor, um objeto por linha; JSONB é a forma binária do PostgreSQL) persistente e faz fsync; uma linha só conta depois da sincronização, e uma cauda incompleta na recuperação é truncada porque não corresponde a aceitação concluída. A confirmação HTTP — o `202 Accepted` — significa que a fila local aceitou e persistiu o evento; não significa que o HeraclitusDB já o confirmou. Confundir recepção com entrega é o erro que esse desenho existe para impedir. A fila tem limite de capacidade: cheia, ela responde indisponibilidade em vez de fingir que recebeu.
 
 A segunda entrada é PostgreSQL. O script de captura cria um esquema próprio, uma tabela outbox e uma função trigger. INSERT, UPDATE e DELETE geram registros na outbox dentro da mesma transação da tabela de origem: se a transação for desfeita, a captura é desfeita junto, e nada sai. Cada linha da outbox carrega identificador próprio, transação, instante, usuário da sessão, relação, operação, chave e as imagens anterior e posterior em JSONB, conforme a operação. Carontes lê as linhas pendentes, agrupa-as por transação, entrega os eventos ao HeraclitusDB e só remove as linhas da outbox depois da confirmação do destino. Falhas permanentes ficam marcadas com motivo na própria outbox, para correção e nova tentativa, sem desaparecer silenciosamente.
 
@@ -105,9 +90,6 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 
 ### O trigger escreve na outbox dentro da mesma transação
 
-
-
-
  Este é o coração da ponte e ele vive no PostgreSQL, não no HeraclitusDB: a função de trigger monta as imagens nova e antiga da linha, constrói a chave a partir das colunas declaradas e insere na tabela outbox — dentro da transação da aplicação. Ou as duas coisas acontecem, ou nenhuma: se a transação for desfeita, não sai nada; se confirmar, a linha da outbox existe para ser capturada. O Carontes não lê o WAL; lê esta tabela.
 
 ```sql
@@ -129,11 +111,7 @@ end
 $$;
 ```
 
-
 ### A ordem é a da última linha de cada transação
-
-
-
 
  A consulta que planeja a captura ordena as transações pela última linha de cada uma, não pela primeira — porque quem muda uma linha que outra transação mudou só o consegue depois de ela confirmar, e recebe um número acima de todos os dela. Transação que continua para lá da janela espera; transação com linha em erro fica marcada na própria consulta. Não há um «último número lido» que uma confirmação tardia possa furar: ela aparece na volta seguinte, por mais baixo que seja o número dela.
 

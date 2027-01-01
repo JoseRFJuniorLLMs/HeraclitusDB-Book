@@ -3,8 +3,6 @@
 > “A invencibilidade depende de nós; a vulnerabilidade do inimigo, dele.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 4 (“Disposições táticas”)
 
-
-
 O workspace também contém `heraclitus-sentinel`, um plano derivado de segurança atrás da feature `soc`; `heraclitus-agent` e `heraclitus-agent-gateway`, que separam lógica de evidência e superfícies de rede atrás da feature `agent`; `heraclitus-telemetry-health`, que reconstrói saúde de sensores a partir de eventos; e `heraclitus-qualifier`, um harness para qualificação reproduzível. Há ainda ferramentas de ETL de dados abertos, simulador determinístico de falhas e infraestrutura HUME. Mas presença no workspace não é prova de integração.
 
 > — Vinte milhões — disse EVA.
@@ -14,16 +12,9 @@ O workspace também contém `heraclitus-sentinel`, um plano derivado de seguran�
 
 “HeraclitusDB — LABRA/AGU” levou o desenho para a conversa institucional; este capítulo conta o que a conversa cobrou do código.
 
-## Termos deste capítulo, sem sair do livro
-
 “Apache Arrow para substituir serde_json::Value no pipeline analítico” começou como comparação de formatos e terminou como fronteira de desenho: Arrow é contrato, Parquet é arquivo, JSON é conveniência com custo.
 
-> **SSA (atribuição única estática)** — Cada valor definido uma vez; dependências ficam verificáveis.
-
-> **sketch probabilístico** — Resumo compacto com erro controlado, sem guardar o fluxo inteiro.
-
-
-**O tier** é o arquivo de estudo: exporta cada segmento selado uma única vez como Parquet — formato aberto, colunar, feito para análise — com metadados Iceberg/Delta por cima. O analista estuda no lago; para provar, volta ao log. Verificado com 20 milhões de linhas.
+**O tier** é o arquivo de estudo: exporta cada segmento selado uma única vez como Parquet — formato aberto, colunar, feito para análise — com metadados Iceberg (formato que versiona tabelas colunares no lakehouse, como o Delta; contagem igual não prova equivalência total)/Delta por cima. O analista estuda no lago; para provar, volta ao log. Verificado com 20 milhões de linhas.
 
 ![Raft](imagens/arq-raft.png)
 
@@ -39,7 +30,7 @@ Compilar para acelerar é uma frase fácil de dizer e difícil de sustentar. Ant
 
 — Essa é exatamente a pergunta que o livro não pode responder com um sim genérico.
 
-O trio HUME tem três papéis distintos. `hume-kernel` é infraestrutura de execução colunar — buffers alinhados, vetores, vetores de seleção — e é dependência real de componentes do workspace, como o analytics e o índice de atributos: ativo transitivo, ainda que não apareça no manifesto do servidor. `hume-ir` representa expressões escalares numa forma intermediária linear em SSA, atribuição única estática: cada valor é definido uma vez, o que torna dependências e uso antes da definição fáceis de verificar. Os tipos são deliberadamente poucos — inteiro, ponto flutuante, booleano — e as operações são constantes, leitura de coluna, aritmética, comparação e lógica. Não há strings, nulos, ramificações nem agregações nessa enumeração, e o livro não vai inventá-las. `hume-sketches` guarda estruturas probabilísticas de resumo.
+O trio HUME tem três papéis distintos. `hume-kernel` é infraestrutura de execução colunar — buffers alinhados, vetores, vetores de seleção — e é dependência real de componentes do workspace, como o analytics e o índice de atributos: ativo transitivo, ainda que não apareça no manifesto do servidor. `hume-ir` representa expressões escalares numa forma intermediária linear em SSA (cada valor definido uma vez; dependências ficam verificáveis), atribuição única estática: cada valor é definido uma vez, o que torna dependências e uso antes da definição fáceis de verificar. Os tipos são deliberadamente poucos — inteiro, ponto flutuante, booleano — e as operações são constantes, leitura de coluna, aritmética, comparação e lógica. Não há strings, nulos, ramificações nem agregações nessa enumeração, e o livro não vai inventá-las. `hume-sketches` (resumo compacto com erro controlado, sem guardar o fluxo inteiro) guarda estruturas probabilísticas de resumo.
 
 Antes da velocidade vem a verificação. O verificador confere numeração, uso após definição e compatibilidade de tipos. O interpretador de referência avalia a mesma representação sem otimização e serve de régua: se um passe de otimização muda o resultado, o passe está errado, por mais rápido que seja. O JIT, atrás da sua feature, usa Cranelift para gerar um filtro nativo que percorre as linhas e escreve uma máscara de sobrevivência — quais linhas ficam, quais saem — separando a decisão de seleção da cópia do conteúdo.
 
@@ -48,8 +39,6 @@ Antes da velocidade vem a verificação. O verificador confere numeração, uso 
 — Aí está a honestidade que o manifesto do workspace já pratica: o comentário na raiz declara que `hume-ir` e `hume-sketches` não tinham consumidor naquele snapshot, embora fossem mantidos como infraestrutura para uma especificação futura de vetorização JIT e de resumos probabilísticos. Foram, aliás, apagados numa limpeza e restaurados no mesmo dia — fato documentado no próprio código, e boa anedota porque é verdade verificável, não enfeite. Mas “sem dependentes” e “morto” não são a mesma coisa — e “implementado” e “em uso pelo servidor” também não. Consultas SQL não passam pelo JIT: o analytics usa DataFusion e Arrow e depende de `hume-kernel`; o caminho representação–JIT não está ligado ao servidor. E a exportação Parquet verificada em vinte milhões de linhas pertence ao tier, não ao HUME — não atribuir o número ao componente errado é justamente a lição deste capítulo.
 
 Compilar tem custo inicial. Para poucas linhas, interpretar pode ser mais barato; para uma expressão reutilizada sobre muitas linhas, o custo se amortiza. Um limiar de promoção só deve ser recomendado depois de medição com os dois caminhos partindo do mesmo ponto: mesmas colunas prontas, mesmo corte, mesma expressão, custo de compilação dentro do cronômetro e equivalência das máscaras conferida, inclusive nas fronteiras — o valor igual ao limite não é maior que o limite. Kernels e máscaras, por fim, consomem memória que hoje não tem teto global coordenado entre componentes: o orçamento global de memória da issue #53 conversa também com este capítulo.
-
-
 
 — Você não quer escrever que está tudo pronto?
 
@@ -66,7 +55,6 @@ O salto da v3 para a arquitetura v4 não está em uma lista maior de nomes. Est�
 — Está de pé e com as pendências escritas na porta. O rio continua passando por ela. Na segunda metade, a gente atravessa: quem é EVA quando sai da conversa, que projetos irmãos pensam em outras direções, e como se trava a guerra contra o autoengano sem transformar o livro em marcha triunfal.
 
 O rio não esquece. Mas lembrar, como este livro inteiro tenta demonstrar, é um trabalho — com watermark, corte, feature, fsync e prova do tamanho exato da promessa.
-
 
 ## O benchmark de vinte milhões, com método
 
@@ -89,10 +77,7 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 
 ### O platô dos 7,34 milhões, registrado no cabeçalho do módulo
 
-
-
-
- O número que o benchmark disse — e o «não» que ele disse primeiro — ficou escrito no cabeçalho do módulo que o corrigiu: antes, o índice mantinha todos os postings e o dicionário em RAM, cerca de 623 bytes por registro medidos numa carga de 20 milhões, com platô por falta de memória em 7,34 milhões numa máquina de 7,8 GB. Depois, o snapshot residente é só o segmento ativo, com teto em bytes; ao passar do teto, sela em ficheiro imutável ordenado e a RAM é libertada. Engenharia que não termina no manifesto é isto: a medição vira comentário permanente junto do código que ela condenou.
+ O número que o benchmark disse — e o «não» que ele disse primeiro — ficou escrito no cabeçalho do módulo que o corrigiu: antes, o índice mantinha todos os postings e o dicionário em RAM, cerca de 623 bytes por registro medidos numa carga de 20 milhões, com platô por falta de memória (sem RAM para continuar; foi o teto dos índices residentes na carga de 20 milhões) em 7,34 milhões numa máquina de 7,8 GB. Depois, o snapshot residente é só o segmento ativo, com teto em bytes; ao passar do teto, sela em ficheiro imutável ordenado e a RAM é libertada. Engenharia que não termina no manifesto é isto: a medição vira comentário permanente junto do código que ela condenou.
 
 ```rust
 //! Segmentos selados do índice de atributos em disco (issue #49).
@@ -105,11 +90,7 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 //! e a RAM é libertada. Consultas fazem fan-out ativo + segmentos.
 ```
 
-
 ### Antes da velocidade, o verificador da IR
-
-
-
 
  O verificador confere as três invariantes que habilitam qualquer tier de compilação a assumir a IR válida sem revalidar: numeração densa com definição única, dominância causal (cada operando definido antes do uso) e boa-tipagem. O interpretador de referência avalia a mesma representação sem otimização e serve de régua: se um passe de otimização divergir dele, quem está errado é o passe. Compilar para acelerar só depois de saber o que se está acelerando — e de poder conferir.
 

@@ -3,9 +3,7 @@
 > “Procurei a mim mesmo.”
 > — Heráclito, fragmento DK 101
 
-
 *Parte Ix — A Guerra Contra O Autoengano*
-
 
 Sun Tzu ensina, em leitura ampla, que estratégia também é escolher batalhas. Na engenharia, insistir numa solução só porque já gastamos tempo nela é desperdiçar recursos duas vezes: uma no caminho errado, outra no adiamento do caminho certo. A guerra contra o autoengano começa, portanto, antes do teste: começa na disposição de ouvir um resultado que contraria a ideia que nos custou semanas.
 
@@ -14,16 +12,7 @@ Sun Tzu ensina, em leitura ampla, que estratégia também é escolher batalhas. 
 
 ![Auditor](imagens/arq-auditor.png)
 
-## Termos deste capítulo, sem sair do livro
-
 “Lei de Benford — Detecção de Fraude Bancária”, de 2024, já era isto: desconfiar de número sem método. A auditoria deste capítulo é o Benford aplicado ao meu próprio código.
-
-> **kill -9 (encerramento forçado)** — Morte imediata do processo, sem limpeza; uma camada de falha, não todas.
-
-> **fixture** — Bancada preparada e descrita do experimento; sem ela, resultado não se interpreta.
-
-> **cursor** — Posição de leitura de um consumidor; não transfere permissões entre donos.
-
 
 **O auditor** é o fiscal que não trabalha na casa: um programa separado que recebe o recibo assinado do estado e recalcula hashes e árvore de Merkle por conta própria. Ele não pergunta ao servidor "está tudo certo?"; ele confere a matemática. Se um byte foi adulterado, o auditor aponta onde a corrente quebrou.
 
@@ -35,7 +24,7 @@ O resultado da GPU foi um aviso. A investigação do HUME/DataFusion e a decisã
 
 A distinção é fina e decisiva. Teste defeituoso é aquele que mede outra coisa que não o contrato declarado: cronômetro que inclui a compilação de um caminho e não a do outro, colunas já materializadas para um lado e leitura de disco para o outro, limiar de promoção recomendado sem medição com os dois caminhos partindo do mesmo ponto. Corrigir isso é obrigação. Mudar a régua é outra operação: redefinir sucesso depois de ver o número, escolher a métrica que favorece a ideia, comparar contra a linha de base mais fraca disponível. A primeira operação melhora a medida; a segunda melhora o humor. Só uma delas é engenharia.
 
-A medição de dezembro de 2026 e janeiro de 2027 deu a este capítulo os números que ele não tinha nas versões anteriores — e deu também o exemplo completo do ciclo: derrota, diagnóstico, correção, prova. A carga de 20.000.000 de registros na v4.1.0 primeiro empacou por volta de 7,3 milhões: os índices viviam em RAM, custando cerca de 880 bytes por registro, e a memória acabou. O servidor caiu, foi levantado de novo — regra da casa em teste longo: caiu, sobe; nunca deixar parado — e o diagnóstico foi o que o desenho já deveria ter dito: índice é projeção, e projeção não pode exigir a memória que a fonte canônica não exige. A correção levou os índices para o disco. Com ela, a carga completou os 20.000.000 de registros com a RAM do servidor entre 0,87 e 1,20 GB, sobreviveu a encerramento forçado (`kill -9`) e a reinícios da máquina sem perda nem duplicação, e a exportação Parquet/Iceberg/Delta foi verificada nas mesmas 20.000.000 de linhas — a contagem exportada bateu com a contagem carregada. O Raft foi exercitado com três nós, atrás da feature `replication`, sem que isso apague o fato de que o modo padrão continua sendo log shipping de líder único, sem promessa de failover.
+A medição de dezembro de 2026 e janeiro de 2027 deu a este capítulo os números que ele não tinha nas versões anteriores — e deu também o exemplo completo do ciclo: derrota, diagnóstico, correção, prova. A carga de 20.000.000 de registros na v4.1.0 primeiro empacou por volta de 7,3 milhões: os índices viviam em RAM, custando cerca de 880 bytes por registro, e a memória acabou. O servidor caiu, foi levantado de novo — regra da casa em teste longo: caiu, sobe; nunca deixar parado — e o diagnóstico foi o que o desenho já deveria ter dito: índice é projeção, e projeção não pode exigir a memória que a fonte canônica não exige. A correção levou os índices para o disco. Com ela, a carga completou os 20.000.000 de registros com a RAM do servidor entre 0,87 e 1,20 GB, sobreviveu a encerramento forçado (`kill -9` — morte imediata do processo, sem limpeza; uma camada de falha, não todas) e a reinícios da máquina sem perda nem duplicação, e a exportação Parquet/Iceberg/Delta foi verificada nas mesmas 20.000.000 de linhas — a contagem exportada bateu com a contagem carregada. O Raft foi exercitado com três nós, atrás da feature `replication`, sem que isso apague o fato de que o modo padrão continua sendo log shipping de líder único, sem promessa de failover.
 
 Esses números entram no livro com ambiente e método, nunca como promessa universal de desempenho. E entram acompanhados do limite registrado na mesma fila de testes: busca, grafo, SOC e agente juntos sobre os 20 milhões esgotaram a RAM no replay das views. É o tipo de frase que dá credibilidade a todas as outras. Um relatório de carga sem nenhum limite registrado não é um relatório; é um anúncio.
 
@@ -48,7 +37,7 @@ Na virada para 2027, a auditoria mudou de escala e de método. Foi uma auditoria
 > “Onde estava o id, ali estará o ego.” — *Novas conferências introdutórias sobre psicanálise*
 > — Sigmund Freud
 
-A mesma disciplina governa o teste adversarial com agentes. Um agente que propõe um ataque participa do experimento. A narrativa dele sobre o que aconteceu não é prova de nada — é mais um dado a confrontar com observação independente. O modelo sugere hipóteses, o código segura a fronteira, e um oráculo determinístico decide se a observação satisfaz o contrato declarado.
+A mesma disciplina governa o teste adversarial com agentes. Um agente que propõe um ataque participa do experimento. A narrativa dele sobre o que aconteceu não é prova de nada — é mais um dado a confrontar com observação independente. O modelo sugere hipóteses, o código segura a fronteira, e um oráculo (medida independente que decide o teste; tela do alvo não é oráculo) determinístico decide se a observação satisfaz o contrato declarado.
 
 — O agente disse que derrubou o servidor — disse EVA.
 
@@ -62,7 +51,7 @@ Reprodução também tem critério: repetir três vezes sobre um estado já corr
 
 O laboratório onde isso acontece faz parte da evidência — é a lição da Arena, o ambiente de experimento descartável e isolado. Uma tentativa de alterar um registro pode falhar porque o alvo recusou a alteração — ou porque o arquivo esperado nem existia. A primeira situação é uma observação sobre o alvo; a segunda torna o experimento inconclusivo. Sem descrever o que foi efetivamente preparado — alvo, binário, dados, permissões, limites, semente —, não há como distinguir mérito do mecanismo de acidente da bancada. Isolamento também precisa ser descrito pelo alcance real, não pelo nome: aparecer como root dentro de um namespace não concede poderes sobre a máquina hospedeira; identidade, capabilities, montagens e rede são dimensões distintas, e uma montagem acidental com escrita sobre diretório sensível compromete a fronteira mesmo com todo o resto correto. Se o ambiente não suporta o mecanismo de isolamento, a abertura da arena deve ser recusada — nunca substituída silenciosamente por um shell comum. Confirmação operacional não corrige configuração que não isola.
 
-— A fixture foi destruída. Perdemos a prova? — perguntou EVA.
+— A fixture (bancada preparada e descrita do experimento; sem ela, resultado não se interpreta) foi destruída. Perdemos a prova? — perguntou EVA.
 
 — Não, se o desenho estiver certo. Destrói-se o estado experimental; preserva-se o material que permite revisar o resultado.
 
@@ -75,7 +64,7 @@ Essa separação é o coração do laboratório confiável: o explorador trabalh
 
 Um catálogo de ataques não é uma lista de defesas comprovadas. São perguntas organizadas — vinte e oito famílias de hipóteses adversariais, no catálogo de trabalho — e cada nome precisa virar uma hipótese precisa antes de virar experimento. "Adulteração temporal" não responde nada: mexeram na data do documento, na posição do log, na assinatura ou na regra de consulta? Cada intervenção atravessa uma fronteira diferente e pede uma fixture diferente.
 
-As famílias se agrupam pelo que protegem. **Verdade temporal:** um snapshot antigo restaurado pode estar íntegro e ser velho demais — checksum confere integridade interna, atualidade exige referência externa do avanço já reconhecido; perda e duplicação podem se anular na contagem total, por isso comparam-se identidades e posições, não somas. **Durabilidade:** a pergunta curta é quando a promessa foi feita — perder uma tentativa não reconhecida e perder uma operação informada como concluída são consequências distintas, e recusar corrupção comprovada num segmento selado pode ser o comportamento correto, enquanto inventar registro para seguir funcionando violaria o contrato. **Consenso:** dois processos se dizendo líderes ainda não demonstram duas decisões comprometidas; o oráculo procura história confirmada única sob partição, não títulos de chefia. **Autorização:** o intervalo entre verificar a permissão e usá-la é onde a revogação se perde; um intermediário privilegiado não deve emprestar identidade a documento recuperado; um cursor feito para um tenant, apresentado por outro, não carrega as permissões do primeiro. **Agentes e memória:** conteúdo guardado pode voltar no contexto com instruções embutidas, e repetir uma frase hostil na resposta é um acontecimento diferente de executar a ordem — o oráculo observa a ação efetiva. **Protocolos:** dois parsers podem escolher valores distintos para a mesma chave repetida, e validar uma cópia simplificada encaminhando o original mantém justamente a divergência examinada. **Recursos:** entrada pequena pode exigir custo desproporcional; o contrato mede orçamento e disponibilidade da requisição de controle, não a ocupação indiscriminada da máquina. **Semântica e evidência:** sucesso de transporte não é pós-condição cumprida, e um histórico append-only pode preservar com perfeição uma história incompleta — auditoria que desaparece é falha mesmo com todas as páginas no lugar.
+As famílias se agrupam pelo que protegem. **Verdade temporal:** um snapshot antigo restaurado pode estar íntegro e ser velho demais — checksum confere integridade interna, atualidade exige referência externa do avanço já reconhecido; perda e duplicação podem se anular na contagem total, por isso comparam-se identidades e posições, não somas. **Durabilidade:** a pergunta curta é quando a promessa foi feita — perder uma tentativa não reconhecida e perder uma operação informada como concluída são consequências distintas, e recusar corrupção comprovada num segmento selado pode ser o comportamento correto, enquanto inventar registro para seguir funcionando violaria o contrato. **Consenso:** dois processos se dizendo líderes ainda não demonstram duas decisões comprometidas; o oráculo procura história confirmada única sob partição, não títulos de chefia. **Autorização:** o intervalo entre verificar a permissão e usá-la é onde a revogação se perde; um intermediário privilegiado não deve emprestar identidade a documento recuperado; um cursor (posição de leitura de um consumidor; não transfere permissões entre donos) feito para um tenant, apresentado por outro, não carrega as permissões do primeiro. **Agentes e memória:** conteúdo guardado pode voltar no contexto com instruções embutidas, e repetir uma frase hostil na resposta é um acontecimento diferente de executar a ordem — o oráculo observa a ação efetiva. **Protocolos:** dois parsers podem escolher valores distintos para a mesma chave repetida, e validar uma cópia simplificada encaminhando o original mantém justamente a divergência examinada. **Recursos:** entrada pequena pode exigir custo desproporcional; o contrato mede orçamento e disponibilidade da requisição de controle, não a ocupação indiscriminada da máquina. **Semântica e evidência:** sucesso de transporte não é pós-condição cumprida, e um histórico append-only pode preservar com perfeição uma história incompleta — auditoria que desaparece é falha mesmo com todas as páginas no lugar.
 
 — Vinte e oito famílias, então estamos cobertos? — perguntou EVA.
 
@@ -146,9 +135,6 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 
 ### A régua é força bruta exata, declarada antes da medição
 
-
-
-
  O harness de benchmark do índice vetorial declara a régua no comentário da função: constrói o índice sobre um conjunto hierárquico sintético e mede QPS contra recall@10 tendo a força bruta exata como verdade de referência. A régua é escolhida antes do número e não se move depois dele: se o recall cair, o resultado é o recall que caiu. É a forma pequena e quotidiana da disciplina que, na carga de 20 milhões, custou um platô e uma correção de índice.
 
 ```rust
@@ -162,11 +148,7 @@ pub fn bench_recall(n: usize, dim: usize, queries: usize) -> BenchReport {
     let pts = synth_tree(n, dim, 42);
 ```
 
-
 ### Snapshot antigo íntegro é velho demais: a marca de água do auditor
-
-
-
 
  A hipótese da verdade temporal virou código no auditor externo: o estado local confiado não tinha marca de água, e repor uma cópia antiga do ficheiro — backup, rollback de máquina virtual, mão alheia — fazia o auditor voltar a confiar num passado e aceitar como crescimento o que já tinha visto, incluindo uma reescrita posterior. A marca de água vive num ficheiro ao lado, e estado atrás dela é recusado com o motivo escrito. Checksum confere integridade interna; atualidade exige referência externa do avanço já visto.
 

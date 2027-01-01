@@ -3,8 +3,6 @@
 > “Devo à conjunção de um espelho e de uma enciclopédia a descoberta de Uqbar.”
 > — Jorge Luis Borges, “Tlön, Uqbar, Orbis Tertius”, em *Ficções* (1944) [original: “Debo a la conjunción de un espejo y de una enciclopedia el descubrimiento de Uqbar.”]
 
-
-
 ## Integridade criptográfica não é confiança institucional
 
 > “O inferno são os outros.” — *Entre quatro paredes*
@@ -20,11 +18,6 @@ Um documento, um hash ao lado e um bilhete dizendo "conferido, pode confiar". O 
 “A Soberania Digital e a Nuvem na Administração Pública Federal” deu o pano de fundo deste capítulo: dado público pede prova, não confiança.
 
 “HeraclitusDB — LABRA/AGU” e “A Soberania Digital e a Nuvem na Administração Pública Federal” são a origem institucional deste capítulo: confiança se qualifica, não se declara.
-
-## Termos deste capítulo, sem sair do livro
-
-> **RPO / RTO** — Quanto pode perder (RPO) e quanto pode demorar a voltar (RTO).
-
 
 A primeira disciplina é separar as perguntas, porque cada mecanismo responde a uma. Checksum ajuda a detectar corrupção acidental. Hash criptográfico resume bytes e permite comparar compromissos. Assinatura liga o compromisso a uma chave privada sob algoritmo e política de confiança. Carimbo de tempo vincula o compromisso ao instante declarado por uma autoridade. Prova de inclusão mostra participação num conjunto comprometido. Nenhuma peça faz tudo: assinatura sem vínculo de identidade verificado demonstra o uso de uma chave, não quem a detinha legitimamente; carimbo matematicamente correto pode vir de autoridade que o verificador não aceita; árvore de Merkle recalculada por quem adulterou o conteúdo continua estruturalmente coerente. As chaves e os compromissos confiáveis fazem parte da entrada da verificação — importar cegamente a raiz vinda do próprio pacote é aceitar uma carteira de identidade acompanhada apenas da frase "eu mesmo atesto".
 
@@ -68,7 +61,7 @@ O pacote para revisão independente fecha o método: eventos selecionados com cr
 
 Cada afirmação ganha uma ficha: pergunta, mecanismo, configuração, observação — e o que o teste deixa em aberto. Essa última coluna parece antipática no começo, até poupar a discussão inteira sobre uma integração que ninguém exercitou. Documentação de intenção não é prova de implementação, nome de especificação não é componente pronto, e aprovar uma bancada — base local, cluster, gateway, pipeline de detecção — não aprova as outras.
 
-Os termos precisam de denominador. Indicador sem período, operações contabilizadas e definição de sucesso é número para a parede. RPO pergunta quanto podemos perder; RTO, quanto podemos demorar para restabelecer a capacidade definida — e a cópia de segurança guardada não demonstra que conseguimos ler, validar e aplicar seu conteúdo dentro desses objetivos. O cronômetro do restore só para quando a consulta volta a responder certo, incluindo reconstrução de índices e retorno da aplicação, não quando os arquivos terminam de copiar. Restaurar também inclui decidir o que não deve voltar a valer: uma política antiga restaurada junto com os documentos pode devolver permissões indevidas com a mesma fidelidade com que devolve o histórico.
+Os termos precisam de denominador. Indicador sem período, operações contabilizadas e definição de sucesso é número para a parede. RPO (quanto pode perder; o par dele, RTO, é quanto pode demorar a voltar) pergunta quanto podemos perder; RTO, quanto podemos demorar para restabelecer a capacidade definida — e a cópia de segurança guardada não demonstra que conseguimos ler, validar e aplicar seu conteúdo dentro desses objetivos. O cronômetro do restore só para quando a consulta volta a responder certo, incluindo reconstrução de índices e retorno da aplicação, não quando os arquivos terminam de copiar. Restaurar também inclui decidir o que não deve voltar a valer: uma política antiga restaurada junto com os documentos pode devolver permissões indevidas com a mesma fidelidade com que devolve o histórico.
 
 A durabilidade qualificada começa na fronteira de confirmação: o cliente sabe quando a plataforma promete conservar a operação, o teste registra a confirmação, provoca a interrupção e compara identidades e conteúdo depois da recuperação — contagem total não basta, porque duplicação compensa perda na soma. Cauda incompleta, segmento selado corrompido e falha de escrita têm respostas esperadas diferentes, e produzir uma história nova para ocultar o problema é a única resposta proibida. Nas projeções, marco de progresso e estado derivado precisam formar par coerente: recibo de "li até aqui" não recria o trabalho que deveria ter sido salvo. No consenso, a fixture representa a topologia real e o oráculo observa história confirmada e quórum, não apenas se algum processo responde — ouvinte disponível não comprova continuidade com a consistência que a operação exige.
 

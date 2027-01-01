@@ -3,8 +3,6 @@
 > “Não persigas um inimigo que simula fuga.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 7 (“Manobras”)
 
-
-
 Uma escrita interrompida na cauda do segmento ativo não é igual a corrupção no interior de um segmento selado. O sistema precisa distinguir os casos.
 
 > — E se a gente tentar seguir mesmo assim? — perguntou EVA.
@@ -12,14 +10,7 @@ Uma escrita interrompida na cauda do segmento ativo não é igual a corrupção 
 
 ![Recuperação](imagens/arq-recuperacao.png)
 
-Em outubro, a auditoria recursiva levou a correções de escrita e recuperação. O commit `88ac0054` registra reversão de escrita parcial no escritor RAW; `afcc4ade` registra que uma falha de fsync no append deveria envenenar o motor v6; `a45ade8d` reforça que a verificação do log deve falhar diante de segmento selado corrompido.
-
-## Termos deste capítulo, sem sair do livro
-
-> **auditoria recursiva** — Ler, suspeitar, reproduzir com teste e só então corrigir; sem reprodução, registra-se como não provado.
-
-> **regressão (teste de)** — Teste que impede defeito corrigido de voltar em silêncio.
-
+Em outubro, a auditoria recursiva (ler, suspeitar, reproduzir com teste e só então corrigir; sem reprodução, registra-se como não provado) levou a correções de escrita e recuperação. O commit `88ac0054` registra reversão de escrita parcial no escritor RAW; `afcc4ade` registra que uma falha de fsync no append deveria envenenar o motor v6; `a45ade8d` reforça que a verificação do log deve falhar diante de segmento selado corrompido.
 
 — Por que não tentar seguir mesmo assim? — perguntou EVA.
 
@@ -35,7 +26,7 @@ Interrupções alcançam camadas diferentes e não são intercambiáveis: matar 
 
 No HRKL v6, o reparo da cauda ativa verifica primeiro se há fechamento que indique segmento selado — antes de varrer registros, porque corrupção no meio pode impedir a varredura de chegar ao fechamento. Só na condição legítima de cauda ativa é que identifica o ponto incompleto, ajusta o tamanho e sincroniza, preservando o prefixo aceito sem inventar os bytes que faltam. CRC inválido, sozinho, não autoriza truncamento: estado do arquivo, fechamento e catálogo participam da decisão. Um serviço que para diante de história selada corrompida e preserva os bytes não fracassou; um arquivo que abre depois de cortar tudo até “ficar bom” pode ser bem pior para a investigação.
 
-Um teste de regressão guarda essa lição em código: uma versão anterior reparava segmentos antigos como se fossem ativos, cortava no ponto de corrupção e podia recalcular raiz sobre os sobreviventes. O teste altera um bit num segmento selado e espera recusa de abertura sem redução do arquivo — e, em par, mantém a recuperação legítima da cauda ativa. Ler um teste, executá-lo e generalizar o resultado são três passos com evidências diferentes; números de campanha sem comando, versão, ambiente e saídas não entram no livro como fato.
+Um teste de regressão (teste que impede defeito corrigido de voltar em silêncio) guarda essa lição em código: uma versão anterior reparava segmentos antigos como se fossem ativos, cortava no ponto de corrupção e podia recalcular raiz sobre os sobreviventes. O teste altera um bit num segmento selado e espera recusa de abertura sem redução do arquivo — e, em par, mantém a recuperação legítima da cauda ativa. Ler um teste, executá-lo e generalizar o resultado são três passos com evidências diferentes; números de campanha sem comando, versão, ambiente e saídas não entram no livro como fato.
 
 Diante de corrupção selada, o diagnóstico vem antes do reparo: proteger o arquivo, conservar representação sob procedimento controlado, calcular identidades, registrar localização, erros e estado do catálogo. Restauração registra qual geração foi usada e quais registros ficaram indisponíveis — a recuperação merece o seu próprio histórico operacional. E reabrir tem critérios por camada: log verificado para qual recorte, projeção aplicada até onde, escrita disponível sob qual política, busca ainda a reconstruir? Medir abertura do processo não mede reconstrução de índice. Cinquenta milissegundos de uma tarefa não são cinquenta milissegundos da outra.
 
@@ -52,9 +43,6 @@ A regra generalizou-se com os artefatos derivados em disco da v4: segmentos do �
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 
 ### Cauda rasgada ou corrupção: o primeiro veto
-
-
-
 
  A classificação do rasgo começa por uma pergunta física: o frame que falhou declara um fim além do fim do ficheiro? Se o registro cabe inteiro no ficheiro mas falha o CRC, ele foi escrito por inteiro e danificado depois — bit rot, história no meio do ficheiro — e a recuperação devolve corrupção em vez de truncar. Só o que pode ter sido cortado por um crash é candidato a cauda truncável, e ainda assim passa pelos vetos seguintes (registro íntegro posterior e footer válido).
 
@@ -79,11 +67,7 @@ pub(crate) fn classificar(resto: &[u8], esperado: Lsn, fmt: &Formato<'_>) -> Ras
     }
 ```
 
-
 ### Checkpoint ilegível degrada para rebuild, não mata o arranque
-
-
-
 
  O contrato de leitura do checkpoint é assimétrico de propósito: sem checkpoint, ou com checkpoint ilegível, corrompido ou com CRC errado, a view nasce vazia e o registry força replay desde o LSN 0. Um snapshot ilegível nunca pode impedir o boot, porque o estado é derivado e o log é a verdade; mas a degradação deixa aviso — trocar um arranque de cauda por um rebuild integral não pode ser silencioso.
 

@@ -5,7 +5,6 @@
 
 ![O caminho deste capítulo](imagens/cap27-fluxo.png)
 
-
 *Parte IX — A guerra contra o autoengano*
 
 Antes de ser banco, o HeraclitusDB foi pensamento escrito. Durante anos eu escrevi ensaios — sobre dados, grafos, fraude, memória, geometria — sem saber que estava desenhando, peça por peça, o sistema que um dia eu construiria. Este capítulo conta essa história: o que eu pensava, o que escrevi, e o que nasceu disso.
@@ -13,21 +12,9 @@ Antes de ser banco, o HeraclitusDB foi pensamento escrito. Durante anos eu escre
 > — Esse artigo virou sistema? — perguntou EVA.
 > — Esse virou pergunta boa em público. Nem todo ensaio é fundação; alguns são só o autor pensando alto, e está tudo bem desde que a ata diga isso.
 
+A história começa em 2018, nos anos de engenharia de dados: lakehouse, grafos e fraude. Lei de Benford para farejar número inventado, PyTorch Geometric, Louvain para comunidades, Cypher, dimensões de variação lenta (SCD) e esquema estrela. Na época eram ferramentas de trabalho; relidos hoje, são a pré-história das perguntas do livro — Benford virou desconfiança metódica diante de número sem método, Louvain e Cypher viraram o grafo como testemunha, e o SCD (guardar a versão anterior com vigência, em vez de sobrescrever), que guarda a versão anterior da dimensão em vez de sobrescrevê-la, foi talvez a primeira forma prática da ideia de que corrigir não é apagar.
 
-## Termos deste capítulo, sem sair do livro
-
-> **SCD (dimensão de variação lenta)** — Guardar a versão anterior com vigência, em vez de sobrescrever.
-
-> **RAG** — Recuperar documentos como contexto do modelo; fonte recuperada não vira autoridade.
-
-> **busca híbrida** — Vários canais de busca fundidos; testemunha não é juiz e localizar não é conferir.
-
-> **LSM (compactação LSM)** — Escrever em sequência e reorganizar depois; no livro, origem de ensaio, não o desenho do banco.
-
-
-A história começa em 2018, nos anos de engenharia de dados: lakehouse, grafos e fraude. Lei de Benford para farejar número inventado, PyTorch Geometric, Louvain para comunidades, Cypher, dimensões de variação lenta (SCD) e esquema estrela. Na época eram ferramentas de trabalho; relidos hoje, são a pré-história das perguntas do livro — Benford virou desconfiança metódica diante de número sem método, Louvain e Cypher viraram o grafo como testemunha, e o SCD, que guarda a versão anterior da dimensão em vez de sobrescrevê-la, foi talvez a primeira forma prática da ideia de que corrigir não é apagar.
-
-Em 2023 o eixo muda para recuperação de informação: RAG, embeddings, BM25, HNSW, fusão de rankings, re-ranking e priming. É a semente da busca híbrida que o HeraclitusDB herdaria — nenhum sinal sozinho manda na resposta — e também do capítulo da EVA, porque priming ensinou, pelo avesso, que contexto recuperado pode conduzir a conclusão em vez de sustentá-la.
+Em 2023 o eixo muda para recuperação de informação: RAG (recuperar documentos como contexto do modelo; fonte recuperada não vira autoridade), embeddings, BM25, HNSW, fusão de rankings, re-ranking e priming. É a semente da busca híbrida (vários canais de busca fundidos; testemunha não é juiz e localizar não é conferir) que o HeraclitusDB herdaria — nenhum sinal sozinho manda na resposta — e também do capítulo da EVA, porque priming ensinou, pelo avesso, que contexto recuperado pode conduzir a conclusão em vez de sustentá-la.
 
 Em 2025 chegam MCP, agentes e o antropopatismo — a tentação de atribuir sentimento e intenção à máquina. Esses ensaios viraram a disciplina dos capítulos de agentes: intenção não é autorização, execução não é confirmação, e a interlocutora não é consciência substituta.
 
@@ -45,7 +32,7 @@ Os ensaios sobre o HeraclitusDB e a "morte ao Postgres" — título de provocaç
 > “Não há nada mais enigmático do que um cavalo. Suas possibilidades superam qualquer imaginação.”
 > — atribuída a Rashid Nezhmetdinov
 
-O ensaio sobre compactação LSM nasceu de uma irritação prática: escrever é barato, reler o que foi escrito sem reorganizar é que custa. Dessa irritação veio a atenção aos segmentos selados, à selagem como transação de publicação e, mais tarde, ao defeito provado que a issue #53 ainda guarda — a compactação de segmentos que falta. Os artigos sobre Apache Arrow e `serde_json` fizeram o caminho inverso: começaram como comparação de formatos e terminaram como fronteira de desenho — Arrow é contrato colunar de intercâmbio, Parquet é arquivo, JSON é conveniência com custo. Quem lê o capítulo do tier e do lakehouse está lendo esses ensaios depois que eles aprenderam a se comportar.
+O ensaio sobre compactação LSM (escrever em sequência e reorganizar depois; no livro, origem de ensaio, não o desenho do banco) nasceu de uma irritação prática: escrever é barato, reler o que foi escrito sem reorganizar é que custa. Dessa irritação veio a atenção aos segmentos selados, à selagem como transação de publicação e, mais tarde, ao defeito provado que a issue #53 ainda guarda — a compactação de segmentos que falta. Os artigos sobre Apache Arrow e `serde_json` fizeram o caminho inverso: começaram como comparação de formatos e terminaram como fronteira de desenho — Arrow é contrato colunar de intercâmbio, Parquet é arquivo, JSON é conveniência com custo. Quem lê o capítulo do tier e do lakehouse está lendo esses ensaios depois que eles aprenderam a se comportar.
 
 ## Fusão, ranking e a humildade da busca
 
