@@ -46,6 +46,9 @@ A regra generalizou-se com os artefatos derivados em disco da v4: segmentos do �
 
 ## O código, sem maquiagem
 
+> “Este cosmos, o mesmo para todos, não o fez nenhum dos deuses nem dos homens, mas sempre foi, é e será fogo sempre vivo.”
+> — Heráclito de Éfeso
+
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 
 ### Cauda rasgada ou corrupção: o primeiro veto

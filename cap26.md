@@ -7,6 +7,9 @@
 
 ## Integridade criptográfica não é confiança institucional
 
+> “O inferno são os outros.” — *Entre quatro paredes*
+> — Jean-Paul Sartre
+
 > — O hash confere — disse EVA.
 > — Confere com o bilhete que veio junto. Se trocaram os dois, conferem em coro.
 
@@ -15,6 +18,8 @@
 Um documento, um hash ao lado e um bilhete dizendo "conferido, pode confiar". O hash ainda coincide com o valor guardado junto dele. E se alguém trocou os dois? A cena resume o capítulo: confiança não é uma propriedade dos bytes, é uma história verificável sobre compromissos, identidades, tempo e custódia.
 
 “A Soberania Digital e a Nuvem na Administração Pública Federal” deu o pano de fundo deste capítulo: dado público pede prova, não confiança.
+
+“HeraclitusDB — LABRA/AGU” e “A Soberania Digital e a Nuvem na Administração Pública Federal” são a origem institucional deste capítulo: confiança se qualifica, não se declara.
 
 ## Termos deste capítulo, sem sair do livro
 
@@ -37,6 +42,9 @@ Por fim, soberania e custódia. Hospedar localmente não resolve acesso indevido
 
 ## Um estudo de caso simulado de auditoria pública
 
+> “Mais tarde, comecei a vencer partidas decisivas, talvez porque percebi uma verdade muito simples: não só eu estava preocupado, meu oponente também estava.” — *The Life and Games of Mikhail Tal*
+> — Mikhail Tal
+
 Este trecho é um estudo de caso **simulado**. Não representa implantação em órgão algum, não relata contratação, operação ou homologação, e não apresenta números de ataque, latência ou bloqueio que não tenham sido medidos. A utilidade dele é o método de investigação. Dito isso em voz alta, podemos trabalhar: um processo sintético, duas versões de documento, uma troca de beneficiário, uma solicitação de liberação e a suspeita de que alguém com privilégio técnico tentou mudar a sequência apresentada à auditoria.
 
 A investigação começa definindo perguntas, não abrindo telas. Quais versões chegaram? Qual autorização existia no momento da solicitação? Qual efeito alcançou o destino? Quais ações privilegiadas ocorreram sobre a preservação e a exportação? A tela atual mostra o beneficiário vigente e serve ao atendimento corrente; a auditoria precisa explicar como aquele nome chegou ali. Para isso, a consulta histórica seleciona uma fronteira explícita do log — o que estava registrado antes da solicitação, o que estava depois da tentativa — porque a ordem do log reconstrói o conhecimento de cada momento, enquanto a data declarada num documento pode ter sido escrita pelo remetente e não comanda sozinha a interpretação causal.
@@ -55,6 +63,9 @@ O pacote para revisão independente fecha o método: eventos selecionados com cr
 
 ## Qualificar é juntar evidências do tamanho das promessas
 
+> “Jogar para empatar, ao menos de brancas, é, em certa medida, um crime contra o xadrez.” — *The Life and Games of Mikhail Tal*
+> — Mikhail Tal
+
 Cada afirmação ganha uma ficha: pergunta, mecanismo, configuração, observação — e o que o teste deixa em aberto. Essa última coluna parece antipática no começo, até poupar a discussão inteira sobre uma integração que ninguém exercitou. Documentação de intenção não é prova de implementação, nome de especificação não é componente pronto, e aprovar uma bancada — base local, cluster, gateway, pipeline de detecção — não aprova as outras.
 
 Os termos precisam de denominador. Indicador sem período, operações contabilizadas e definição de sucesso é número para a parede. RPO pergunta quanto podemos perder; RTO, quanto podemos demorar para restabelecer a capacidade definida — e a cópia de segurança guardada não demonstra que conseguimos ler, validar e aplicar seu conteúdo dentro desses objetivos. O cronômetro do restore só para quando a consulta volta a responder certo, incluindo reconstrução de índices e retorno da aplicação, não quando os arquivos terminam de copiar. Restaurar também inclui decidir o que não deve voltar a valer: uma política antiga restaurada junto com os documentos pode devolver permissões indevidas com a mesma fidelidade com que devolve o histórico.
@@ -70,6 +81,9 @@ Os pontos concretos: carga de 20.000.000 de registros concluída com RAM do serv
 Quando o piloto termina, a operação não pode depender da memória de quem construiu: procedimentos para reinício, atraso de views, perda de provedor, restore e resultado desconhecido, com a evidência a conservar e quem autoriza ações privilegiadas. A manutenção versiona regras, políticas, schemas e artefatos cognitivos, porque o histórico de qualificação é o que torna revisável o julgamento sobre quais contratos cada mudança afeta. Conservar história é uma capacidade importante; demonstrar seu alcance exige evidência que outras pessoas possam conferir.
 
 ## Matriz institucional de avaliação
+
+> “Existem dois tipos de sacrifícios: os corretos e os meus.”
+> — atribuída a Mikhail Tal
 
 Quem avalia o HeraclitusDB para uso institucional deve separar sete perguntas, porque cada uma tem evidência própria: **integridade** — o conteúdo foi alterado?; **autenticidade** — quem produziu ou assinou a declaração?; **temporalidade** — quando o evento ocorreu ou foi registrado?; **completude** — há lacunas ou eventos ausentes?; **autorização** — a ação foi autorizada?; **operação** — o sistema funciona sob falhas reais?; **governança** — quem responde, audita e controla o processo? Nenhum mecanismo isolado responde às sete: CRC detecta corrupção acidental, hash identifica conteúdo, Merkle estrutura provas de inclusão, assinatura vincula declaração a uma chave, timestamp acrescenta evidência temporal. E nenhum deles, sozinho ou somado, prova que o conteúdo é verdadeiro. Enquanto os quatro grandes defeitos da issue #53 não forem corrigidos e aceitos, a v4.1.0 não deve ser apresentada como integralmente qualificada para qualquer implantação institucional.
 

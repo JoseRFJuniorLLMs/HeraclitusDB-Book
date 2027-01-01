@@ -3,6 +3,8 @@
 > “Não se pode entrar duas vezes no mesmo rio.”
 > — Heráclito, na formulação transmitida por Platão, *Crátilo*, 402a (cf. fragmento DK 91)
 
+![O caminho deste capítulo](imagens/cap02-fluxo.png)
+
 
 
 A arquitetura começou a se orientar em torno de um log append-only: novos acontecimentos são acrescentados, e o sistema evita tratar a história como um conjunto de linhas que podem ser reescritas sem deixar vestígios.
@@ -11,6 +13,8 @@ A arquitetura começou a se orientar em torno de um log append-only: novos acont
 > — Você registra uma nova água dizendo que a anterior estava errada. O rio aceita; a borracha, não.
 
 Mas append-only não significa invulnerabilidade física. Um administrador pode alterar arquivos; um disco pode falhar; uma escrita pode ser interrompida. O contrato precisa dizer o que é detectável, o que é recuperável e o que deve fazer o motor parar.
+
+“Não existem fatos, apenas interpretações” e “Perspektivismo como Primitiva de Dados” foram os ensaios onde essa frase nasceu: fato guardado, interpretação derivada — nunca o contrário.
 
 ## Termos deste capítulo, sem sair do livro
 

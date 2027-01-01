@@ -86,6 +86,9 @@ E os cortes temporais atravessam tudo isso. Depende de qual ontem: a retificaç�
 
 ## O código, sem maquiagem
 
+> “O que não me mata torna-me mais forte.” — *Crepúsculo dos ídolos*
+> — Friedrich Nietzsche
+
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 
 ### O contrato `View`: determinismo, watermark, checkpoint, restore

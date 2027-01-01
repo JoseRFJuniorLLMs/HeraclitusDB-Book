@@ -3,6 +3,8 @@
 > “É preciso ainda ter caos dentro de si para dar à luz uma estrela dançante.”
 > — Friedrich Nietzsche, *Assim Falou Zaratustra* (1883–1885), Prólogo, § 5
 
+![O caminho deste capítulo](imagens/cap20-fluxo.png)
+
 
 *Carimbo de versão: descrição de NietzscheDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
@@ -13,6 +15,8 @@
 
 
 NietzscheDB é um projeto existente, com repositório e releases. Seu README o apresenta como banco de grafos multi-manifold para AGI, escrito em Rust, com perspectivas geométricas Poincaré, Klein, Minkowski e Riemann, busca vetorial, mecanismos cognitivos, evolução de parâmetros, visualização e ciclos de memória. É o irmão mais velho em ambição e o mais distante em temperamento. Onde o HeraclitusDB pergunta pelo registro, o NietzscheDB pergunta pela relação.
+
+“Minkowski Spacetime em Bancos de Dados”, “Galáxias Semânticas Hiperbólicas” e “HeraclitusDB e as Distâncias Unitárias de Erdős” foram o laboratório de geometria antes do código.
 
 ## Termos deste capítulo, sem sair do livro
 
@@ -35,13 +39,16 @@ NietzscheDB é um irmão intelectual, mas também um rival de ideias. A crítica
 
 ## A crítica de HeraclitusDB ao NietzscheDB
 
+> “A interpretação dos sonhos é a via régia para o conhecimento do inconsciente.” — *A interpretação dos sonhos*
+> — Sigmund Freud
+
 **1. Geometria não é prova de causalidade.** Uma representação Minkowski pode modelar relações temporais segundo premissas definidas; não prova, sozinha, causalidade no mundo. Uma distância hiperbólica pode representar hierarquia; não demonstra que a hierarquia corresponde à verdade do domínio. A geometria é ferramenta, não certificado epistemológico. Cada manifold carrega premissas sobre a forma do espaço de relações; quando a premissa não corresponde ao domínio, o sistema não erra de forma aleatória — erra de forma estruturada, com números precisos e conclusões tortas. Precisão do cálculo não é correção do modelo.
 
 **2. Score não é conhecimento.** Métricas de coerência, cobertura, novidade ou energia podem ser úteis, mas um sistema pode otimizar o indicador e piorar uma propriedade que não foi medida. Toda evolução autônoma precisa declarar objetivo, limites, dados, política, critérios de aceitação e reversão. Um ciclo de memória que reconsolida o que aumenta a coerência interna pode estar, silenciosamente, apagando justamente a contradição que era o sinal mais importante dos dados. O mundo não é obrigado a ser coerente com a nossa função de energia.
 
 **3. Autoevolução precisa de trilha.** Mutação de grafo, reconsolidação, ciclo de sono, daemon e evolução de parâmetros precisam deixar evidência reproduzível: qual hipótese foi proposta, por quem, com qual contexto, qual métrica mudou e por que a mudança foi aceita. Sem trilha, um sistema que evolui é um sistema que muda de opinião sem poder explicar a decisão antiga — e explicar a decisão antiga é, muitas vezes, a única coisa que uma auditoria pede. A memória pode mudar; o registro de que ela mudou, quando e por quê, não pode mudar junto.
 
-**4. Amplitude não é maturidade.** Muitos crates, geometrias, APIs e módulos não demonstram, por si só, qualificação de produção. O estado precisa ser separado em implementado, testado, medido, qualificado e planejado. Esta crítica, note-se, é a que o Apêndice D aplica ao próprio HeraclitusDB, membro por membro, incluindo os dois membros sem consumidor declarados no manifesto. Amplitude é uma aposta sobre o futuro; maturidade é uma afirmação sobre o passado recente, sustentada por evidência. Confundir as duas é vender a aposta como se fosse o histórico.
+**4. Amplitude não é maturidade.** Muitos crates, geometrias, APIs e módulos não demonstram, por si só, qualificação de produção. O estado precisa ser separado em implementado, testado, medido, qualificado e planejado. Esta crítica, note-se, é a que o capítulo das fichas aplica ao próprio HeraclitusDB, membro por membro, incluindo os dois membros sem consumidor declarados no manifesto. Amplitude é uma aposta sobre o futuro; maturidade é uma afirmação sobre o passado recente, sustentada por evidência. Confundir as duas é vender a aposta como se fosse o histórico.
 
 **5. Memória semântica não substitui memória probatória.** Uma busca vetorial pode encontrar conteúdo parecido; isso não é o mesmo que recuperar o registro original. Um grafo pode sugerir uma relação; isso não prova que a relação foi registrada. Uma resposta plausível não é uma cadeia de custódia. O exemplo mínimo: uma memória cognitiva encontra um processo parecido e devolve uma pontuação de 0,92. Há semelhança de nome e nenhum documento demonstrando que se trata da mesma pessoa. Aproveitar essa capacidade sem transformar aproximação em acontecimento confirmado é o problema inteiro da fronteira entre os dois irmãos — e ele começa declarando o estatuto do desenho: a ponte entre o HeraclitusDB e o NietzscheDB é arquitetura proposta, não integração pronta e homologada. As perguntas de engenharia vêm primeiro; o tráfego real ainda precisaria ser construído e testado.
 
@@ -63,6 +70,9 @@ E a crítica precisa ser simétrica: HeraclitusDB também pode confundir integri
 > — Semelhança não é identidade, nem com duas casas decimais de confiança.
 
 ## O código, sem maquiagem
+
+> “O ego não é senhor em sua própria casa.”
+> — Sigmund Freud
 
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 

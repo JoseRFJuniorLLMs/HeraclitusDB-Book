@@ -14,6 +14,8 @@ Hashes e árvores de Merkle ajudam a verificar integridade e inclusão. Assinatu
 
 Um hash não prova autoria. Uma prova de inclusão não prova completude. Uma assinatura não prova que o conteúdo assinado é verdadeiro. Um carimbo de tempo depende de protocolo, autoridade e validação.
 
+“O Problema do Aterramento Simbólico” perguntava como um símbolo encosta no mundo; a árvore de Merkle é a resposta de engenharia: encosta por hash, com limite declarado.
+
 ## Termos deste capítulo, sem sair do livro
 
 > **completude** — Nada relevante faltando; integridade dos entregues não garante completude.
@@ -47,6 +49,9 @@ Na v4, essa tese ganhou inventário: comprovante por registro conferível fora d
 > — Ela promete pouco e cumpre tudo. Queria eu dizer isso de cada reunião.
 
 ## O código, sem maquiagem
+
+> “Procurei a mim mesmo.”
+> — Heráclito de Éfeso
 
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 

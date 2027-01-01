@@ -12,6 +12,8 @@ O workspace também contém `heraclitus-sentinel`, um plano derivado de seguran�
 
 ![Tier](imagens/arq-tier.png)
 
+“HeraclitusDB — LABRA/AGU” levou o desenho para a conversa institucional; este capítulo conta o que a conversa cobrou do código.
+
 ## Termos deste capítulo, sem sair do livro
 
 “Apache Arrow para substituir serde_json::Value no pipeline analítico” começou como comparação de formatos e terminou como fronteira de desenho: Arrow é contrato, Parquet é arquivo, JSON é conveniência com custo.
@@ -64,13 +66,12 @@ O salto da v3 para a arquitetura v4 não está em uma lista maior de nomes. Est�
 — Está de pé e com as pendências escritas na porta. O rio continua passando por ela. Na segunda metade, a gente atravessa: quem é EVA quando sai da conversa, que projetos irmãos pensam em outras direções, e como se trava a guerra contra o autoengano sem transformar o livro em marcha triunfal.
 
 O rio não esquece. Mas lembrar, como este livro inteiro tenta demonstrar, é um trabalho — com watermark, corte, feature, fsync e prova do tamanho exato da promessa.
-<!-- Livro HeraclitusDB — segunda metade (fusão). Da Parte VI ao fim, numeração corrigida:
-Parte VI EVA cap. 17–18 · Parte VII NeuralIA cap. 19 · Parte VIII Irmãos cap. 20–23 ·
-Parte IX Guerra contra o autoengano cap. 24–26 · Epílogo · Apêndices A–D.
-Base canônica: LIVRO-REESCRITO-2027.md (segunda metade renumerada e expandida).
-Técnica enxertada na Parte IX: tecnica-cap16-31.md. Apêndice D: apendice-41-membros.md integral. -->
+
 
 ## O benchmark de vinte milhões, com método
+
+> “Quando certa manhã Gregor Samsa acordou de sonhos intranquilos, encontrou-se em sua cama metamorfoseado num inseto monstruoso.” — *A metamorfose*
+> — Franz Kafka
 
 Os números da carga merecem o ambiente junto, porque número sem método é propaganda. A carga de 20.000.000 de registros rodou numa máquina virtual pequena: Ubuntu 24.04, 4 CPUs visíveis com cota garantida menor, 7,8 GB de RAM total compartilhada entre PostgreSQL, Carontes e o servidor. Os registros entraram pelo caminho real de integração — PostgreSQL, outbox, Carontes, HeraclitusDB — gerados por script, em lotes, sem acumular tudo em memória. Antes da correção dos índices, a mesma carga estourou a memória por volta de 5,3 milhões de registros e encontrou um platô de boot em 7.341.000, com os índices residentes custando cerca de 880 bytes por registro. Depois da correção — segmentos selados em disco, grafo enxuto — a carga fechou os 20.000.000 com RAM do servidor entre 0,87 e 1,20 GB, sobrevivendo a encerramento forçado e a reinícios da máquina sem perda nem duplicação, e a exportação Parquet/Iceberg/Delta foi verificada nas mesmas 20.000.000 de linhas. São resultados medidos nesse ambiente e relatados com ele; não são reprodução por terceiros, e um leitor que queira repeti-los precisa do mesmo caminho: código na referência v4.1.0, gerador em lotes, contagem conferida nas duas pontas e verificação de perda e duplicação ao final. Igualdade de contagem, sozinha, não prova equivalência semântica da exportação — prova contagem.
 
@@ -80,6 +81,9 @@ Gate de execução desta edição, com data e limite: em 1º de janeiro de 2027,
 > — Manifesto promete; engenharia entrega a ata do que conseguiu.
 
 ## O código, sem maquiagem
+
+> “A partir de certo ponto não há mais retorno. Esse é o ponto que deve ser alcançado.” — *Aforismos de Zürau*
+> — Franz Kafka
 
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 

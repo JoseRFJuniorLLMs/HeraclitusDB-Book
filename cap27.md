@@ -3,6 +3,8 @@
 > “Ao outro, a Borges, é que acontecem as coisas.”
 > — Jorge Luis Borges, “Borges e Eu”, em *O Fazedor* (*El hacedor*, 1960) [original: “Al otro, a Borges, es a quien le ocurren las cosas.”]
 
+![O caminho deste capítulo](imagens/cap27-fluxo.png)
+
 
 *Parte IX — A guerra contra o autoengano*
 
@@ -33,25 +35,43 @@ Em 2026 o arco fecha: memória da EVA, NietzscheDB e geometria, HeraclitusDB e C
 
 ## O rio antes do nome
 
+> “A cada partida, abre-se para mim uma porta para um mundo misterioso de fantasia, aventura, enigma e cálculos matemáticos exatos.”
+> — Rashid Nezhmetdinov
+
 Os ensaios sobre o HeraclitusDB e a "morte ao Postgres" — título de provocação, não de certidão de óbito — foram onde a pergunta central ganhou forma pública: por que o banco guarda o estado e apaga o caminho? A provocação era injusta com o PostgreSQL, que continua sendo a fonte transacional que o Carontes lê; mas foi ela que obrigou a separar fonte canônica de projeção, a distinção que abre este livro. O artigo não provou nada. Ele fez a pergunta em voz alta, e a pergunta cobrou uma arquitetura.
 
 ## Compactação, Arrow e o custo de mover dados
+
+> “Não há nada mais enigmático do que um cavalo. Suas possibilidades superam qualquer imaginação.”
+> — atribuída a Rashid Nezhmetdinov
 
 O ensaio sobre compactação LSM nasceu de uma irritação prática: escrever é barato, reler o que foi escrito sem reorganizar é que custa. Dessa irritação veio a atenção aos segmentos selados, à selagem como transação de publicação e, mais tarde, ao defeito provado que a issue #53 ainda guarda — a compactação de segmentos que falta. Os artigos sobre Apache Arrow e `serde_json` fizeram o caminho inverso: começaram como comparação de formatos e terminaram como fronteira de desenho — Arrow é contrato colunar de intercâmbio, Parquet é arquivo, JSON é conveniência com custo. Quem lê o capítulo do tier e do lakehouse está lendo esses ensaios depois que eles aprenderam a se comportar.
 
 ## Fusão, ranking e a humildade da busca
 
+> “Toda guerra se baseia no engano.”
+> — Sun Tzu
+
 Fusion Optimizer, RRF, re-ranking com cross-encoders e busca híbrida no estilo Pinecone: quatro ensaios sobre o mesmo desconforto — nenhum sinal sozinho merece mandar na resposta. A fusão de rankings virou princípio nas views e na busca do HeraclitusDB: atributo, texto BM25, vetor HNSW e grafo são testemunhas diferentes, e testemunha não é juiz. O artigo sobre ACT-R e os textos sobre a memória da EVA — publicados em português e em inglês, aqui citados uma vez só — alimentaram a pergunta que o capítulo da EVA responde com disciplina: o que uma memória de agente pode guardar sem transformar resumo em fonte?
 
 ## Geometria, soberania e os irmãos
+
+> “Conhece o inimigo e conhece-te a ti mesmo; em cem batalhas, nunca correrás perigo.”
+> — Sun Tzu
 
 Os ensaios sobre NietzscheDB, geometria e Minkowski foram o laboratório onde "geometria" deixou de ser metáfora e virou pergunta de representação: que distância, em que espaço, com que contrato? O NeuralIA nasceu de artigos sobre navegação e proveniência — ler com fonte, não só com resultado. E os textos sobre soberania digital e sobre o LABRA/AGU deram o pano de fundo institucional: dado público pede prova, não confiança — com a ressalva que este livro repete sempre que o tema aparece: referência a órgão público não é endosso nem implantação demonstrada.
 
 ## Os que ficaram como pergunta aberta
 
+> “A suprema arte da guerra é subjugar o inimigo sem lutar.”
+> — Sun Tzu
+
 Nem todo ensaio virou código, e o memorial seria desonesto se fingisse que virou. AQL e NQL ficaram como linguagens imaginadas. Data Lakehouse em medalhão, Data Vault, GraphRAG no Bedrock e Semantic Kernel foram leituras de ecossistema, não fundações. Os textos sobre hipótese de Riemann, problema de Erdős, Robin Langer, Penrose e Hameroff, Krylov, heat kernel, computação neuromórfica, driver de NPU, EVA OS com ONNX, FractalBrainNet, ZetaNet, hipermnésia e superlearning são especulação declarada: perguntas que o autor fez em público e que nenhum capítulo deste livro apresenta como resultado matemático provado ou implementação existente. E há os ensaios fora de escopo — hipergamia, neurose ou psicose, matemática não é verdade, Zaratustra, token junkie, Python, testes A/B, CSMS, vendergood — que pertencem à biografia de quem escreve, não à arquitetura de quem constrói. Registrá-los aqui é reconhecer a origem sem inflar o destino.
 
 ## O rio continua
+
+> “Na guerra, o caminho é evitar o que é forte e atacar o que é fraco.”
+> — Sun Tzu
 
 Olhando para trás, o caminho é um só: cada ensaio foi uma pergunta que eu ainda não sabia responder em código, e cada capítulo deste livro é uma dessas perguntas depois que ela aprendeu a se comportar. O banco nasceu assim — não de um plano, mas de uma conversa longa comigo mesmo, escrita em público, um ensaio de cada vez.
 

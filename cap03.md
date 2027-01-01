@@ -3,6 +3,8 @@
 > “O texto de Cervantes e o de Menard são verbalmente idênticos, mas o segundo é quase infinitamente mais rico.”
 > — Jorge Luis Borges, “Pierre Menard, autor do Quixote”, em *Ficções* (1944)
 
+![O caminho deste capítulo](imagens/cap03-fluxo.png)
+
 
 
 A passagem de C para Rust foi uma decisão de engenharia, não uma troca de moda. C permite controle direto e exige disciplina rigorosa com memória, ponteiros, concorrência e ciclo de vida. Rust oferece ownership, borrowing, lifetimes e verificações em compilação que tornam certas classes de erro mais difíceis de introduzir.

@@ -3,6 +3,8 @@
 > “Esta entrada era destinada só a ti. Agora vou fechá-la.”
 > — Franz Kafka, “Diante da Lei”, parábola em *O Processo* (1925), capítulo 9
 
+![O caminho deste capítulo](imagens/cap23-fluxo.png)
+
 
 
 A família de projetos tem uma direção maior. NietzscheDB, HeraclitusDB, MachiavelliDB e CarolinaDB exploram perguntas diferentes sobre conhecimento, memória, história, decisão e consistência. Mas não são uma única aplicação, nem todos estão no mesmo estágio. Um está em linha pública com releases e carga medida de vinte milhões de registros; outro é um irmão de grafos com releases próprias; outro é alpha com especificações por concluir; outro é protótipo de pesquisa com estágios não iniciados. EVA e NeuralIA completam o quadro como superfície cognitiva e superfície de pesquisa. Desenhar os seis numa única caixa, com setas entre todos, seria fácil e falso: seta em diagrama é a forma mais barata de afirmar uma integração que ninguém construiu.

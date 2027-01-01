@@ -1,85 +1,26 @@
-# Apêndice D — Os 41 membros do workspace v4.1.0
+# Cada peça, pelo nome — os 41 membros sem sair da história
 
+> “O todo é mais do que a soma das partes.”
+> — Aristóteles, *Metafísica*, livro VIII (paráfrase consagrada)
 
+“Sistema de Memoria Cognitiva Fractal”, “Fractal Dynamic Priming Network (FDPN)” e “Arquitetura Neuromórfica” imaginavam a cidade inteira; esta é a cidade com endereço e ficha.
 
+Quarenta e um membros moram no workspace da v4.1.0. Nem todos entram no servidor, nem todos estão ligados, e dois não têm consumidor — e é exatamente por isso que cada um ganha ficha própria aqui, no corpo do livro: **função real, dependências, testes, limites honestos e como funciona no cotidiano**. Sem tabela-resumo: tabela resume, ficha explica.
 
-HeraclitusDB v4.1.0, `main` em `1d03d62`.
+— Quarenta e uma fichas? — perguntou EVA. — Isso é capítulo ou cadastro?
 
-O manifesto declara **41 membros** e exclui explicitamente `sdk/python-embedded`
-(binding PyO3, compila sozinho via maturin) e `fuzz`. Nem todo membro é biblioteca
-nem entra no servidor: há binários, ferramentas e dois membros sem consumidor.
+— É o cadastro contado como história. Quem só quer o mapa volta ao capítulo dos quarenta e um; quem quer saber o que cada peça faz, fica.
 
-## O que "ativo" significa aqui
+O servidor declara `default = []`: a edição de núcleo grava, consulta, prova e responde cortes temporais sem módulos opcionais. Catorze membros estão ativos no servidor default, incluindo o próprio servidor; um é ativo transitivo; dezesseis vivem atrás de feature opcional; oito são ferramentas ou bibliotecas externas; dois não têm consumidor. São cerca de 219 mil linhas em `src/` e 2.505 testes contados no código — contagem de teste existente, não promessa de suíte verde.
 
-O servidor (`heraclitus-server`) tem `default = []`: a edição de núcleo grava,
-consulta, prova e responde WHY/AS OF sem módulos opcionais. As features são
-`search`, `graph` (vazia — o índice de grafo já é dependência obrigatória), `soc`,
-`agent`, `replication` (juntas, `full`), e à parte `analytics`, `tier`
-(+`tier-gcp`/`tier-aws`), `distill`, `gpu`, `linux-jemalloc`. Mesmo com a feature
-compilada, a lista `modules` da configuração vem vazia por omissão e é ela que liga
-os módulos em runtime. Portanto há três perguntas distintas: o membro existe no
-workspace? foi compilado neste build? está ligado na configuração? A tabela-resumo
-responde à segunda, em relação ao build default do servidor.
-
-## Tabela-resumo dos 41
-
-| # | Membro | Caminho | Estado | LOC (src) | Testes contados |
-|---|---|---|---|---|---|
-| 1 | `heraclitus-core` | `crates/heraclitus-core` | ativo (default) | 8.101 | 72 (72 em src + 0 em tests/) |
-| 2 | `heraclitus-log` | `crates/heraclitus-log` | ativo (default) | 29.132 | 406 (268 em src + 138 em tests/) |
-| 3 | `heraclitus-btree` | `crates/heraclitus-btree` | ativo (default) | 3.571 | 29 (18 em src + 11 em tests/) |
-| 4 | `heraclitus-memtable` | `crates/heraclitus-memtable` | feature `search` | 429 | 8 (8 em src + 0 em tests/) |
-| 5 | `heraclitus-views` | `crates/heraclitus-views` | ativo (default) | 1.162 | 21 (6 em src + 15 em tests/) |
-| 6 | `heraclitus-manifold` | `crates/heraclitus-manifold` | ativo (default) | 1.366 | 21 (21 em src + 0 em tests/) |
-| 7 | `heraclitus-query` | `crates/heraclitus-query` | ativo (default) | 10.226 | 107 (84 em src + 23 em tests/) |
-| 8 | `heraclitus-index-attr` | `crates/heraclitus-index-attr` | ativo (default) | 3.835 | 38 (37 em src + 1 em tests/) |
-| 9 | `heraclitus-index-graph` | `crates/heraclitus-index-graph` | ativo (default) | 4.911 | 69 (63 em src + 6 em tests/) |
-| 10 | `heraclitus-index-text` | `crates/heraclitus-index-text` | feature `search` | 1.553 | 14 (14 em src + 0 em tests/) |
-| 11 | `heraclitus-index-vector` | `crates/heraclitus-index-vector` | feature `search` | 2.828 | 34 (34 em src + 0 em tests/) |
-| 12 | `heraclitus-activation` | `crates/heraclitus-activation` | feature `search` | 1.005 | 17 (17 em src + 0 em tests/) |
-| 13 | `heraclitus-retrieval` | `crates/heraclitus-retrieval` | feature `search` | 650 | 14 (14 em src + 0 em tests/) |
-| 14 | `heraclitus-distill` | `crates/heraclitus-distill` | feature `distill` | 880 | 5 (5 em src + 0 em tests/) |
-| 15 | `heraclitus-crypto` | `crates/heraclitus-crypto` | ativo (default) | 2.751 | 31 (31 em src + 0 em tests/) |
-| 16 | `heraclitus-compliance` | `crates/heraclitus-compliance` | ativo (default) | 17.009 | 184 (180 em src + 4 em tests/) |
-| 17 | `heraclitus-proof` | `crates/heraclitus-proof` | ferramenta/biblioteca independente | 1.019 | 3 (0 em src + 3 em tests/) |
-| 18 | `heraclitus-forensic` | `crates/heraclitus-forensic` | ativo (default) | 1.443 | 16 (16 em src + 0 em tests/) |
-| 19 | `heraclitus-auditor` | `crates/heraclitus-auditor` | ferramenta (processo separado) | 912 | 8 (2 em src + 6 em tests/) |
-| 20 | `heraclitus-proto` | `crates/heraclitus-proto` | ativo (default) | 250 | 2 (2 em src + 0 em tests/) |
-| 21 | `heraclitus-client` | `crates/heraclitus-client` | biblioteca cliente (SDK) | 403 | 21 (2 em src + 19 em tests/) |
-| 22 | `heraclitus-server` | `crates/heraclitus-server` | ativo (default) — o próprio servidor | 25.512 | 210 (173 em src + 37 em tests/) |
-| 23 | `heraclitus-raft` | `crates/heraclitus-raft` | feature `replication` | 5.855 | 43 (43 em src + 0 em tests/) |
-| 24 | `heraclitus-agent` | `crates/heraclitus-agent` | feature `agent` | 12.700 | 238 (203 em src + 35 em tests/) |
-| 25 | `heraclitus-agent-gateway` | `crates/heraclitus-agent-gateway` | feature `agent` | 5.546 | 82 (26 em src + 56 em tests/) |
-| 26 | `heraclitus-sentinel` | `crates/heraclitus-sentinel` | feature `soc` | 26.418 | 289 (271 em src + 18 em tests/) |
-| 27 | `heraclitus-case` | `crates/heraclitus-case` | feature `soc` | 1.193 | 17 (17 em src + 0 em tests/) |
-| 28 | `heraclitus-content` | `crates/heraclitus-content` | feature `soc` | 1.255 | 18 (18 em src + 0 em tests/) |
-| 29 | `heraclitus-telemetry-health` | `crates/heraclitus-telemetry-health` | feature `soc` | 2.353 | 30 (28 em src + 2 em tests/) |
-| 30 | `heraclitus-tier` | `crates/heraclitus-tier` | feature `tier` (+`tier-gcp`/`tier-aws`) | 7.543 | 108 (86 em src + 22 em tests/) |
-| 31 | `heraclitus-analytics` | `crates/heraclitus-analytics` | feature `analytics` | 2.437 | 26 (26 em src + 0 em tests/) |
-| 32 | `heraclitus-platform` | `crates/heraclitus-platform` | ativo (default) | 2.421 | 50 (50 em src + 0 em tests/) |
-| 33 | `heraclitus-gpu` | `crates/heraclitus-gpu` | features `search`+`gpu` (CPU sem `gpu`) | 1.281 | 17 (17 em src + 0 em tests/) |
-| 34 | `heraclitus-carontes` | `crates/heraclitus-carontes` | ferramenta (processo de entrada) | 1.915 | 14 (10 em src + 4 em tests/) |
-| 35 | `heraclitus-cli` | `crates/heraclitus-cli` | ferramenta (binário `heraclitus`) | 9.425 | 61 (43 em src + 18 em tests/) |
-| 36 | `heraclitus-ingestor` | `tools/heraclitus-ingestor` | ferramenta ETL | 3.671 | 0 (0 em src + 0 em tests/) |
-| 37 | `heraclitus-qualifier` | `tools/heraclitus-qualifier` | ferramenta de qualificação | 9.320 | 85 (85 em src + 0 em tests/) |
-| 38 | `heraclitus-sim` | `sim/heraclitus-sim` | ferramenta (feature `simulacao`) | 2.371 | 2 (1 em src + 1 em tests/) |
-| 39 | `hume-kernel` | `crates/hume-kernel` | ativo transitivo (via index-attr) | 2.639 | 70 (66 em src + 4 em tests/) |
-| 40 | `hume-ir` | `crates/hume-ir` | sem consumidor | 1.135 | 12 (12 em src + 0 em tests/) |
-| 41 | `hume-sketches` | `crates/hume-sketches` | sem consumidor | 633 | 13 (13 em src + 0 em tests/) |
-Totais: 41 membros, ≈219 mil linhas em `src/`, 2.505 testes contados
-(2.082 em `src/` + 423 em `tests/`). Resumo por estado: 14 ativos no servidor
-default (incluindo o próprio servidor), 1 ativo transitivo (`hume-kernel`, via
-`heraclitus-index-attr`), 16 atrás de feature opcional, 8 ferramentas/bibliotecas
-externas ao servidor, 2 sem consumidor (`hume-ir`, `hume-sketches`).
-
-A regra de leitura continua a mesma: o log é a fonte da verdade; índices e views
-são estado derivado reconstruível por replay; presença no workspace não é
-participação no caminho de escrita.
-
+![As peças e como se encaixam](imagens/arq-componentes.png)
 
 ## 1. Núcleo, persistência e consultas
 
-## `heraclitus-core` — vocabulário e contratos (8.101 LOC, 72 testes)
+> “O tempo é invenção, ou não é nada.” — *A evolução criadora*
+> — Henri Bergson
+
+### `heraclitus-core` — vocabulário e contratos (8.101 LOC, 72 testes)
 
 **Função real.** Tipos compartilhados: `Episode` (o que entra no log), `Fact`
 (derivado), IDs, HLC, erros, configuração completa (credenciais, papéis, escopos,
@@ -98,9 +39,11 @@ ordenação i64 / f64, NaN, eviction LRU, detecção de host); sem `tests/`.
 fingir suporte — por exemplo, replicação e cifra em repouso juntas são recusadas
 na validação (`config.rs`). O tamanho (35 arquivos) mistura contrato de domínio
 com infraestrutura de runtime; nem todo módulo tem consumidor comprovado fora do
-próprio crate, e este apêndice não o afirma.
+próprio crate, e este livro não o afirma.
 
-## `heraclitus-log` — o único escritor da verdade (29.132 LOC, 406 testes)
+**Como funciona, no cotidiano:** É o dicionário da repartição: todo mundo escreve “contrato” do mesmo jeito, então ninguém arquiva o mesmo fato com três nomes.
+
+### `heraclitus-log` — o único escritor da verdade (29.132 LOC, 406 testes)
 
 **Função real.** Log segmentado append-only e imutável de `Episode`, em dois
 formatos atrás de uma fachada: o legado e o HRKL v6 (`src/v6/`: manifesto,
@@ -120,7 +63,9 @@ cargas 1M/20M, mmap vs read, io_uring A/B). **Limites honestos:** o hot path
 (o próprio cabeçalho diz). Não há TODO de implementação pendente; as ocorrências
 da palavra são prosa ("o ficheiro todo").
 
-## `heraclitus-btree` — Bε-tree de páginas (3.571 LOC, 29 testes)
+**Como funciona, no cotidiano:** É o livro de atas encadernado: escreve-se a próxima linha; corrigir é escrever outra linha citando a primeira.
+
+### `heraclitus-btree` — Bε-tree de páginas (3.571 LOC, 29 testes)
 
 **Função real.** Bε-tree/Fractal Tree orientada a escrita para persistência de
 views materializadas: `PageStore`/`FilePageStore`, `BEpsilonTree`, Bloom filter
@@ -135,7 +80,9 @@ valores >64 KiB, splits com reload). **Limites honestos:** gerações histórica
 **não** são retidas — `get_snapshot` só aceita `u64::MAX` (head); histórico é papel
 do log, e o cabeçalho diz isso sem rodeio.
 
-## `heraclitus-memtable` — cauda recente em memória (429 LOC, 8 testes) · feature `search`
+**Como funciona, no cotidiano:** É o fichário de gavetas largas: junta várias fichas antes de descer ao arquivo, para não fazer uma viagem por papel.
+
+### `heraclitus-memtable` — cauda recente em memória (429 LOC, 8 testes) · feature `search`
 
 **Função real.** Mantém em RAM os episódios acima do watermark das views para
 read-your-own-writes: a consulta funde memtable ∪ views com deduplicação por LSN.
@@ -148,7 +95,9 @@ watermark, liberação de bytes/adjacência na evicção). Sem `tests/`.
 `search` — no default, quem cobre a cauda são as próprias views/índices
 obrigatórios, sem esta camada.
 
-## `heraclitus-views` — replay e checkpoints derivados (1.162 LOC, 21 testes)
+**Como funciona, no cotidiano:** É a bandeja de entrada sobre a mesa: o que acabou de chegar já pode ser consultado, antes de ir para a estante.
+
+### `heraclitus-views` — replay e checkpoints derivados (1.162 LOC, 21 testes)
 
 **Função real.** Contrato `View` + `ViewRegistry`: toda view é derivada, assíncrona
 e reconstruível do LSN 0 por replay determinístico (sem relógio de parede nem RNG
@@ -162,7 +111,9 @@ checkpoint, fast boot, rebuild que não salta buraco, skip-replay).
 checkpoint em RocksDB é declarado **planejado**, não implementado — e a
 recuperação oficial continua sendo replay do zero.
 
-## `heraclitus-manifold` — geometria de produto (1.366 LOC, 21 testes)
+**Como funciona, no cotidiano:** São os quadros da parede refeitos a partir das atas: se o quadro cair, relê-se o livro e pinta-se outro igual.
+
+### `heraclitus-manifold` — geometria de produto (1.366 LOC, 21 testes)
 
 **Função real.** Espaço produto H^a × S^b × E^c com assinatura aprendida: projeções
 para bola de Poincaré e esfera, distâncias hiperbólica/esférica/euclidiana
@@ -176,7 +127,9 @@ benchmark de distância. **Limites honestos:** é biblioteca matemática — nã
 índice nem prova de qualidade semântica de embeddings; recall depende dos dados e
 da assinatura, não do crate.
 
-## `heraclitus-query` — linguagem e planejador (10.226 LOC, 107 testes)
+**Como funciona, no cotidiano:** É medir distância sabendo se o terreno é plano, curvo ou uma árvore genealógica: a régua muda com a forma do mundo.
+
+### `heraclitus-query` — linguagem e planejador (10.226 LOC, 107 testes)
 
 **Função real.** Parser Pest de um **subconjunto** Cypher/GQL com `AS OF LSN`/
 `AS OF TIMESTAMP`, AST, backend, fusão de canais, plano com `EXPLAIN` e
@@ -191,7 +144,12 @@ não é implementação integral de Cypher nem de GQL, e o crate se apresenta as
 
 ## 2. Índices e recuperação
 
-## `heraclitus-index-attr` — índice secundário automático (3.835 LOC, 38 testes)
+> “A duração é o progresso contínuo do passado que rói o futuro e incha à medida que avança.” — *A evolução criadora*
+> — Henri Bergson
+
+**Como funciona, no cotidiano:** É o balcão de perguntas: você pergunta em linguagem de consulta e ele traduz para as repartições certas.
+
+### `heraclitus-index-attr` — índice secundário automático (3.835 LOC, 38 testes)
 
 **Função real.** View que indexa os atributos de cada evento,
 `(campo, valor) -> [LSN]`, para consulta por igualdade em O(postings) em vez de
@@ -205,7 +163,9 @@ ganho de compressão; 2 `#[ignore]`. **Limites honestos:** "todos os atributos" 
 dentro das exclusões acima; checkpoint contaminado (mesmo com CRC correto) exige
 replay — comportamento testado, não acidente.
 
-## `heraclitus-index-graph` — adjacência causal (4.911 LOC, 69 testes)
+**Como funciona, no cotidiano:** É o índice remissivo do livro: “fornecedor X” aponta direto para as páginas, sem reler o romance inteiro.
+
+### `heraclitus-index-graph` — adjacência causal (4.911 LOC, 69 testes)
 
 **Função real.** Adjacência a partir de `Episode.parents` (pais/filhos/ancestrais e
 LSN de entrada), mapa denso EventId→u32 (`dense_map`), e módulos `temporal`,
@@ -219,9 +179,11 @@ LSN de entrada), mapa denso EventId→u32 (`dense_map`), e módulos `temporal`,
 daqui, e os índices em RAM custavam ~880 B/registro na carga de 20M (OOM). Filtro
 por atributo é do `index-attr`; descrever este crate como índice de propriedades
 está errado na v4.1.0. Nem todo módulo (`decision`, `adaptive`, Leiden) tem
-consumidor de runtime comprovado neste apêndice.
+consumidor de runtime comprovado neste capítulo.
 
-## `heraclitus-index-text` — BM25 derivado (1.553 LOC, 14 testes) · feature `search`
+**Como funciona, no cotidiano:** É a árvore genealógica dos fatos: quem veio de quem, quem depende de quem.
+
+### `heraclitus-index-text` — BM25 derivado (1.553 LOC, 14 testes) · feature `search`
 
 **Função real.** Índice invertido BM25 (k1=1,2; b=0,75), postings em blocos de 128
 codificados por deltas/varints, estatísticas de bloco para salto WAND/block-max
@@ -233,7 +195,9 @@ antigo continua restaurando), 3 `#[ignore]` (microbenchmarks). Sem `tests/`.
 **Limites honestos:** só existe com `search`; sem a feature não há busca textual
 no servidor default.
 
-## `heraclitus-index-vector` — HNSW próprio (2.828 LOC, 34 testes) · feature `search`
+**Como funciona, no cotidiano:** É o buscador de palavras: termo raro no documento certo sobe; “de” e “a” não decidem nada.
+
+### `heraclitus-index-vector` — HNSW próprio (2.828 LOC, 34 testes) · feature `search`
 
 **Função real.** HNSW implementado no crate (sem crate externo de HNSW), métrica de
 produto do `manifold`, push-down de filtros com RoaringBitmap, defaults M=16 e
@@ -246,7 +210,9 @@ seletividade, determinismo), benchmark HNSW, 3 `#[ignore]` de medição.
 **Limites honestos:** estado derivado reconstruível; recall/latência/memória não
 se afirmam sem benchmark reproduzível na máquina do leitor; GPU é opt-in.
 
-## `heraclitus-activation` — ativação ACT-R (1.005 LOC, 17 testes) · feature `search`
+**Como funciona, no cotidiano:** É achar textos parecidos pelo sentido, como quem encontra primos pela cara, não pelo nome.
+
+### `heraclitus-activation` — ativação ACT-R (1.005 LOC, 17 testes) · feature `search`
 
 **Função real.** Base-level activation B_i = ln Σ t_j^(−d) com aproximação híbrida
 tipo Petrov: soma exata dos últimos K acessos + cauda em forma fechada; update e
@@ -257,7 +223,9 @@ Consumidores: `retrieval`, `server` (via `search`). **Testes:** 17 embutidos
 1 `#[ignore]` de microbenchmark. **Limites honestos:** é aproximação com erro
 limitado e testado, não a soma exata de todo o histórico de acessos.
 
-## `heraclitus-retrieval` — fusão e reranking (650 LOC, 14 testes) · feature `search`
+**Como funciona, no cotidiano:** É a memória de uso: o que você consulta sempre fica mais perto da mão, como a ferramenta favorita na bancada.
+
+### `heraclitus-retrieval` — fusão e reranking (650 LOC, 14 testes) · feature `search`
 
 **Função real.** Dois estágios: recall paralelo (ANN ∥ BM25 ∥ ativação) fundido por
 Reciprocal Rank Fusion (K=60, recall default de 200 candidatos) e reranking por
@@ -271,7 +239,9 @@ feature `rerank-onnx` existe no manifesto **sem nenhuma dependência ONNX** — 
 nome reservado, não um runtime ONNX; não descrever como reranking neural ativo.
 Feedback persistido não é treino automático em produção.
 
-## `heraclitus-distill` — consolidação episódico→semântico (880 LOC, 5 testes) · feature `distill`
+**Como funciona, no cotidiano:** É o júri da busca: texto, vetor e uso votam; ninguém decide sozinho.
+
+### `heraclitus-distill` — consolidação episódico→semântico (880 LOC, 5 testes) · feature `distill`
 
 **Função real.** Agrupa embeddings episódicos no manifold (atribuição por limiar,
 com índice de centroides equivalente à varredura) e emite `FactDerived` como novo
@@ -286,7 +256,12 @@ atual é por limiar. Não altera episódios nem cria segunda fonte canônica.
 
 ## 3. Segurança, prova e conformidade
 
-## `heraclitus-crypto` — cifra em repouso e crypto-shredding (2.751 LOC, 31 testes)
+> “Existir é mudar, mudar é amadurecer, amadurecer é criar-se indefinidamente a si mesmo.” — *A evolução criadora*
+> — Henri Bergson
+
+**Como funciona, no cotidiano:** É transformar cem bilhetes soltos num resumo assinado, guardando os bilhetes originais.
+
+### `heraclitus-crypto` — cifra em repouso e crypto-shredding (2.751 LOC, 31 testes)
 
 **Função real.** ChaCha20-Poly1305 com chave de 32 bytes por agente, guardada em
 arquivo **fora** do log; conteúdo e envelope sensível (atributos/embedding) selados
@@ -303,7 +278,9 @@ destruir a chave não apaga bytes históricos; permissão de arquivo da chave é
 best-effort no Unix (no-op documentado onde não há ACL). Replicação + cifra juntas
 são recusadas na configuração (ver `core`).
 
-## `heraclitus-compliance` — camada jurídica/de evidência (17.009 LOC, 184 testes)
+**Como funciona, no cotidiano:** É o cofre com chave por pessoa: destruir a chave torna o papel ilegível sem rasgar o livro de atas.
+
+### `heraclitus-compliance` — camada jurídica/de evidência (17.009 LOC, 184 testes)
 
 **Função real.** Commitments sobre a raiz Merkle, carimbo de tempo RFC 3161 com
 clientes TSA, verificação CMS/X.509, CRLs, trust store, assinatura, recibos,
@@ -323,7 +300,9 @@ crate aberto — é fornecido pelo hospedeiro (`signer.rs`); sem trust store
 configurado, o cliente TSA seguro não liga a lugar nenhum, de propósito. Módulos
 ICP no código não provam homologação nem integração operacional com ACT.
 
-## `heraclitus-proof` — conferidor independente (1.019 LOC, 3 testes) · ferramenta
+**Como funciona, no cotidiano:** É o cartório de provas: recibos, carimbos e conferências que um terceiro pode verificar.
+
+### `heraclitus-proof` — conferidor independente (1.019 LOC, 3 testes) · ferramenta
 
 **Função real.** Verifica pacotes de prova JSON + chave pública recalculando as
 contas, sem abrir o banco, sem rede e **sem nenhuma dependência interna** — é essa
@@ -335,7 +314,9 @@ independência que dá valor à conferência. Módulos `arvore`, `nota`, `prova`
 **Limites honestos:** pacote e chave pública ainda precisam de cadeia de confiança
 externa — o conferidor prova consistência matemática, não a origem da chave.
 
-## `heraclitus-forensic` — pacote forense (1.443 LOC, 16 testes)
+**Como funciona, no cotidiano:** É o conferente com calculadora própria: recebe o pacote e refaz a conta sem entrar no prédio.
+
+### `heraclitus-forensic` — pacote forense (1.443 LOC, 16 testes)
 
 **Função real.** Manifesto de evidência (pacote/caso/tenant/base, build, intervalos
 LSN/HLC, objetos com SHA-256 e BLAKE3, raiz Merkle, digest de custódia, carimbos e
@@ -348,7 +329,9 @@ quebrada e raiz divergente falham). Sem doc de crate no `lib.rs` — a superfíc
 `tests/`. **Limites honestos:** pacote verificável não prova a verdade do conteúdo
 nem substitui custódia, chaves e procedimento fora do crate.
 
-## `heraclitus-auditor` — vigilância contínua (912 LOC, 8 testes) · ferramenta
+**Como funciona, no cotidiano:** É a maleta de evidências lacrada: junta as peças para exame fora da cena.
+
+### `heraclitus-auditor` — vigilância contínua (912 LOC, 8 testes) · ferramenta
 
 **Função real.** Processo separado, pensado para outra máquina e outro dono:
 guarda o último estado assinado em que confiou e, a cada volta, exige do servidor
@@ -364,7 +347,12 @@ alterar a origem; a garantia vale em relação ao estado confiado e à prova rec
 
 ## 4. Serviços, rede, agentes e replicação
 
-## `heraclitus-proto` — contratos de fio (250 LOC, 2 testes)
+> “Nada do que um dia aconteceu pode ser considerado perdido para a história.”
+> — Walter Benjamin
+
+**Como funciona, no cotidiano:** É o fiscal que mora fora: guarda a última foto assinada e estranha se o álbum encolher.
+
+### `heraclitus-proto` — contratos de fio (250 LOC, 2 testes)
 
 **Função real.** Tipos Protobuf/gRPC gerados via `tonic-prost-build` + `protox`,
 sem depender de `protoc` externo; módulos `v1`, `raft_v1` e conversões `json`.
@@ -373,7 +361,9 @@ sem depender de `protoc` externo; módulos `v1`, `raft_v1` e conversões `json`.
 **Testes:** 2 embutidos (um evento; vários e o que está errado). **Limites
 honestos:** é contrato gerado — a semântica mora em quem implementa cada RPC.
 
-## `heraclitus-client` — SDK Rust (403 LOC, 21 testes) · biblioteca cliente
+**Como funciona, no cotidiano:** São os formulários oficiais de conversa entre programas: campo certo, no lugar certo.
+
+### `heraclitus-client` — SDK Rust (403 LOC, 21 testes) · biblioteca cliente
 
 **Função real.** Cliente assíncrono fino sobre gRPC: `Client`, `AppendResult`,
 `Expect` (gravação com condição), `AppendOptions`, bearer token em todo pedido,
@@ -386,7 +376,9 @@ comprovantes, limites, recusas e revogação, rede cifrada, lote tudo-ou-nada).
 **Limites honestos:** SDK Rust apenas neste membro; outros clientes (Python
 embedded) vivem fora do workspace.
 
-## `heraclitus-server` — composição e superfícies (25.512 LOC, 210 testes)
+**Como funciona, no cotidiano:** É o controle remoto oficial: aperta o botão certo sem conhecer a fiação.
+
+### `heraclitus-server` — composição e superfícies (25.512 LOC, 210 testes)
 
 **Função real.** Compõe o motor (`engine` com sub-módulos de busca/gravação/SOC) e
 expõe gRPC (Tonic) + REST (Axum): boot, auth/RBAC por alcance, limites, recusas,
@@ -408,7 +400,9 @@ no manifesto. O comentário do manifesto chama o plano de agentes de "produto
 default", mas a feature `agent` não está em `default` — no build padrão ele não
 entra.
 
-## `heraclitus-raft` — replicação em dois modos (5.855 LOC, 43 testes) · feature `replication`
+**Como funciona, no cotidiano:** É o prédio inteiro funcionando: portaria, cartório, balcões e regras de acesso.
+
+### `heraclitus-raft` — replicação em dois modos (5.855 LOC, 43 testes) · feature `replication`
 
 **Função real.** Modo v0 (sem feature): log shipping de líder único com catch-up
 anti-entropy — seguidores puxam lotes e replayam preservando LSN/HLC, views
@@ -427,7 +421,9 @@ normal é nó único; replicação + cifra em repouso são recusadas juntas na
 configuração; raft-log em memória (`MemRaftLog`) é referência de teste, não o modo
 durável.
 
-## `heraclitus-agent` — plano lógico de evidência de agentes (12.700 LOC, 238 testes) · feature `agent`
+**Como funciona, no cotidiano:** São três prédios com o mesmo livro: a maioria decide a próxima página.
+
+### `heraclitus-agent` — plano lógico de evidência de agentes (12.700 LOC, 238 testes) · feature `agent`
 
 **Função real.** Agent Black Box sem sockets: identidade, canonização, deduplicação,
 evidência, bundles exportáveis e verificador offline, política determinística de
@@ -442,7 +438,9 @@ golden vectors, evidência ponta a ponta) — incluindo binding de aprovação e
 por desenho; captura depende do gateway, e evidência de segmento ainda não selado
 fica pendente de verificação até selar.
 
-## `heraclitus-agent-gateway` — superfícies de rede de agentes (5.546 LOC, 82 testes) · feature `agent`
+**Como funciona, no cotidiano:** É o caderno de bordo do agente: o que ele viu, decidiu e fez fica registrado para conferência.
+
+### `heraclitus-agent-gateway` — superfícies de rede de agentes (5.546 LOC, 82 testes) · feature `agent`
 
 **Função real.** Abre os listeners do Agent Black Box: consola+API (8080 sugerida),
 OTLP/HTTP (4318), OTLP/gRPC (4317) e proxy MCP com política (8787); módulos `api`,
@@ -454,7 +452,9 @@ consola, privacidade MCP, OTLP gRPC, quickstart). **Limites honestos:** proxy n�
 impede bypass de agente com credenciais ou rota direta externa; OIDC sem validador
 configurado não degrada para "todos os papéis" (fail-closed, testado).
 
-## `heraclitus-sentinel` — plano derivado de segurança (26.418 LOC, 289 testes) · feature `soc`
+**Como funciona, no cotidiano:** É o porteiro do agente: observa ou barra a ferramenta antes que ela aja.
+
+### `heraclitus-sentinel` — plano derivado de segurança (26.418 LOC, 289 testes) · feature `soc`
 
 **Função real.** O maior crate depois do log. Runtime pequeno e conservador: o
 subscriber só enfileira LSNs e workers normalizam fora do caminho de append; fases
@@ -472,7 +472,12 @@ reescreve o log: deriva dele.
 
 ## 5. Domínios, operação e plataforma
 
-## `heraclitus-case` — casos event-sourced (1.193 LOC, 17 testes) · feature `soc`
+> “A verdadeira imagem do passado perpassa, veloz. O passado só se deixa fixar, como imagem que relampeja irreversivelmente, no momento em que é reconhecido.”
+> — Walter Benjamin
+
+**Como funciona, no cotidiano:** É a sala de câmeras: eventos de segurança viram alerta, caso e investigação.
+
+### `heraclitus-case` — casos event-sourced (1.193 LOC, 17 testes) · feature `soc`
 
 **Função real.** `CaseEvent` vai para o log; `CaseState` reconstrói-se para qualquer
 LSN — não há tabela mutável de casos. Status, prioridade, SLA (prazos congelados na
@@ -483,7 +488,9 @@ externas `serde`, `serde_json`, `thiserror`. Consumidor: `server` (feature `soc`
 **Testes:** 17 embutidos. **Limites honestos:** é modelo de domínio sobre o log,
 não sistema completo de gestão processual; entra só com `soc`.
 
-## `heraclitus-content` — Content Hub event-sourced (1.255 LOC, 18 testes) · feature `soc`
+**Como funciona, no cotidiano:** É a pasta do caso que só cresce: cada andamento entra como novo documento.
+
+### `heraclitus-content` — Content Hub event-sourced (1.255 LOC, 18 testes) · feature `soc`
 
 **Função real.** Ciclo de vida de conteúdo por tenant: publicar não ativa em tenant
 nenhum, shadow/validate-only não são ativos, revogar desativa em todo lado e não se
@@ -494,7 +501,9 @@ interna `core`; externas `serde`, `serde_json`, `thiserror`. Consumidor: `server
 (feature `soc`). **Testes:** 18 embutidos. **Limites honestos:** transformar
 playbook em ação é de componente que ainda não existe aqui (dito no código).
 
-## `heraclitus-telemetry-health` — saúde de sensores (2.353 LOC, 30 testes) · feature `soc`
+**Como funciona, no cotidiano:** É a biblioteca de conteúdos com histórico: publicar, corrigir e retirar sem apagar o rastro.
+
+### `heraclitus-telemetry-health` — saúde de sensores (2.353 LOC, 30 testes) · feature `soc`
 
 **Função real.** Eventos de coletores + view determinística de saúde/confiança:
 cobertura, frescura, completude, integridade, atividade; sensor só vira `Silent`
@@ -506,7 +515,9 @@ futuro não é saudável para sempre; sem expectativa é Unknown, não saudável
 **Limites honestos:** confiança é derivada dos eventos registrados; sensor que não
 reporta nada além da cadência é inferência temporal, não observação direta.
 
-## `heraclitus-tier` — tier frio e lakehouse (7.543 LOC, 108 testes) · feature `tier`
+**Como funciona, no cotidiano:** É o prontuário dos sensores: quem está vivo, quem atrasou, quem mentiu no sinal.
+
+### `heraclitus-tier` — tier frio e lakehouse (7.543 LOC, 108 testes) · feature `tier`
 
 **Função real.** Dois tiers frios deliberados: v1 (segmento selado → object storage
 em `cold/{segment_id}.hrkl`, recibo `DemotionReceipt` com prova Merkle no log,
@@ -524,7 +535,9 @@ declarado planejado/não implementado (crypto-shredding mora no `crypto`); demot
 caminho legado não suporta `storage_format=v6` no engine; tier não prova bucket
 WORM nem retenção institucional configurada — isso é do operador.
 
-## `heraclitus-analytics` — SQL OLAP read-only (2.437 LOC, 26 testes) · feature `analytics`
+**Como funciona, no cotidiano:** É o arquivo morto organizado: caixa barata, etiqueta assinada e caminho de volta.
+
+### `heraclitus-analytics` — SQL OLAP read-only (2.437 LOC, 26 testes) · feature `analytics`
 
 **Função real.** DataFusion sobre o log imutável: materializa episódios em
 `RecordBatch` Arrow (mesmo schema do espelho Parquet do tier) como tabela `events`,
@@ -537,7 +550,9 @@ embutidos; benchmarks fundido vs sequencial e HUME vs DataFusion. **Limites
 honestos:** camada derivada e pesada (DataFusion), fora do default; materialização
 tem orçamento — não é "SQL sobre tudo sem custo".
 
-## `heraclitus-platform` — primitivas de SO Linux (2.421 LOC, 50 testes)
+**Como funciona, no cotidiano:** É a planilha de somar o histórico inteiro, sem poder alterar uma linha.
+
+### `heraclitus-platform` — primitivas de SO Linux (2.421 LOC, 50 testes)
 
 **Função real.** Fronteira de plataforma (SPEC-0073): detecção de capacidades
 (kernel, io_uring e sysctl, SIMD, NUMA), cgroups v2, conselhos de memória,
@@ -549,7 +564,9 @@ disponível; sysctl desligando manda sobre a versão). **Limites honestos:**
 Linux-cêntrico por desenho da v4; fora de Linux há no-ops seguros declarados, não
 equivalência de capacidades.
 
-## `heraclitus-gpu` — distância em lote heterogênea (1.281 LOC, 17 testes) · features `search`+`gpu`
+**Como funciona, no cotidiano:** É conhecer o terreno Linux: onde o disco confirma, onde a memória custa, onde o processo morre.
+
+### `heraclitus-gpu` — distância em lote heterogênea (1.281 LOC, 17 testes) · features `search`+`gpu`
 
 **Função real.** Distância em lote + Top-M quantizado: GPU (wgpu/WGSL) faz a força
 bruta e emite candidatos; CPU arbitra exatamente, com quantização prévia para
@@ -562,7 +579,9 @@ benchmark GPU vs CPU. **Limites honestos:** sem GPU ativa por omissão em build
 nenhum; aceleração depende de hardware e do benchmark na máquina — presença do
 crate não acelera consulta alguma.
 
-## `heraclitus-carontes` — ponte de entrada HTTP/PostgreSQL (1.915 LOC, 14 testes) · ferramenta
+**Como funciona, no cotidiano:** É chamar uma calculadora com mil mãos para distâncias em lote — quando ela existe.
+
+### `heraclitus-carontes` — ponte de entrada de qualquer fonte (1.915 LOC, 14 testes) · ferramenta
 
 **Função real.** Processo de entrada, não módulo do servidor; binários
 `heraclitus-carontes` e `heraclitus-intake` (compatibilidade). Modo HTTP (Axum):
@@ -583,7 +602,9 @@ nem replicação lógica nativa**; não migra schema nem converte tipos universa
 (JSONB na outbox); privilégios de trigger, retenção da outbox, TLS/credenciais e
 backup são operação do instalador.
 
-## `heraclitus-cli` — administração e inspeção (9.425 LOC, 61 testes) · ferramenta
+**Como funciona, no cotidiano:** É o barqueiro: traz carga de qualquer margem — outro banco, sistema, arquivo ou API — e só volta com o recibo assinado.
+
+### `heraclitus-cli` — administração e inspeção (9.425 LOC, 61 testes) · ferramenta
 
 **Função real.** Binário `heraclitus`: inspecionar log/segmento, verificar
 diretórios e provas, reconstruir views, backup/cópia a quente, credenciais,
@@ -602,7 +623,12 @@ tem efeito próprio e deve ser lido como tal.
 
 ## 6. Ferramentas e simulação
 
-## `heraclitus-ingestor` — ETL de dados abertos federais (3.671 LOC, 0 testes) · ferramenta
+> “Onde nós vemos uma cadeia de acontecimentos, ele vê uma catástrofe única, que acumula incansavelmente ruína sobre ruína.”
+> — Walter Benjamin
+
+**Como funciona, no cotidiano:** É a caixa de ferramentas do operador: inspecionar, verificar, copiar e reconstruir.
+
+### `heraclitus-ingestor` — ETL de dados abertos federais (3.671 LOC, 0 testes) · ferramenta
 
 **Função real.** Carrega dados abertos do governo federal via gRPC, detectando o
 dataset pelo nome do diretório: despesas, servidores SIAPE, compras, transferências,
@@ -615,7 +641,9 @@ nenhum teste contado. **Limites honestos:** ferramenta de carga, fora do caminho
 append; chave estável de idempotência ainda não é usada por este ETL (comentário em
 `utils.rs`), então recarga pode duplicar se o operador não controlar a origem.
 
-## `heraclitus-qualifier` — harness de qualificação (9.320 LOC, 85 testes) · ferramenta
+**Como funciona, no cotidiano:** É o caminhão de dados abertos: carrega bases públicas para dentro do rio.
+
+### `heraclitus-qualifier` — harness de qualificação (9.320 LOC, 85 testes) · ferramenta
 
 **Função real.** Qualificação reproduzível e evidência: compromisso, corrupção
 determinística, crash, dashboard, doctor, egress, ambiente, evidência, histórico,
@@ -629,7 +657,9 @@ kill reproduzíveis); sem `tests/`. **Limites honestos:** existência de perfil 
 preserva; enumeração de sockets de egress não é implementada em toda plataforma
 (erro explícito); qualificador próprio não substitui auditoria independente.
 
-## `heraclitus-sim` — simulador determinístico de falhas (2.371 LOC, 2 testes) · ferramenta
+**Como funciona, no cotidiano:** É a bancada de prova: quebra, mede e relata antes de alguém prometer produção.
+
+### `heraclitus-sim` — simulador determinístico de falhas (2.371 LOC, 2 testes) · ferramenta
 
 **Função real.** Roda o código de produção dentro de uma máquina inventada
 (`core::mundo`) e a estraga de propósito: desliga no meio da gravação, enche o
@@ -647,7 +677,12 @@ físico em hardware/filesystem reais.
 
 ## 7. HUME — infraestrutura, consumo desigual
 
-## `hume-kernel` — primitivas de execução (2.639 LOC, 70 testes) · ativo transitivo
+> “Mesmo na reprodução mais perfeita, falta um elemento: o aqui e agora da obra de arte.”
+> — Walter Benjamin
+
+**Como funciona, no cotidiano:** É o simulador de tempestade: desliga, enche o disco e troca bits numa máquina de mentira.
+
+### `hume-kernel` — primitivas de execução (2.639 LOC, 70 testes) · ativo transitivo
 
 **Função real.** Fundação física HUME, `std`-only, sem dependência externa: buffer
 alinhado a linha de cache, vetor de seleção adaptativo (Bitmap/Index16/Index32),
@@ -658,7 +693,9 @@ servidor default — logo entra no build padrão por transitividade) e `analytic
 **Limites honestos:** primitivas de baixo nível; não é JIT universal nem motor de
 consulta — quem o usa decide o quê.
 
-## `hume-ir` — representação intermédia SSA (1.135 LOC, 12 testes) · sem consumidor
+**Como funciona, no cotidiano:** São as peças de motor colunar: blocos, máscaras e seleções rápidas.
+
+### `hume-ir` — representação intermédia SSA (1.135 LOC, 12 testes) · sem consumidor
 
 **Função real.** IR linear em SSA para expressões escalares colunares: `Function`/
 `Builder`, verificador de invariantes (definição única, uso após definição,
@@ -671,7 +708,9 @@ rejeita uso antes de definição e erro de tipo), benchmark interpretador vs JIT
 **Limites honestos:** implementado e testado como biblioteca, mas **não** está em
 caminho ativo algum do banco; apresentá-lo como otimização em produção seria falso.
 
-## `hume-sketches` — estruturas probabilísticas (633 LOC, 13 testes) · sem consumidor
+**Como funciona, no cotidiano:** É a receita intermediária de cálculo, ainda sem cozinha ligada a ela.
+
+### `hume-sketches` — estruturas probabilísticas (633 LOC, 13 testes) · sem consumidor
 
 **Função real.** HyperLogLog (cardinalidade/NDV em O(2^p)) e CountMin (frequência,
 nunca subestima; heavy-hitters), `std`-only, arquivo único. **Dependências:**
@@ -681,3 +720,7 @@ merge = união, CountMin não subestima), 1 `#[ignore]`. **Limites honestos:** i
 `hume-ir`: presença no workspace ≠ integração; foram apagados numa limpeza e
 restaurados no mesmo dia quando a SPEC apareceu — "sem dependentes" e "morto" não
 são a mesma coisa, mas também não são "em uso".
+
+**Como funciona, no cotidiano:** É estimar multidão contando amostras: rápido, aproximado e declarado como tal.
+
+

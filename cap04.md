@@ -3,6 +3,8 @@
 > “Assim como a água não tem forma constante, na guerra não há condições constantes.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 6 (“Pontos fracos e fortes”)
 
+![O caminho deste capítulo](imagens/cap04-fluxo.png)
+
 
 *Parte Ii — Santa Maria: Aprender A Escolher*
 
@@ -13,6 +15,8 @@ Depois de Portugal, continuei o trabalho em Santa Maria, no Distrito Federal. O 
 > — Era. Aí o terreno leu o plano.
 
 A engenharia não acontece num vácuo. O mesmo algoritmo se comporta de forma diferente conforme hardware, sistema operacional, tamanho dos dados, concorrência, padrão de acesso e custo de transferência.
+
+“O Sinal e o Ruído” e “A Maldição da Dimensionalidade” já faziam a pergunta deste capítulo: medir o quê, em que espaço, comparado a quê?
 
 ## Termos deste capítulo, sem sair do livro
 

@@ -12,6 +12,8 @@ Eu queria velocidade. EVA exigia precisão. Às vezes eu pedia uma correção e 
 
 ![Busca híbrida](imagens/arq-busca-hibrida.png)
 
+“Invasão Antropomórfica”, “Antropopatismo Funcional” e “Thinking Fast and Slow” discutiam a máquina que parece gente; aqui a discussão vira método, não fantasia.
+
 ## Termos deste capítulo, sem sair do livro
 
 > **oráculo (de teste)** — Medida independente que decide o teste; tela do alvo não é oráculo.
@@ -36,6 +38,9 @@ Também saiu da discussão uma regra sobre discordância. Discordar não é veta
 Há um limite, e o livro deve dizê-lo. Discussão não substitui medição. Duas inteligências, uma humana e uma artificial, podem convergir elegantemente para a conclusão errada se nenhuma das duas for ao código, ao teste ou ao número. O método só funciona porque a discussão tinha uma saída obrigatória para fora dela mesma: reproduzir o defeito antes de corrigir, medir os dois caminhos a partir do mesmo ponto, ler o manifesto em vez de lembrar dele. Quando a auditoria recursiva da v4.1.0 testou cada achado antes de corrigir — cerca de 48 defeitos reproduzidos e corrigidos, e os não reproduzidos registrados como não provados, sem correção por precaução — ela estava executando, em escala, a mesma conversa deste capítulo: mostre-me. A Parte IX conta essa história com os números. Aqui fica o princípio: a discussão é o método, mas a evidência é o juiz.
 
 ## Um fluxo completo, sem oráculo
+
+> “O caminho verdadeiro passa por uma corda que não está estendida no alto, mas rente ao chão.” — *Aforismos de Zürau*
+> — Franz Kafka
 
 Uma interação inteira, do pedido à evidência: o autor pede; EVA recupera o contexto e formula uma hipótese; a hipótese é verificada contra a fonte — código, teste, número — antes de virar proposta; a proposta pede autorização quando a ação muda o mundo; autorizada, a ferramenta executa; o resultado é confirmado por evidência independente da declaração de quem executou; e o registro da ação fica guardado para auditoria posterior. Intenção não é autorização, execução não é confirmação, e confirmação sem evidência verificável é só uma frase confiante. Memória de longo prazo entra nesse fluxo com a mesma disciplina: resumo não é memória original, e quem confunde os dois passa a citar a própria síntese como se fosse fonte.
 

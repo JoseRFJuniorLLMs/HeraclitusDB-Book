@@ -2,14 +2,15 @@
 
 Livro reconstruído em 2027 sobre a base narrativa do manuscrito reescrito, com a parte técnica dos capítulos anteriores conferida contra o código real do HeraclitusDB **v4.1.0** (branch `v4/linux-only`, head `983eba5`, tag `v4.1.0`, mergeada na `main` em `1d03d62`; PR #52 foi o veículo dos índices em disco e das correções da auditoria).
 
-São 27 capítulos em 9 partes, prólogo, epílogo e apêndices A–D, incluindo o catálogo dos 41 membros do workspace. A voz é autor + EVA. Números provados aparecem com método e limites; funcionalidade planejada nunca é apresentada como implementada.
+São capítulos em partes, prólogo e epílogo, incluindo o capítulo das fichas dos 41 membros do workspace — sem apêndices e sem glossário: cada termo é explicado onde aparece. A voz é autor + EVA. Números provados aparecem com método e limites; funcionalidade planejada nunca é apresentada como implementada.
 
 ## Organização
 
 - `intro/` — informações editoriais, prefácio e prólogo.
 - `cap01.md` a `cap27.md` — capítulos, título sem numeração manual (a diagramação numera).
-- `cap28.md` — epílogo.
-- `apendice-a.md` a `apendice-d.md` — linha do tempo, projetos, fontes primárias e os 41 membros.
+- `cap31.md` — cada peça, pelo nome: os 41 membros com função, dependências, testes, limites e exemplo.
+- `cap32.md` — epílogo.
+- `cover.jpg` — capa.
 - `book.properties` — metadados no padrão Casa do Código (`cdc-tema`).
 - `sumario.afc` — sumário no formato simples do padrão da editora.
 - `styles/pdf.css` — folha de estilos do padrão (tabela não parte entre páginas).

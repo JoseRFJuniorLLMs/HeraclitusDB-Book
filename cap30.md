@@ -3,6 +3,10 @@
 > “A guerra é de vital importância para o Estado; é o domínio da vida ou da morte, o caminho para a sobrevivência ou a perda do Império.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 1
 
+![O caminho deste capítulo](imagens/cap30-fluxo.png)
+
+“Semantic Kernel (SK)”, “MCP (Multi-Client Protocol): Da Complexidade à Modularidade” e “Blueprints em Machine Learning” foram a caixa de ferramentas antes da caixa de ferramentas.
+
 Nenhuma tecnologia deste banco foi escolhida por moda. Cada uma entrou porque a anterior falhou de um jeito que doeu.
 
 Começou em C, como quase tudo que precisa ser rápido e teimoso. C ensinou o método — medir, desconfiar, olhar o byte — e cobrou o preço: memória emprestada a dois donos, erro que só aparece em produção, madrugada. A mudança para Rust não foi troca de sintaxe; foi troca de contrato. O borrow checker virou o revisor que nunca dorme: se duas partes do código querem ser donas da mesma memória, ele recusa na compilação, em vez de deixar o servidor descobrir às três da manhã.
@@ -19,7 +23,10 @@ Começou em C, como quase tudo que precisa ser rápido e teimoso. C ensinou o m�
 
 ## A caixa de ferramentas que vigia o código
 
-Código sem vigia vira opinião. O HeraclitusDB é vigiado em camadas: o **clippy**, o lint do Rust, roda com avisos tratados como erro — foi ele que segurou a publicação da v4.1.0 por três achados reais que a leitura humana tinha deixado passar. Os **testes** são milhares, contados crate a crate no apêndice D, e a regra da auditoria virou lei da casa: defeito só se corrige depois de reproduzido; o que não reproduz, não se "corrige" — registra-se. O **fuzz** joga entrada malformada contra os parsers para descobrir onde eles quebram antes de um atacante descobrir. E o **auditor independente** confere o estado assinado sem confiar no servidor, porque vigia que pede licença ao vigiado é decoração.
+> “O presente das coisas passadas é a memória; o presente das coisas presentes, a atenção; o presente das coisas futuras, a esperança.”
+> — Santo Agostinho
+
+Código sem vigia vira opinião. O HeraclitusDB é vigiado em camadas: o **clippy**, o lint do Rust, roda com avisos tratados como erro — foi ele que segurou a publicação da v4.1.0 por três achados reais que a leitura humana tinha deixado passar. Os **testes** são milhares, contados crate a crate no capítulo das fichas, e a regra da auditoria virou lei da casa: defeito só se corrige depois de reproduzido; o que não reproduz, não se "corrige" — registra-se. O **fuzz** joga entrada malformada contra os parsers para descobrir onde eles quebram antes de um atacante descobrir. E o **auditor independente** confere o estado assinado sem confiar no servidor, porque vigia que pede licença ao vigiado é decoração.
 
 — E quem vigia o vigia? — perguntou EVA.
 
@@ -27,11 +34,17 @@ Código sem vigia vira opinião. O HeraclitusDB é vigiado em camadas: o **clipp
 
 ## A linguagem de consulta
 
+> “O espírito espera, está atento e se recorda.”
+> — Santo Agostinho
+
 Consultar o HeraclitusDB é perguntar em geometrias diferentes, e a linguagem principal, a **GQL**, foi desenhada para isso: `MATCH` para atributos, `HISTORY` e `AS OF` para o tempo, `RECALL` para a busca híbrida que funde palavra, sentido e relação, `NEIGHBORS`, `TRAVERSE` e `WHY` para o grafo e a proveniência. Não existe uma pergunta única disfarçada: cada geometria responde ao tipo de pergunta que ela sabe responder, e o capítulo das geometrias mostra cada uma trabalhando com dado de verdade.
 
 Ao lado da GQL moram as outras superfícies: SQL analítico para somar e agrupar, API e SDK para a aplicação, e os comandos de decisão que só agem com evidência. Linguagem de consulta, aqui, não é enfeite de sintaxe: é o contrato de quais perguntas o banco aceita responder — e de quais ele recusa, em voz alta, em vez de responder qualquer coisa.
 
 ## Versão a versão, a história curta
+
+> “Chego aos campos e vastos palácios da memória, onde estão os tesouros de inumeráveis imagens.”
+> — Santo Agostinho
 
 A v3 consolidou o núcleo e o formato. A v4 cortou o Windows, ganhou o Carontes, os recibos e o auditor — e quase morreu sufocada pelo próprio índice em RAM, no platô dos 7,34 milhões de registros. A v4.1.0 é a versão que aprendeu a lição: índices em disco, vinte milhões de registros com cerca de um gigabyte de memória, dezenas de defeitos de auditoria reproduzidos e corrigidos, e quatro grandes problemas nomeados esperando a próxima versão. Cada versão é um capítulo deste livro porque cada uma foi uma briga diferente com a realidade.
 

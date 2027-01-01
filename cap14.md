@@ -3,6 +3,8 @@
 > “O tempo se bifurca perpetuamente para inumeráveis futuros.”
 > — Jorge Luis Borges, “O jardim de caminhos que se bifurcam”, em *Ficções* (1944) [original: “El tiempo se bifurca perpetuamente hacia innumerables futuros.”]
 
+![O caminho deste capítulo](imagens/cap14-fluxo.png)
+
 
 
 A geometria de produto hiperbólica, esférica e euclidiana vive em `heraclitus-manifold`. Ela fornece distâncias e projeções para os índices vetoriais: suporte estrutural a representações compostas, não prova de que qualquer conjunto de dados terá sua geometria ideal descoberta automaticamente. A GPU, em `heraclitus-gpu`, pode calcular distâncias euclidianas e de manifold em lote com kernel WGSL, quantização para invariância ordinal entre GPUs, fallback de CPU sempre presente e autovalidação contra a CPU em hardware real; a CPU continua a arbitrar. O dispatch real é feature `gpu`, que arrasta `search`, fora da edição de núcleo. Não se deve chamar aceleração universal a uma capacidade condicional que precisa ser medida no hardware e no workload certos — Santa Maria já cobrou essa frase uma vez.
@@ -11,6 +13,8 @@ A geometria de produto hiperbólica, esférica e euclidiana vive em `heraclitus-
 > — Achou vizinhos no espaço dela. Quem decide se eles entram em casa é outra camada, com outra chave.
 
 **Sentinel** é o vigia da portaria: observa padrões de acesso e comportamento suspeito e levanta a mão antes do estrago — não decide sozinho o destino de ninguém, registra e alerta. **Hume** é a calculadora da casa: a camada de cálculo e inferência sobre os dados, separada do log para que calcular nunca possa reescrever a história. A fronteira é a lição: quem guarda o passado (log), quem vigia o presente (sentinel) e quem calcula o futuro (Hume) são peças diferentes, com permissões diferentes.
+
+“Data Lakehouse Moderno: Integrando Arquitetura Medalhão e Data Vault 2.1” e “A Soberania Digital e a Nuvem na Administração Pública Federal” são o pano de fundo: dado público, camada certa, prova junto.
 
 ## Termos deste capítulo, sem sair do livro
 
@@ -23,6 +27,8 @@ A geometria de produto hiperbólica, esférica e euclidiana vive em `heraclitus-
 > **HSM / PKCS#11** — Hardware que protege a chave; no livro, fronteira pronta e backend ainda a qualificar.
 
 > **token** — Comprovante verificável de identidade ou de carimbo; não se repassa adiante.
+>
+> **TSA / RFC 3161** — A TSA é a autoridade de carimbo de tempo, o “cartório de tempo” que assina ter visto a impressão digital de algo num instante; a RFC 3161 é a regra pública desse pedido e dessa resposta. Carimbo prova apresentação, não verdade.
 
 > **REST / HTTP / 202 Accepted** — Serviço web por HTTP; 202 é “recebido na fila”, não “confirmado no destino”.
 
@@ -79,6 +85,9 @@ Na partição, a maioria confirma e a minoria aguarda. Nem com prioridade no cha
 > — Fronteira é o lugar onde um erro de cálculo não vira, automaticamente, um erro de segurança.
 
 ## O código, sem maquiagem
+
+> “Quem luta com monstros deve acautelar-se para não se tornar também um monstro. E se olhares longamente para um abismo, o abismo também olha para dentro de ti.” — *Além do bem e do mal*
+> — Friedrich Nietzsche
 
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 

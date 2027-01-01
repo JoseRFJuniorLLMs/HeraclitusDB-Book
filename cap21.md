@@ -3,6 +3,8 @@
 > “Se conheces o inimigo e a ti mesmo, não precisas temer o resultado de cem batalhas.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 3 (“Ataque por estratagema”)
 
+![O caminho deste capítulo](imagens/cap21-fluxo.png)
+
 
 *Carimbo de versão: descrição de MachiavelliDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 

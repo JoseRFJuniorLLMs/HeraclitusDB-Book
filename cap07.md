@@ -34,13 +34,15 @@ Em 25 de agosto de 2026, o histórico registra a adoção do HRKL v6 como format
 
 > **relógio de parede** — Hora comum com origem declarada; fontes diferentes não se misturam.
 
-> **carimbo de tempo (RFC 3161)** — Token de autoridade que vincula um hash a um instante; prova apresentação, não verdade.
+> **carimbo de tempo (RFC 3161)** — Imagine levar a impressão digital de um documento a um cartório de tempo: a autoridade de carimbo, a **TSA** (*Time Stamping Authority*, autoridade de carimbo de tempo), assina “vi este hash neste instante” sem precisar ver o documento. A **RFC 3161** é a regra pública desse protocolo — o formato do pedido e da resposta. Prova que o compromisso foi apresentado àquela autoridade naquele instante; não prova que o conteúdo era verdadeiro.
 
 > **serialização** — Estrutura virando bytes pelo codec, e de volta com conferência.
 
-> **BLAKE3** — Hash que identifica o conteúdo do registro; não prova autoria nem verdade.
+> **BLAKE3** — Função de hash: uma máquina de impressão digital. Entra qualquer conteúdo, sai um código curto e fixo; mudou uma vírgula, muda o código inteiro. O BLAKE3 é a máquina escolhida aqui por ser rápida e forte. Impressão digital identifica o conteúdo; não diz quem escreveu nem se é verdade.
 
-> **Merkle, árvore de / prova de inclusão** — Hashes em árvore resumindo o conjunto; prova inclusão na raiz, não completude nem verdade.
+> **Merkle, árvore de / prova de inclusão** — Pense num campeonato de mata-mata das impressões digitais: cada registro é uma folha; folhas vizinhas combinam seus hashes num pai; pais combinam até sobrar um único hash, a raiz. Para provar que um registro está no conjunto, basta mostrar os “irmãos” do caminho até a raiz — meia dúzia de hashes, não os vinte milhões. Prova inclusão naquela raiz; não prova que nada ficou de fora, nem que o conteúdo é verdade.
+>
+> **LSN** — *Log Sequence Number*, número de ordem no log: a senha da fila do cartório. O primeiro registro admitido recebe um número, o próximo recebe o seguinte. LSN diz a ordem em que o banco aceitou os fatos — não a hora em que eles aconteceram no mundo, nem que um causou o outro. `AS OF LSN 100` significa: “mostre o mundo como o banco o conhecia antes do registro 100”.
 
 > **cauda ativa** — Fim ainda aberto do log; só ali o reparo por truncamento é legítimo.
 
@@ -81,12 +83,18 @@ O mesmo cuidado vale para cortes: posição pode significar último aplicado ou 
 
 ## Um registro, do início ao fim
 
+> “Nos mesmos rios entramos e não entramos; somos e não somos.”
+> — Heráclito de Éfeso
+
 Acompanhe um registro qualquer pelo contrato: ele nasce como episódio lógico — identificador, relógio lógico híbrido, agente, sessão, tipo, conteúdo, atributos. Ao ser admitido, recebe um LSN, a posição que o ordena no log. Serializado, ganha cabeçalho de registro de 24 bytes e entra num segmento com cabeçalho de arquivo de 64 bytes; o CRC-32C cobre os bytes para detectar corrupção acidental, e o digest BLAKE3 identifica o conteúdo para a árvore de Merkle. Na leitura, o caminho inverte: confere-se o CRC antes de confiar nos campos, recalcula-se o digest e compara-se com a referência, e só então o episódio volta a ser episódio. Se o CRC falha na cauda ativa, a recuperação pode truncar o ponto incompleto preservando o prefixo aceito; se falha dentro de segmento selado, o sistema recusa abrir em vez de cortar história até parecer boa. CRC, hash, assinatura e timestamp são mecanismos diferentes com garantias diferentes — este livro não os mistura, e o registro acima mostra por quê: cada um responde a uma pergunta, e nenhum responde a todas.
 
 > — Versão nova do formato, então — disse EVA.
 > — Versão nova, migração escrita e o passado antigo ainda legível. Burocracia boa é a que impede a outra.
 
 ## O código, sem maquiagem
+
+> “A guerra é pai de todas as coisas e rei de todas.”
+> — Heráclito de Éfeso
 
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 

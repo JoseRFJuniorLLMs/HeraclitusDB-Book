@@ -3,8 +3,13 @@
 > “Tudo flui, nada permanece.”
 > — Heráclito
 
+“HNSW e Busca Vetorial no Azure AI Search”, “O Pecado Original dos Embeddings”, “Priming Semântico em EVA-Mind” e “GraphRAG com Amazon Bedrock” são os ensaios por trás das geometrias deste capítulo.
+
 
 ## A ideia em uma frase
+
+> “Pensar é esquecer diferenças, é generalizar, abstrair.”
+> — Jorge Luis Borges
 
 O HeraclitusDB não tem "um modelo de dados com índices". Tem **um log** (a
 história, append-only) e **várias geometrias derivadas** sobre ele — cada uma
@@ -38,6 +43,9 @@ prova. A edição completa (`--features full`) traz o código dos módulos
 “BM25”, “Pinecone Vector Store — Hybrid Search” e “ACT-R” — três ensaios, três geometrias. Este capítulo mostra o que elas viraram quando entraram no mesmo banco.
 
 ## O cenário único: contratos de um tribunal
+
+> “Eu sozinho tenho mais lembranças do que terão tido todos os homens desde que o mundo é mundo.”
+> — Jorge Luis Borges
 
 Todos os exemplos usam o mesmo punhado de registros fictícios de um tribunal de
 contas que guarda contratos no HeraclitusDB ao lado do sistema de origem. Um
@@ -99,6 +107,9 @@ numérica na consulta coage string numérica quando o outro lado é número (ver
 
 ## 1. Tabular / atributos — a pergunta de igualdade e de faixa
 
+> “O universo (que outros chamam a Biblioteca) compõe-se de um número indefinido, e talvez infinito, de galerias hexagonais.”
+> — Jorge Luis Borges
+
 **Cenário.** A auditoria pergunta: "quais contratos da sede passam de um
 milhão?" Num banco relacional seria um `WHERE`; aqui é o mesmo gesto, mas sobre
 eventos, sem tabela declarada.
@@ -135,10 +146,12 @@ são indexados de propósito — a consulta recua para varredura e continua
 correta, só mais lenta. E não há `JOIN`, `GROUP BY` nem agregação nesta
 linguagem: somar por fornecedor é trabalho da geometria colunar (§10).
 
-**Onde encaixar:** cap02 ("O rio não é uma tabela" — o contraste), com o
-mecanismo no cap13 (índices em disco, segmentos selados).
+
 
 ## 2. Tempo — as duas datas (HISTORY / VALID AT / AS OF)
+
+> “O tempo se bifurca perpetuamente para inumeráveis futuros.”
+> — Jorge Luis Borges
 
 **Cenário.** Em agosto o aditivo reajusta o contrato com efeito a partir de
 agosto; em setembro, uma retificação corrige o valor com efeito retroativo a
@@ -188,10 +201,12 @@ over-fetch crescente; índice versionado para viagem no tempo é o upgrade
 **planejado** (comentário no motor, audit #10) — e o cap13 já explica por que
 filtrar no fim não reproduz o ranking antigo.
 
-**Onde encaixar:** cap05 ("O índice não pode mandar no passado") para o
-conceito; cap26 para o uso institucional (o caso simulado de auditoria).
+
 
 ## 3. Texto / BM25 — a pergunta pelas palavras
+
+> “Dar um novo passo, pronunciar uma nova palavra, é o que as pessoas mais temem.” — *Crime e castigo*
+> — Fiódor Dostoiévski
 
 **Cenário.** "Ache os contratos que falam de dispensa de licitação e
 emergência." Quem responde é o índice invertido: cada termo aponta para os
@@ -223,10 +238,12 @@ ressalva do §2 sobre ranking antigo. Pela API, o mesmo gesto existe como
 `db.recall("dispensa de licitação", k=10)` no SDK Python e como RPC `Recall`
 no gRPC.
 
-**Onde encaixar:** cap13 (o parágrafo "Texto, vetores e relações enxergam
-coisas diferentes" ganha aqui o exemplo que lhe falta).
+
 
 ## 4. Vetor / similaridade — a pergunta pelo parecido
+
+> “O sofrimento e a dor são sempre inevitáveis para uma consciência ampla e um coração profundo.” — *Crime e castigo*
+> — Fiódor Dostoiévski
 
 **Cenário.** "Mostre contratos parecidos com o de limpeza, mesmo que não usem
 a palavra limpeza." É o caso do ct-2026-003 ("asseio e conservação"): texto
@@ -268,11 +285,12 @@ corpus; misturar modelos/dimensões é recusado na gravação. Similaridade é
 candidatura a leitura, não parentesco administrativo (frase do cap13 que o
 exemplo deve ilustrar, não repetir).
 
-**Onde encaixar:** cap13; a assinatura H⊗S⊗E conversa com o cap20
-(NietzscheDB, multi-manifold) e o cap27 (ensaios de geometria) — sem confundir
-os projetos.
+
 
 ## 5. Grafo — duas perguntas diferentes com a mesma palavra
+
+> “O homem é um mistério. É preciso decifrá-lo.”
+> — Fiódor Dostoiévski
 
 O código tem **dois grafos**, e misturá-los é o erro didático mais provável:
 
@@ -332,10 +350,12 @@ ausência). Tipos conhecidos têm polaridade: `socio_de`, `pagou`,
 `similar_a`, `fraud_partner` suportam; `not_related` refuta; qualquer outro
 vira `Custom` — nada é rejeitado, o log manda.
 
-**Onde encaixar:** 5a no cap13 (dependências declaradas) e cap25 (o agente
-prova o que fez); 5b no cap13 e, como investigação, no cap26.
+
 
 ## 6. Identidade — RESOLVE / CLUSTER
+
+> “A beleza salvará o mundo.”
+> — atribuída a Fiódor Dostoiévski
 
 **Cenário.** A LimpaBem aparece com dois cadastros: o CNPJ da matriz e um
 código interno antigo. Eventos mencionam a chave em `entity_key`; uma decisão
@@ -365,10 +385,12 @@ entidades separadas, porque cada atribuição é um intervalo
 identidade, como tudo, é derivada do log: desfazer é gravar um `split`, não
 editar cadastro.
 
-**Onde encaixar:** cap13 ou cap26 (saneamento cadastral é onde tribunal sente
-a dor).
+
 
 ## 7. Crença, comunidade e decisão — o grafo que opina e o que age
+
+> “Mudam-se os tempos, mudam-se as vontades.”
+> — Luís de Camões
 
 **Hipóteses concorrentes.** Duas regras de análise discordam sobre a mesma
 aresta. Em vez de uma sobrescrever a outra, cada uma é uma versão com origem,
@@ -430,11 +452,12 @@ como evento (`feedback_rule`, `score`, `verdict` = confirm/reject),
 maximizando F1 de forma determinística e reproduzível por replay. São
 escritas disfarçadas de consulta: exigem papel de escrita, como o `CREATE`.
 
-**Onde encaixar:** cap24 (auditoria que não pede licença) e cap26; `DECIDE`/
-`ADAPT` pedem a advertência do cap25 — decisão automática vira registro
-auditável, não efeito colateral escondido.
+
 
 ## 8. Ativação (ACT-R) — a geometria do uso
+
+> “Amor é fogo que arde sem se ver.”
+> — Luís de Camões
 
 **Cenário.** Dois contratos casam igualmente com "limpeza"; um foi consultado
 ontem e dez vezes no mês, o outro ninguém abre há um ano. A ativação de
@@ -450,9 +473,12 @@ reranker. Didaticamente é a geometria mais fácil de vender errado: ela ordena
 ser só o mais polêmico. E "esquecer" aqui é sair do topo do ranking; o
 registro canônico não sai do log.
 
-**Onde encaixar:** cap13, junto do parágrafo sobre memória que aprende.
+
 
 ## 9. Híbrida — RRF no RECALL, soma ponderada no FUSE
+
+> “Erros meus, má fortuna, amor ardente / em minha perdição se conjuraram.”
+> — Luís de Camões
 
 Há **duas** fusões no código, com matemáticas diferentes. Confundi-las é o
 erro que este material existe para evitar.
@@ -497,10 +523,12 @@ se explica linha a linha, e o candidato de consenso (forte nos três, topo em
 nenhum) é quem ela foi feita para revelar. Mesmos insumos + mesmos pesos +
 mesma versão = mesmo ranking, sempre.
 
-**Onde encaixar:** cap13 (a conta do RRF já está lá em prosa; aqui ela ganha
-números e a distinção RECALL×FUSE).
+
 
 ## 10. Colunar / analítica — a pergunta de somar
+
+> “Cessem do sábio grego e do troiano / as navegações grandes que fizeram.” — *Os Lusíadas*
+> — Luís de Camões
 
 **Cenário.** "Quanto cada fornecedor recebeu, por órgão?" Isso não é busca, é
 agregação sobre o log inteiro — geometria colunar: os episódios viram uma
@@ -531,10 +559,12 @@ base exporta Parquet/Iceberg/Delta (verificado em 20 milhões de linhas na
 carga de 31/12/2026), e com `analytics` há ainda Arrow Flight para mover a
 tabela. Nada disso substitui o log: é espelho analítico, reconstruível.
 
-**Onde encaixar:** cap12 (os 41 membros) e cap15 (Carontes traz do
-PostgreSQL; o SQL analítico é a porta de saída para BI).
+
 
 ## 11. Consolidação (distill) — fatos derivados, sem consulta
+
+> “O universo é transformação; a vida, opinião.”
+> — Marco Aurélio
 
 Com a feature `distill`, um trabalhador agrupa embeddings próximos no manifold
 e, para cada cluster estável (padrão: mínimo 3 episódios, distância máxima 0,8
@@ -548,35 +578,20 @@ política (`distill_interval_secs`). Exemplo de leitura do resultado:
 MATCH (n:FactDerived) RETURN n ORDER BY n.lsn DESC LIMIT 5
 ```
 
-**Onde encaixar:** cap13 (esquecimento/consolidação) com a advertência de que
-é feature à parte, desligada por padrão.
 
-## 12. O que não existe (planejado, rejeitado, pesquisa)
 
-- **HQL — rejeitado, não planejado.** Uma linguagem nova própria foi
-  explicitamente recusada (SPEC-023; invariante I3 do plano de specs: "não
-  inventar linguagem de consulta nova"). Zero ocorrências no código. Se o
-  livro mencionar HQL, é como decisão de *não* fazer — a superfície é GQL +
-  operadores temporais/causais.
-- **Índices versionados para `AS OF` de busca — planejado.** Hoje o corte
-  temporal em `RECALL`/`NEAREST` é pós-filtro por LSN com over-fetch.
-- **HUME (hume-ir/kernel/sketches) — pesquisa, fora do caminho de produção.**
-  O DataFusion é o motor analítico vivo (SPEC-0042). Os sketches
-  (HyperLogLog, Count-Min) são primitivas de referência, **não ligadas** ao
-  otimizador. Nenhuma sintaxe para o leitor usar.
-- **GPU — feature à parte.** Distância em lote via wgpu com quantização para
-  invariância ordinal; a CPU reavalia e decide. Sem superfície de consulta.
-- **Checkpoints em RocksDB nas views — otimização planejada** (nota no
-  `heraclitus-views`); a correção nunca depende de checkpoint.
-- **Multi-tenant em bases separadas no mesmo servidor — não faz.** Alcances
-  (`scopes`) separam acesso dentro de uma base; bases separadas pedem um
-  servidor por órgão (README, "O que ele não faz").
 
 ---
 
-# As linguagens e os termos próprios
+## As linguagens e os termos próprios
+
+> “Não ajas como se fosses viver dez mil anos.”
+> — Marco Aurélio
 
 ## Mapa das superfícies reais
+
+> “A alma tinge-se da cor dos seus pensamentos.”
+> — Marco Aurélio
 
 | Superfície | O que é | Para quê | Estado |
 |---|---|---|---|
@@ -587,9 +602,11 @@ MATCH (n:FactDerived) RETURN n ORDER BY n.lsn DESC LIMIT 5
 | **SDK Python** | `append`, `append_many`, `query`, `history`, `why`, `provenance`, `recall`, `subscribe`, `prove`, `shred`… | Aplicações e os exemplos deste material | núcleo |
 | **MCP** | Servidor stdio com `remember`, `recall`, `query`, `why`, `provenance`, `stats` | Memória de agentes de IA | à parte (`mcp/`) |
 | **Sigma** | Regras de detecção YAML do Sentinel | SOC: detecção sobre eventos de segurança | módulo `soc` |
-| **HQL** | — | — | **rejeitado** (SPEC-023) |
 
 ## GQL — a linguagem, inteira, numa página
+
+> “O que não é bom para a colmeia não é bom para a abelha.”
+> — Marco Aurélio
 
 Não é Cypher completo nem pretende ser: é um subconjunto deliberado
 (`MATCH/WHERE/RETURN/ORDER BY/LIMIT/CREATE`) mais operadores próprios. A
@@ -667,6 +684,9 @@ SQL.
 
 ## SQL, HTTP, gRPC, SDK, MCP, Sigma — em um parágrafo cada
 
+> “Que é, então, o tempo? Se ninguém mo pergunta, sei-o; se quero explicá-lo a quem pergunta, não o sei.”
+> — Santo Agostinho
+
 **SQL** é o do DataFusion sobre `events` (§10): dialeto conhecido, somente
 leitura, sem DDL/DML — quem vem de BI não aprende linguagem nova, aprende o
 schema e o `attrs_json`.
@@ -711,76 +731,4 @@ level: high
 *(Forma ilustrativa do formato Sigma; as regras reais vivem nos arquivos que
 `rules_path` aponta na configuração do Sentinel.)*
 
-## Entradas sugeridas para o glossário do livro
-
-Formato: **termo** — definição de uma frase, no registro do livro, com o
-capítulo onde o termo nasce. (O repositório já tem `docs/md/GLOSSARIO.md`
-para leigos; estas entradas são as do livro, mais curtas e amarradas aos
-capítulos.)
-
-- **Geometria (derivada)** — estrutura de consulta construída a partir do log
-  para responder a um tipo de pergunta; pode ser refeita por replay e nunca é
-  a fonte de verdade. (cap13)
-- **Log / HRKL** — a história append-only dos registros, em ordem de LSN; o
-  que todas as geometrias leem e nenhuma reescreve. (cap07, cap12)
-- **LSN** — número de ordem de um registro no log; `AS OF LSN n` enxerga só
-  LSN menor que `n`. (cap13)
-- **Evento / episódio** — um registro: quem, tipo, conteúdo, atributos, pais,
-  validade. Corrigir é gravar outro. (cap02)
-- **View** — projeção derivada mantida por replay determinístico, com
-  watermark e checkpoint; lembrar sem tomar o lugar da história. (cap13)
-- **GQL** — a linguagem de consulta: subconjunto de Cypher/GQL mais
-  operadores de tempo, busca, grafo e causa. Não confundir com HQL, que foi
-  rejeitada. (cap13)
-- **HQL** — linguagem própria proposta e **rejeitada** (SPEC-023): o projeto
-  decidiu não inventar linguagem nova. (cap18, como método)
-- **MATCH** — leitura por padrão: nó, rótulo, condições, relação opcional.
-  (cap13)
-- **HISTORY** — todas as versões de um documento, com a que está em vigor.
-  (cap05, cap26)
-- **VALID AT / AS OF** — os dois eixos do tempo: o que valia no mundo e o que
-  o banco sabia. (cap05)
-- **RECALL** — busca textual híbrida (BM25 + cauda quente + ativação) fundida
-  por RRF e reranqueada. (cap13)
-- **BM25** — pontuação textual por frequência, raridade e tamanho; termo raro
-  pesa mais. (cap13)
-- **RRF** — fusão por posição recíproca: soma `1/(60+posição)` por canal;
-  acordo entre canais vence topo isolado. (cap13)
-- **FUSE** — fusão explicável de grafo + vetor + texto, com o score aberto por
-  canal. (cap13)
-- **NEAREST / DIST_*** — vizinhos no espaço de embeddings; distância por
-  componente ou no produto. (cap13)
-- **Variedade produto (H⊗S⊗E)** — o espaço do embedding: hiperbólico,
-  esférico e euclidiano num ponto só, com distância ponderada. (cap13, cap20)
-- **HNSW** — índice aproximado de vizinhos, implementado no próprio crate;
-  troca custo por cobertura. (cap13)
-- **Ativação (ACT-R)** — ordenação por frequência e recência de uso; memória
-  de uso, não relevância nem verdade. (cap13)
-- **Parents / proveniência** — antecedentes declarados de um registro;
-  dependência registrada, não causa física. (cap13, cap25)
-- **WHY / PROVENANCE** — cadeia de causas / causas diretas de um registro.
-  (cap25)
-- **NEIGHBORS / TRAVERSE** — vizinhança e travessia (BFS com profundidade
-  declarada) no grafo de relações. (cap13)
-- **Aresta assert/retract** — relação afirmada e depois retratada por novo
-  evento; o intervalo fecha, a história fica. (cap13)
-- **Crença (log-odds)** — agregação de hipóteses concorrentes sobre uma
-  aresta; evidência, não veredito. (cap24)
-- **HYPOTHESES** — as versões concorrentes de uma relação, com origem e
-  confiança. (cap24)
-- **RESOLVE / CLUSTER** — identidade canônica de uma chave / o grupo de chaves
-  da mesma entidade, no tempo. (cap26)
-- **COMMUNITY / METRICS** — grupo conectado (ou Leiden) / grau, centralidade
-  e anomalia de um nó. (cap24, cap26)
-- **SIMULATE** — contrafactual: consulta sobre grafo hipotético, sem tocar o
-  log. (cap24)
-- **DECIDE / ADAPT** — regras que sinalizam gravando a decisão no log / limiar
-  recalibrado por feedback, reproduzível por replay. (cap24, cap25)
-- **EXPLAIN / REQUIRE LSN** — plano da consulta / consistência mínima
-  exigida, com falha explícita. (cap13)
-- **Carontes** — a ponte de entrada (HTTP com fila, captura do PostgreSQL)
-  que traz eventos sem substituir o sistema de origem. (cap15)
-- **Comprovante / prova** — pacote que qualquer pessoa confere fora do banco,
-  sem confiar em quem opera. (cap09, cap26)
-- **Módulo × feature × edição** — código no workspace, compilado no build e
-  ligado na configuração são três perguntas diferentes. (cap12, apêndice D)
+E o futuro, numa linha honesta: índices versionados para busca temporal, checkpoints mais rápidos e HUME ligado ao motor são trabalho de próximas versões — quando existirem, ganham capítulo; enquanto não existem, não ganham promessa.

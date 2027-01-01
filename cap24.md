@@ -45,6 +45,9 @@ Na virada para 2027, a auditoria mudou de escala e de método. Foi uma auditoria
 
 ## Testes adversariais: o agente propõe, o oráculo decide
 
+> “Onde estava o id, ali estará o ego.” — *Novas conferências introdutórias sobre psicanálise*
+> — Sigmund Freud
+
 A mesma disciplina governa o teste adversarial com agentes. Um agente que propõe um ataque participa do experimento. A narrativa dele sobre o que aconteceu não é prova de nada — é mais um dado a confrontar com observação independente. O modelo sugere hipóteses, o código segura a fronteira, e um oráculo determinístico decide se a observação satisfaz o contrato declarado.
 
 — O agente disse que derrubou o servidor — disse EVA.
@@ -67,6 +70,9 @@ Essa separação é o coração do laboratório confiável: o explorador trabalh
 
 ## Um catálogo de hipóteses, não um mural de defesas
 
+> “A voz do intelecto é suave, mas não descansa até ser ouvida.” — *O futuro de uma ilusão*
+> — Sigmund Freud
+
 Um catálogo de ataques não é uma lista de defesas comprovadas. São perguntas organizadas — vinte e oito famílias de hipóteses adversariais, no catálogo de trabalho — e cada nome precisa virar uma hipótese precisa antes de virar experimento. "Adulteração temporal" não responde nada: mexeram na data do documento, na posição do log, na assinatura ou na regra de consulta? Cada intervenção atravessa uma fronteira diferente e pede uma fixture diferente.
 
 As famílias se agrupam pelo que protegem. **Verdade temporal:** um snapshot antigo restaurado pode estar íntegro e ser velho demais — checksum confere integridade interna, atualidade exige referência externa do avanço já reconhecido; perda e duplicação podem se anular na contagem total, por isso comparam-se identidades e posições, não somas. **Durabilidade:** a pergunta curta é quando a promessa foi feita — perder uma tentativa não reconhecida e perder uma operação informada como concluída são consequências distintas, e recusar corrupção comprovada num segmento selado pode ser o comportamento correto, enquanto inventar registro para seguir funcionando violaria o contrato. **Consenso:** dois processos se dizendo líderes ainda não demonstram duas decisões comprometidas; o oráculo procura história confirmada única sob partição, não títulos de chefia. **Autorização:** o intervalo entre verificar a permissão e usá-la é onde a revogação se perde; um intermediário privilegiado não deve emprestar identidade a documento recuperado; um cursor feito para um tenant, apresentado por outro, não carrega as permissões do primeiro. **Agentes e memória:** conteúdo guardado pode voltar no contexto com instruções embutidas, e repetir uma frase hostil na resposta é um acontecimento diferente de executar a ordem — o oráculo observa a ação efetiva. **Protocolos:** dois parsers podem escolher valores distintos para a mesma chave repetida, e validar uma cópia simplificada encaminhando o original mantém justamente a divergência examinada. **Recursos:** entrada pequena pode exigir custo desproporcional; o contrato mede orçamento e disponibilidade da requisição de controle, não a ocupação indiscriminada da máquina. **Semântica e evidência:** sucesso de transporte não é pós-condição cumprida, e um histórico append-only pode preservar com perfeição uma história incompleta — auditoria que desaparece é falha mesmo com todas as páginas no lugar.
@@ -79,12 +85,62 @@ As famílias se agrupam pelo que protegem. **Verdade temporal:** um snapshot ant
 
 ## Os dois grupos de quatro — sem ambiguidade
 
+> “Não nos tornamos iluminados imaginando figuras de luz, mas tornando consciente a escuridão.” — *Estudos alquímicos*
+> — Carl Gustav Jung
+
 Há dois conjuntos de quatro nesta história, e eles não são o mesmo conjunto. **Primeiro grupo:** quatro achados da auditoria que **não foram reproduzidos** quando testados — portanto não foram corrigidos, e estão registrados como não provados. **Segundo grupo:** quatro grandes defeitos que **foram provados** e permaneciam pendentes na v4.1.0, reunidos na issue #53 — orçamento global de memória, compactação de segmentos, autenticação de nós Raft e manifesto de backup assinado. Confundir os dois grupos inverteria o sentido da auditoria: um grupo é o que a evidência derrubou; o outro é o que a evidência confirmou e o calendário adiou.
 
 > — Corrigimos tudo que a auditoria achou? — perguntou EVA.
 > — Corrigimos o que foi reproduzido. O resto foi para a issue pública, que é onde a vergonha vira fila de trabalho.
 
+## A ficha da carga de vinte milhões, sem maquiagem
+
+> “O sonho é a pequena porta oculta no santuário mais profundo e íntimo da alma.”
+> — Carl Gustav Jung
+
+Benchmark bom é o que pode ser refeito — ou, quando não pode, o que declara exatamente onde foi medido. A carga de 20.000.000 de registros rodou numa única máquina virtual com 7,8 GB de RAM e 150 GB de disco, Linux, com o PostgreSQL 16.16 de origem **na mesma máquina**, competindo por memória e processador com o HeraclitusDB. Segmentos de 64 MB, fsync em modo `shared`, sem cifra em disco, edição de núcleo sem módulos opcionais. A primeira rodada, com índices morando na RAM, morreu por falta de memória por volta de 5,3 milhões de registros, com os índices custando cerca de 880 bytes por registro. A rodada corrigida, com índices selados em disco, completou os vinte milhões com a RAM do servidor entre 0,87 e 1,20 GB.
+
+O método foi ponta a ponta, não microbenchmark de laboratório: tabela no PostgreSQL, captura por outbox transacional com trigger — o desenho do Carontes, sem leitura de WAL —, travessia com chave de idempotência, transações de 50 mil linhas na origem e verificação final por contagem independente: 20.000.000 na origem, zero pendentes na fila, 20.000.000 no destino, e a exportação Parquet somada linha a linha nas mesmas 20.000.000.
+
+A vazão da tubulação inteira começou perto de 4.400 registros por segundo e caiu para a faixa de 750 a 1.000 por segundo no fim, média perto de 835 por segundo na rodada final — com interrupções, incluindo encerramento forçado provocado e três reinícios da máquina virtual. Isso é a vazão desta tubulação, nesta configuração, com um único escritor e tudo em localhost; não é o teto de escrita do motor, que isolado não foi medido. A queda tem explicação registrada: consultar dezenas de segmentos selados custa, e selar custa.
+
+Nas consultas sob carga, as médias medidas foram: `HISTORY` em 5,1 milissegundos, `AS OF` em 2,9, proveniência em 2,0, prova em 47,6 e estado assinado em 24,4. A consulta por identificador custou em média 76,6 milissegundos, com pico de 2,23 segundos durante a selagem de um segmento — a cauda apareceu, e fica registrada. Percentis p50, p95 e p99 **não foram medidos**; média não vira percentil por vontade do autor.
+
+A recuperação também tem número: com os vinte milhões gravados, depois de encerramento forçado, o servidor voltou em 2 minutos e 46 segundos, com a história intacta e as consultas conferidas. O gargalo do retorno é reler as views para reconstruí-las, medido com o checkpoint de views praticamente desligado; com checkpoint bem configurado tende a cair — quanto, não foi medido.
+
+E o limite, na mesma ficha: ligar busca, grafo, SOC e agente juntos sobre os vinte milhões estourou a RAM na reconstrução das views. É o defeito do orçamento global de memória aparecendo em medição, não em opinião.
+
+O que esta ficha **não** mede, dito em voz alta: modelo e núcleos do processador, tipo de disco, percentis de latência, vazão de leitura, clientes concorrentes, rede fora da máquina, escala além de vinte milhões, desempenho com cifra ligada e qualquer corrida contra outro banco. Quem quiser número comparativo que monte a bancada — com a mesma régua para todos, inclusive para nós.
+
+— Então não podemos dizer que somos mais rápidos? — perguntou EVA.
+
+— Podemos dizer o que medimos, onde medimos e o que quebrou no caminho. O resto é anúncio.
+
+## Os vizinhos: melhor, pior, diferente
+
+> “Quando uma situação interior não se torna consciente, ela acontece fora, como destino.” — *Aion*
+> — Carl Gustav Jung
+
+Nenhum concorrente foi rodado nesta bancada. O que segue é posição de arquitetura, não corrida.
+
+O **PostgreSQL** é o adulto da sala: SQL completo, transações relacionais, décadas de ecossistema. Como banco relacional, o HeraclitusDB perde sem discussão e não finge substituir. A diferença é a pergunta: o Postgres guarda o estado atual; o HeraclitusDB guarda a história como produto — `HISTORY`, `AS OF`, proveniência, prova. Tanto que, na carga, eles não competiram: o Postgres foi a margem de origem e o Carontes fez a travessia. E a margem pode ser qualquer banco ou sistema: o barqueiro não tem contrato de exclusividade com o Postgres.
+
+O **RocksDB** é motor de armazenamento embutido, maduro e testado em escala que este projeto não viu. Como motor puro, perdemos — inclusive compactação de segmentos é um dos quatro grandes defeitos pendentes, justamente o tipo de coisa que o RocksDB faz há anos. Mas a camada é outra: RocksDB é a peça que se embute; HeraclitusDB é o sistema inteiro, com log, índices, consultas temporais e provas. Gabar-se de vencer o RocksDB seria um restaurante se gabando de vencer o fogão.
+
+O **FoundationDB** é transação distribuída de verdade, em escala, com operação séria nas costas. Nesse terreno perdemos de forma declarada: o Raft daqui vive atrás de feature, foi exercitado com três nós na mesma máquina e ainda não tem autenticação entre nós. Se o problema é escalar escrita transacional por dezenas de máquinas, a resposta honesta hoje é ele. Se o problema é “prove que este registro existia assim, neste instante”, a conversa muda — é para essa conversa que o HeraclitusDB existe.
+
+O **EventStoreDB** é o primo mais próximo: event sourcing, streams, projeções, anos de produção. Em maturidade e clustering comprovado, estamos atrás. A diferença é o centro: lá, o fluxo de eventos da aplicação; aqui, a evidência — segmentos selados, prova de inclusão, estado assinado, auditor independente e exportação colunar verificada linha a linha. Um é a espinha dorsal do sistema; o outro quer ser a espinha dorsal e o cartório. Cartório sem maturidade operacional, porém, é promessa bem-intencionada — e este livro sabe disso.
+
+O **Neo4j** é banco de grafo com nome próprio, Cypher e uma década de gente resolvendo grafo com ele. Como banco de grafo, perdemos: aqui o grafo é módulo, nem vem na edição de núcleo. A diferença é hierarquia: lá, o grafo é a verdade; aqui, a verdade é o log e o grafo é projeção que pode ser descartada e reconstruída. Pior para explorar grafos o dia inteiro; melhor para responder “de onde veio esta aresta, e ela existia naquela data?”.
+
+O **Qdrant** é o especialista em semelhança: busca vetorial aproximada com a competência de quem só faz isso. O HeraclitusDB tem índice vetorial próprio atrás do módulo de busca, mas nenhuma corrida de qualidade ou latência contra o Qdrant foi medida — nisso, perde por não competir. Qdrant responde “o que se parece com isto?”; HeraclitusDB responde “o que aconteceu, em que ordem, e como você prova?”. Um agente sério talvez precise das duas memórias; confundir uma com a outra é que não pode.
+
+O padrão das seis comparações é um só: maturidade, escala distribuída e ecossistema são dos outros; história como produto, prova e reconstruibilidade são a aposta daqui. E os quatro grandes defeitos pendentes da v4.1.0 — orçamento global de memória, compactação de segmentos, autenticação de nós Raft e manifesto de backup assinado — ficam nomeados ao lado de qualquer número. A v4.1.0 é a versão medida neste livro; a 4.2.0 é a versão prometida para depois desses quatro. Confundir as duas seria vender o futuro como presente.
+
 ## O código, sem maquiagem
+
+> “Onde reina o amor, não há vontade de poder; e onde o poder predomina, falta o amor. Um é a sombra do outro.” — *Sobre a psicologia do inconsciente*
+> — Carl Gustav Jung
 
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 

@@ -7,6 +7,9 @@
 
 ## O nome do barqueiro
 
+> “Deus está morto.” — *A gaia ciência*
+> — Friedrich Nietzsche
+
 > — Chegou duas vezes. Aconteceu duas vezes? — perguntou EVA.
 > — Aconteceu uma travessia e uma repetição. O barqueiro cobra por identidade, não por eco.
 
@@ -27,17 +30,20 @@
 > **JSON / JSONB / JSONL** — Texto chave-valor; JSONB é a forma binária do PostgreSQL e JSONL, um por linha.
 
 
-**O que é o Carontes?** O barqueiro entre dois mundos: de um lado o PostgreSQL do órgão, que continua funcionando como sempre; do outro, o log do HeraclitusDB. **Como funciona?** Um trigger no Postgres — um vigia automático — copia cada mudança para uma tabela-fila chamada outbox, dentro da mesma transação: ou a mudança e a fila gravam juntas, ou nenhuma grava. O Carontes lê a fila, atravessa cada registro com uma chave de idempotência (o número da passagem: se ele cair no rio e tentar de novo, o destino reconhece a passagem e não cobra duas vezes) e só apaga da fila depois que o HeraclitusDB confirma com recibo. Não é leitura de WAL — o diário interno do Postgres — e o livro não finge que é: é outbox transacional, simples e honesta.
+**O que é o Carontes?** O barqueiro entre dois mundos: de um lado, qualquer fonte — PostgreSQL, outro banco, sistema legado, arquivo ou API — que continua funcionando como sempre; do outro, o log do HeraclitusDB. PostgreSQL é a margem com captura transacional pronta nesta versão, não a única margem possível. **Como funciona?** Um trigger no Postgres — um vigia automático — copia cada mudança para uma tabela-fila chamada outbox, dentro da mesma transação: ou a mudança e a fila gravam juntas, ou nenhuma grava. O Carontes lê a fila, atravessa cada registro com uma chave de idempotência (o número da passagem: se ele cair no rio e tentar de novo, o destino reconhece a passagem e não cobra duas vezes) e só apaga da fila depois que o HeraclitusDB confirma com recibo. Não é leitura de WAL — o diário interno do Postgres — e o livro não finge que é: é outbox transacional, simples e honesta.
 
 Antes de falar de filas, triggers e confirmações, é preciso entender o nome. Caronte — Charon, na tradição grega — é o barqueiro que conduz as almas dos mortos pelas águas que separam o mundo dos vivos do reino de Hades. Os rios Estige e Aqueronte aparecem associados a essa travessia. Em antigos costumes funerários, uma moeda chamada óbolo podia acompanhar o morto como pagamento simbólico ao barqueiro.
 
 Caronte não julga as almas nem escolhe o destino delas. Sua tarefa é conduzi-las de uma margem à outra. O nome da crate nasceu dessa imagem: uma ponte de transporte entre sistemas, não o lugar onde os dados passam a existir nem a autoridade que decide o que significam.
 
-No HeraclitusDB, `heraclitus-carontes` recebe eventos de fora, mantém uma fila persistente e os entrega ao banco, acompanhando a confirmação. PostgreSQL pode ser uma margem de origem; o HeraclitusDB é o destino de registro. A fila é o barco, a fronteira é o rio e os eventos são a carga que precisa chegar sem ser esquecida durante a travessia.
+No HeraclitusDB, `heraclitus-carontes` recebe eventos de fora, mantém uma fila persistente e os entrega ao banco, acompanhando a confirmação. Qualquer sistema pode ser a margem de origem; o HeraclitusDB é o destino de registro. A fila é o barco, a fronteira é o rio e os eventos são a carga que precisa chegar sem ser esquecida durante a travessia.
 
 A comparação é uma metáfora de arquitetura, não uma equivalência literal. Eventos não são almas, a fila não é um rio mitológico e o banco não é o Hades. O componente não interpreta o destino administrativo de cada evento, não substitui o banco e não transforma toda origem em fonte confiável. Sua responsabilidade é mais precisa: transportar com persistência e controle de repetição aquilo que recebeu, dentro do contrato implementado. Carontes não decide o significado do acontecimento; garante, dentro desse contrato, que o evento recebido atravesse a fronteira e chegue ao sistema responsável por registrá-lo.
 
 ## Antes da ponte, a fronteira
+
+> “É preciso ainda ter caos dentro de si para poder dar à luz uma estrela dançante.” — *Assim falou Zaratustra*
+> — Friedrich Nietzsche
 
 Um fato pode estar registrado localmente sem que o servidor central saiba dele. Essa frase simples organiza toda a ingestão. A origem declara, o transporte leva a declaração e o receptor verifica o contrato de admissão. São três acontecimentos, não um, e a história precisa conservá-los separados: tempo da observação, tempo do recebimento e identidade da mensagem.
 
@@ -54,6 +60,9 @@ Também é preciso separar identidade do produtor e identidade do titular. Quem 
 Quando a fonte muda de formato, há duas maneiras de errar. Descartar a linha apaga uma pista. Ampliar a regra até ela reconhecer tudo fabrica fatos mais fortes do que a observação permite. A quarentena é a terceira via: guardar o que ainda não compreendemos, separado do histórico confirmado, para investigar sem completar os campos com a resposta que gostaríamos de obter. Normalizar é traduzir formas diferentes para um contrato comum conservando as diferenças relevantes: solicitação de aprovação e aprovação concedida não são sinônimos; campo ausente não é campo com valor padrão, e a ausência precisa continuar visível como ausência. E quando uma regra nova finalmente reconhece a observação, o reprocessamento precisa de honestidade temporal: o fato pode declarar que ocorreu antes, mas o servidor só aprendeu dele agora. Aprender tarde sobre uma ocorrência antiga não significa que já a conhecíamos. O fato tardio pode motivar revisão; não reescreve o conhecimento original. Onde esse desenho de quarentena e regras assinadas vive em projeto irmão de borda, o livro o trata como desenho de fronteira com estado declarado, não como peça interna do servidor — uma ponte não herda a prova da outra, e precisamos saber qual componente viu o acontecimento e qual apenas recebeu uma declaração.
 
 ## As duas entradas do barqueiro
+
+> “O homem é algo que deve ser superado.” — *Assim falou Zaratustra*
+> — Friedrich Nietzsche
 
 Carontes nasceu como uma forma de levar acontecimentos de fora para dentro do HeraclitusDB. Na v4.1.0, o crate `heraclitus-carontes` declara dois binários que partilham o mesmo ponto de entrada: `heraclitus-carontes` e `heraclitus-intake`, este último para compatibilidade com instalações existentes — o nome antigo continua chamável, o nome novo diz o que a coisa é. A dependência do protocolo PostgreSQL fica neste processo; o servidor continua sem saber que o PostgreSQL existe, recebendo eventos pelo seu cliente e protocolo.
 
@@ -79,12 +88,18 @@ O nome é apropriado: uma travessia. Mas a travessia não é o destino. O barque
 
 ## A sequência, passo a passo
 
+> “Temos a arte para não perecer da verdade.”
+> — Friedrich Nietzsche
+
 O caminho completo de um evento, sem atalhos: (1) a aplicação escreve na sua transação do PostgreSQL; (2) a mesma transação grava a linha na tabela outbox — ou as duas coisas acontecem, ou nenhuma; (3) a transação confirma; (4) o Carontes captura a linha da outbox — ele **não lê o WAL** do PostgreSQL, lê a tabela que a transação alimentou; (5) o evento é persistido na fila local com fsync, e só então o `202 Accepted` pode ser respondido no caminho HTTP; (6) o Carontes tenta a entrega ao HeraclitusDB com chave de idempotência; (7) o destino confirma; (8) só depois da confirmação o evento é marcado como entregue na origem; (9) em falha ou reinício, o que não foi confirmado é reenviado, e a idempotência impede duplicação. O que é garantido: nada confirmado na origem se perde em silêncio, e reenvio não duplica. O que depende de configuração: ritmo de captura, tamanho de lote, limites da fila e credenciais. O que está fora do escopo: evolução de schema da aplicação, ordenação global entre fontes distintas e transações grandes demais para a outbox — cada um desses é decisão de quem integra, nomeada aqui para não virar surpresa.
 
 > — E a moeda do barqueiro? — perguntou EVA.
 > — Idempotência. Sem ela, ninguém atravessa duas vezes fingindo que foi uma.
 
 ## O código, sem maquiagem
+
+> “Um livro deve ser o machado para o mar gelado dentro de nós.”
+> — Franz Kafka
 
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 

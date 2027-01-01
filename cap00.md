@@ -15,4 +15,4 @@ Guarde três frases e o resto do livro vira detalhe: **o log é a fonte da verda
 
 — Volta ao mapa. Quem se perde no rio pelo menos sabe que está no rio.
 
-Nos capítulos técnicos, cada peça ganha desenho, código real e explicação do que é, para que serve e como funciona. No fim, o glossário explica cada termo sem você sair do livro.
+Nos capítulos técnicos, cada peça ganha desenho, código real e explicação do que é, para que serve e como funciona. Cada termo técnico é explicado onde aparece, porque leigo também lê este livro.

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['intro/**', 'cap*.md', 'apendice-*.md', 'imagens/**', 'book.properties', 'sumario.afc', 'styles/**', '.jenkins/**', '.github/workflows/build-reading-editions.yml']
+    paths: ['intro/**', 'cap*.md', 'cover.jpg', 'capa.png', 'imagens/**', 'book.properties', 'sumario.afc', 'styles/**', '.jenkins/**', '.github/workflows/build-reading-editions.yml']
 permissions:
   contents: write
 jobs:

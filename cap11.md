@@ -3,6 +3,8 @@
 > “Toda guerra se baseia no engano.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 1 (“Avaliações”)
 
+![O caminho deste capítulo](imagens/cap11-fluxo.png)
+
 
 
 Concluir uma versão não significa que todas as promessas do projeto estejam demonstradas. A existência de módulos não equivale à qualificação integral. Uma especificação não é implementação. Um teste escrito não é um teste executado. Um build verde não prova semântica correta.
@@ -11,6 +13,8 @@ Concluir uma versão não significa que todas as promessas do projeto estejam de
 > — Existe. Eu também existo e nem por isso estou qualificado para tudo que o meu nome sugere.
 
 O HeraclitusDB precisa distinguir:
+
+“Matemática Não É Verdade” era o aviso: modelo bonito não é promessa cumprida. Este capítulo é o aviso virando arquitetura.
 
 ## Termos deste capítulo, sem sair do livro
 

@@ -3,6 +3,8 @@
 > “Por mares nunca de antes navegados.”
 > — Luís de Camões, *Os Lusíadas* (1572), Canto I, estrofe 1
 
+![O caminho deste capítulo](imagens/cap19-fluxo.png)
+
 
 *Carimbo de versão: descrição de NeuralIA conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 

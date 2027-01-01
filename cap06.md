@@ -3,6 +3,8 @@
 > “O mar é a água mais pura e a mais impura: para os peixes, potável e salvadora; para os homens, impotável e mortal.”
 > — Heráclito, fragmento DK 61
 
+![O caminho deste capítulo](imagens/cap06-fluxo.png)
+
 
 *Parte Iii — Búzios: A Versão 6 E A Forma Da Memória*
 
@@ -13,6 +15,8 @@ Em Búzios, no Rio de Janeiro, continuei a trabalhar no projeto. O contraste ent
 > — Ele pode. Não tem usuários na versão anterior.
 
 O formato persistente era uma promessa ao futuro. Um arquivo escrito hoje precisa continuar inteligível amanhã. Uma migração não pode simplesmente trocar bytes e declarar vitória.
+
+“HeraclitusDB” — o ensaio de junho de 2026 que apresentou o banco ao mundo — nasceu desta mesma intuição de formato: o rio precisa de margens para ser rio.
 
 ## Termos deste capítulo, sem sair do livro
 

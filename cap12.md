@@ -14,6 +14,8 @@ A versão 4 não é simplesmente a versão 3 com mais módulos. Na referência d
 
 ![As peças e como se encaixam](imagens/arq-componentes.png)
 
+“Arquiteturas de Agentes de IA” e “MCP vs A2A” desenhavam peças conversando; aqui as peças ganharam nome, ficha e limite.
+
 ## Termos deste capítulo, sem sair do livro
 
 > **analytics (SQL analítico)** — Análise sobre o histórico inteiro, com SQL somente leitura e orçamento de memória declarado.
@@ -59,7 +61,7 @@ Antes do inventário, o mapa. Pense no HeraclitusDB como uma cidade pequena com 
 
 A distinção é importante e tem três perguntas, não uma: o membro existe no workspace? Foi compilado neste build? Está ligado na configuração? O servidor declara `default = []`: a edição de núcleo grava, consulta, prova e responde cortes temporais sem módulos opcionais. Busca, grafo, SOC, agentes, analytics, tier, GPU, distill e replicação dependem de features ou módulos opcionais — e, mesmo com a feature compilada, a lista de módulos da configuração vem vazia por omissão e é ela que liga os módulos em runtime. Features são fronteira de verdade: cada capacidade citada neste livro vem com a feature que a liga e o modo efetivamente construído. O que existe no repositório não está automaticamente ativo em cada binário.
 
-Na contagem conferida contra os manifestos da 4.1.0: catorze membros ativos no servidor default, incluindo o próprio servidor; um ativo transitivo; dezesseis atrás de feature opcional; oito ferramentas ou bibliotecas externas ao servidor; e dois sem consumidor. São cerca de 219 mil linhas em `src/` e 2.505 testes contados no código — contagem de teste existente, não prova de suíte verde, porque inventário não é execução. O catálogo completo, membro a membro, com linhas, testes e limites, vive no apêndice técnico; aqui interessa a cidade, não o cadastro de cada rua.
+Na contagem conferida contra os manifestos da 4.1.0: catorze membros ativos no servidor default, incluindo o próprio servidor; um ativo transitivo; dezesseis atrás de feature opcional; oito ferramentas ou bibliotecas externas ao servidor; e dois sem consumidor. São cerca de 219 mil linhas em `src/` e 2.505 testes contados no código — contagem de teste existente, não prova de suíte verde, porque inventário não é execução. O catálogo completo, membro a membro, com função, dependências, testes, limites e exemplo do cotidiano, vive no capítulo “Cada peça, pelo nome”; aqui interessa a cidade.
 
 No centro está `heraclitus-core`: tipos, IDs, erros, configuração, HLC, contratos, capacidades, runtime e abstrações de plataforma. Ele define a linguagem comum — o `Episode` que entra no log, os intervalos de validade, os pais declarados — e é consumido por vinte e oito membros, o mais acoplado do workspace. Não é o escritor do log. Sua configuração também pratica a recusa explícita: combinações não suportadas, como replicação e cifra em repouso juntas, são recusadas na validação em vez de fingidas.
 
@@ -81,6 +83,9 @@ A plataforma merece uma frase própria, porque é contrato, não detalhe: a linh
 > — Reconstrói a partir dela e mostra o erro. Discordar sem replay é só opinião com dependências.
 
 ## O código, sem maquiagem
+
+> “Ouvindo não a mim, mas ao logos, é sábio concordar que todas as coisas são um.”
+> — Heráclito de Éfeso
 
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 

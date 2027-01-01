@@ -3,6 +3,8 @@
 > “Sobre aqueles que entram nos mesmos rios, outras e outras águas fluem.”
 > — Heráclito, fragmento DK 12
 
+![O caminho deste capítulo](imagens/cap10-fluxo.png)
+
 
 *Parte Iv — Eirunepé: Terminar Não É Encerrar*
 

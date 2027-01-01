@@ -3,6 +3,8 @@
 > “Quando certa manhã Gregor Samsa acordou de sonhos intranquilos, encontrou-se em sua cama metamorfoseado num inseto monstruoso.”
 > — Franz Kafka, *A Metamorfose* (1915), frase de abertura
 
+“A Crise da Memória em IA”, “A Consolidação de Memória” e “ACT-R (Adaptive Control of Thought-Rational)” completam o trio: esquecer, consolidar e lembrar pelo uso.
+
 
 *Carimbo de versão: descrição de EVA-Mind conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 

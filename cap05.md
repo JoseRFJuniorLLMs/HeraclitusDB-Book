@@ -56,6 +56,9 @@ Há também um custo escondido nessa autoridade. Índice em memória parece grat
 
 ## O código, sem maquiagem
 
+> “Aos que entram nos mesmos rios afluem outras e outras águas.”
+> — Heráclito de Éfeso
+
 Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode conferir cada linha na fonte citada.
 
 ### Sem conjunto completo, não há watermark seguro
