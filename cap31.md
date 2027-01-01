@@ -3,6 +3,8 @@
 > “O todo é mais do que a soma das partes.”
 > — Aristóteles, *Metafísica*, livro VIII (paráfrase consagrada)
 
+![Responsabilidades complementares](imagens/cap01-fluxo.png)
+
 “Sistema de Memoria Cognitiva Fractal”, “Fractal Dynamic Priming Network (FDPN)” e “Arquitetura Neuromórfica” imaginavam a cidade inteira; esta é a cidade com endereço e ficha.
 
 Quarenta e um membros moram no workspace da v4.1.0. Nem todos entram no servidor, nem todos estão ligados, e dois não têm consumidor — e é exatamente por isso que cada um ganha ficha própria aqui, no corpo do livro: **função real, dependências, testes, limites honestos e como funciona no cotidiano**. Sem tabela-resumo: tabela resume, ficha explica.
@@ -13,7 +15,6 @@ Quarenta e um membros moram no workspace da v4.1.0. Nem todos entram no servidor
 
 O servidor declara `default = []`: a edição de núcleo grava, consulta, prova e responde cortes temporais sem módulos opcionais. Catorze membros estão ativos no servidor default, incluindo o próprio servidor; um é ativo transitivo; dezesseis vivem atrás de feature opcional; oito são ferramentas ou bibliotecas externas; dois não têm consumidor. São cerca de 219 mil linhas em `src/` e 2.505 testes contados no código — contagem de teste existente, não promessa de suíte verde.
 
-![As peças e como se encaixam](imagens/arq-componentes.png)
 
 ## 1. Núcleo, persistência e consultas
 
@@ -61,7 +62,7 @@ v6, GC sob crash, trava entre processos, AAD v2) e 10 benchmarks (append, escala
 cargas 1M/20M, mmap vs read, io_uring A/B). **Limites honestos:** o hot path
 **não** é zero-alloc — cada append clona o episódio para o payload e a cifra aloca
 (o próprio cabeçalho diz). Não há TODO de implementação pendente; as ocorrências
-da palavra são prosa ("o ficheiro todo").
+da palavra são prosa ("o arquivo todo").
 
 **Como funciona, no cotidiano:** É o livro de atas encadernado: escreve-se a próxima linha; corrigir é escrever outra linha citando a primeira.
 

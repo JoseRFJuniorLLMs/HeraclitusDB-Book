@@ -3,9 +3,8 @@
 > “Ao outro, a Borges, é que acontecem as coisas.”
 > — Jorge Luis Borges, “Borges e Eu”, em *O Fazedor* (*El hacedor*, 1960) [original: “Al otro, a Borges, es a quien le ocurren las cosas.”]
 
-![O caminho deste capítulo](imagens/cap27-fluxo.png)
 
-*Parte IX — A guerra contra o autoengano*
+<div class="parte-divisoria">Parte X — O memorial, as geometrias e a construção</div>
 
 Antes de ser banco, o HeraclitusDB foi pensamento escrito. Durante anos eu escrevi ensaios — sobre dados, grafos, fraude, memória, geometria — sem saber que estava desenhando, peça por peça, o sistema que um dia eu construiria. Este capítulo conta essa história: o que eu pensava, o que escrevi, e o que nasceu disso.
 

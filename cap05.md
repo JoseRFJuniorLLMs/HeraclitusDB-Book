@@ -12,7 +12,7 @@ O índice é um atalho. Se o atalho vira autoridade, a arquitetura fica vulnerá
 
 O ensaio “Compactação LSM no HeraclitusDB” nasceu dessa mesma irritação: escrever é barato, reorganizar para reler é que custa. Na época eu ainda não sabia que o índice, e não a escrita, seria o vilão dos vinte milhões.
 
-**O que é um índice?** O índice remissivo no fim de um livro: em vez de folhear 900 páginas procurando "Carontes", você consulta a lista e vai direto à página. **O problema da v4.0.0** era guardar esse índice remissivo inteiro na memória RAM: 880 bytes por registro. Com 20 milhões de registros, seriam 17,6 GB — mais que a máquina inteira, e o servidor morria sufocado pelo próprio índice. **A correção da v4.1.0**: o índice de cada segmento selado mora em disco, com CRC, lido por mmap (o sistema operacional empresta páginas do arquivo como se fossem memória, sem carregar tudo); na RAM ficam só os metadados, os bloom filters — uma lista de presença probabilística que responde "com certeza não está aqui" sem abrir o arquivo — e o segmento ativo, com teto. Resultado medido: 20 milhões de registros com 0,87 a 1,20 GB de RAM.
+**O que é um índice?** O índice remissivo no fim de um livro: em vez de folhear 900 páginas procurando "Carontes", você consulta a lista e vai direto à página. **O problema da v4.0.0** era guardar esse índice remissivo inteiro na memória RAM: cerca de 880 bytes por registro no total — aproximadamente 623 bytes do índice de atributos e outros 255 do grafo, que duplicava em RAM o que o índice de atributos já guardava. Com 20 milhões de registros, seriam 17,6 GB — mais que a máquina inteira, e o servidor morria sufocado pelo próprio índice. **A correção da v4.1.0**: o índice de cada segmento selado mora em disco, com CRC, lido por mmap (o sistema operacional empresta páginas do arquivo como se fossem memória, sem carregar tudo); na RAM ficam só os metadados, os bloom filters — uma lista de presença probabilística que responde "com certeza não está aqui" sem abrir o arquivo — e o segmento ativo, com teto. Resultado medido: 20 milhões de registros com 0,87 a 1,20 GB de RAM.
 
 — Se o índice não encontrou nada, podemos responder vazio? — perguntou EVA.
 
@@ -65,7 +65,7 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 
 ### O segmento em disco declara-se derivado
 
- Aqui estão as constantes do formato do segmento selado: magic próprio, versão 2 com CRC-32 do ficheiro inteiro no cabeçalho, cabeçalho fixo de 128 bytes, uma entrada esparsa a cada 256 e bloom de ~10 bits por chave. O comentário do próprio código diz o essencial para o livro: segmentos v1, sem CRC, são recusados na abertura e o índice reconstrói por replay — «derivado, nunca canónico, por isso recusar é sempre seguro».
+ Aqui estão as constantes do formato do segmento selado: magic próprio, versão 2 com CRC-32 do arquivo inteiro no cabeçalho, cabeçalho fixo de 128 bytes, uma entrada esparsa a cada 256 e bloom de ~10 bits por chave. O comentário do próprio código diz o essencial para o livro: segmentos v1, sem CRC, são recusados na abertura e o índice reconstrói por replay — «derivado, nunca canónico, por isso recusar é sempre seguro».
 
 ```rust
 const MAGIC: &[u8; 8] = b"HATTRSG1";

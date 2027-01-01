@@ -3,8 +3,6 @@
 > “Se conheces o inimigo e a ti mesmo, não precisas temer o resultado de cem batalhas.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 3 (“Ataque por estratagema”)
 
-![O caminho deste capítulo](imagens/cap21-fluxo.png)
-
 
 *Carimbo de versão: descrição de MachiavelliDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
@@ -22,9 +20,9 @@ O próprio README marca limites importantes: versão alpha, crates planejados, e
 
 — NietzscheDB pergunta o que algo significa. HeraclitusDB pergunta o que aconteceu. MachiavelliDB quer estudar o que pode acontecer e quais decisões resistem melhor à incerteza.
 
-A metáfora de Maquiavel é a Fortuna: nem tudo está sob controle. A engenharia pode preparar diques, mas não abolir o acaso. Há uma lição prática escondida na metáfora, e ela vale para o banco tanto quanto para o motor de estratégia: plano de contingência não é previsão de que o pior não acontece; é decisão tomada antes, sobre o que fazer quando acontecer, registrada para que a crise não precise inventar a resposta sob pressão. Os quatro grandes defeitos pendentes do HeraclitusDB, reunidos na issue #53 e nomeados no capítulo 24, são o inverso complementar: riscos já conhecidos, provados e ainda não corrigidos, escritos onde qualquer pessoa pode lê-los. Um dique é um plano para a Fortuna. Uma issue pública de defeitos provados é um plano contra o autoengano. Os dois pertencem à mesma família de honestidade.
+A metáfora de Maquiavel é a Fortuna: nem tudo está sob controle. A engenharia pode preparar diques, mas não abolir o acaso. Há uma lição prática escondida na metáfora, e ela vale para o banco tanto quanto para o motor de estratégia: plano de contingência não é previsão de que o pior não acontece; é decisão tomada antes, sobre o que fazer quando acontecer, registrada para que a crise não precise inventar a resposta sob pressão. Os quatro grandes defeitos pendentes do HeraclitusDB, reunidos na issue #53 e nomeados no capítulo 25, são o inverso complementar: riscos já conhecidos, provados e ainda não corrigidos, escritos onde qualquer pessoa pode lê-los. Um dique é um plano para a Fortuna. Uma issue pública de defeitos provados é um plano contra o autoengano. Os dois pertencem à mesma família de honestidade.
 
-Também é do MachiavelliDB, como pergunta, que vem a disciplina adversarial da Parte IX: supor um adversário ativo muda o desenho dos testes. Um sistema testado apenas contra usuários bem-intencionados e entradas bem-formadas foi testado contra o mundo que gostaríamos de habitar. O capítulo 24 mostra o que acontece quando o teste supõe o contrário — payloads hostis, instruções embutidas em documentos recuperados, revogação no intervalo entre verificar e usar. A estratégia, aqui, não é um tema literário. É um método de formular hipóteses sobre como o sistema pode ser derrotado antes que alguém o derrote de verdade.
+Também é do MachiavelliDB, como pergunta, que vem a disciplina adversarial da Parte IX: supor um adversário ativo muda o desenho dos testes. Um sistema testado apenas contra usuários bem-intencionados e entradas bem-formadas foi testado contra o mundo que gostaríamos de habitar. O capítulo 25 mostra o que acontece quando o teste supõe o contrário — payloads hostis, instruções embutidas em documentos recuperados, revogação no intervalo entre verificar e usar. A estratégia, aqui, não é um tema literário. É um método de formular hipóteses sobre como o sistema pode ser derrotado antes que alguém o derrote de verdade.
 
 > — E se o futuro for bonzinho? — perguntou EVA.
 > — Aí o MachiavelliDB tira férias e a gente comemora com o log do que realmente aconteceu.

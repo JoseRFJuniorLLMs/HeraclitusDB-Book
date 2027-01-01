@@ -8,7 +8,6 @@ Eu queria velocidade. EVA exigia precisão. Às vezes eu pedia uma correção e 
 > — Está corrigido — disse EVA.
 > — Onde, em qual versão, medido como? — e foi assim que a gente descobriu que discutir era o método, não o intervalo.
 
-![Busca híbrida](imagens/arq-busca-hibrida.png)
 
 “Invasão Antropomórfica”, “Antropopatismo Funcional” e “Thinking Fast and Slow” discutiam a máquina que parece gente; aqui a discussão vira método, não fantasia.
 
@@ -26,7 +25,7 @@ A exigência que eu fazia a EVA era a mesma que o HeraclitusDB deveria impor a u
 
 Desse método saiu uma disciplina de linguagem que atravessa o livro inteiro. Verbos no tempo certo. "Teria negado" não é "impediu". "Está preparado" não é "está publicado". "Foi medido" exige ambiente, método e número; sem os três, a frase honesta é "acredita-se". "Está implementado" exige código no caminho de execução, não apenas código no workspace. "Está qualificado" exige evidência do tamanho da promessa. Essa disciplina parece pedante até o dia em que ela impede uma decisão errada: um merge feito porque alguém disse "pronto", uma promessa feita a um cliente porque um README dizia "suporta", uma noite de sono perdida porque um painel verde escondia um fluxo parado.
 
-Também saiu da discussão uma regra sobre discordância. Discordar não é vetar. EVA podia apontar que a evidência não sustentava a conclusão; a decisão final, com as consequências, era do autor. Mas a discordância registrada tinha um efeito prático: ela obrigava a decisão a ser tomada de olhos abertos, com o risco nomeado. É o mesmo desenho que o gateway de agentes impõe em código, no capítulo 25: a política pode exigir um humano, o humano pode aprovar contra a recomendação, mas a aprovação fica vinculada aos argumentos exatos e registrada. Autonomia do autor e registro da divergência não se excluem. Excluem-se autonomia e amnésia.
+Também saiu da discussão uma regra sobre discordância. Discordar não é vetar. EVA podia apontar que a evidência não sustentava a conclusão; a decisão final, com as consequências, era do autor. Mas a discordância registrada tinha um efeito prático: ela obrigava a decisão a ser tomada de olhos abertos, com o risco nomeado. É o mesmo desenho que o gateway de agentes impõe em código, no capítulo 26: a política pode exigir um humano, o humano pode aprovar contra a recomendação, mas a aprovação fica vinculada aos argumentos exatos e registrada. Autonomia do autor e registro da divergência não se excluem. Excluem-se autonomia e amnésia.
 
 Há um limite, e o livro deve dizê-lo. Discussão não substitui medição. Duas inteligências, uma humana e uma artificial, podem convergir elegantemente para a conclusão errada se nenhuma das duas for ao código, ao teste ou ao número. O método só funciona porque a discussão tinha uma saída obrigatória para fora dela mesma: reproduzir o defeito antes de corrigir, medir os dois caminhos a partir do mesmo ponto, ler o manifesto em vez de lembrar dele. Quando a auditoria recursiva da v4.1.0 testou cada achado antes de corrigir — cerca de 48 defeitos reproduzidos e corrigidos, e os não reproduzidos registrados como não provados, sem correção por precaução — ela estava executando, em escala, a mesma conversa deste capítulo: mostre-me. A Parte IX conta essa história com os números. Aqui fica o princípio: a discussão é o método, mas a evidência é o juiz.
 

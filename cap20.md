@@ -3,20 +3,19 @@
 > “É preciso ainda ter caos dentro de si para dar à luz uma estrela dançante.”
 > — Friedrich Nietzsche, *Assim Falou Zaratustra* (1883–1885), Prólogo, § 5
 
-![O caminho deste capítulo](imagens/cap20-fluxo.png)
+![Memória cognitiva com proveniência](imagens/cap29-fluxo.png)
+
 
 *Carimbo de versão: descrição de NietzscheDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
-*Parte Viii — Os Irmãos E Os Projetos Que Ainda Vêm*
+<div class="parte-divisoria">Parte VIII — Os irmãos e os projetos que ainda vêm</div>
 
 > — Você está criticando o NietzscheDB porque é seu concorrente? — perguntou EVA.
 > — Estou criticando porque é meu irmão. Concorrente a gente ignora; irmão a gente lê até o fim.
 
 NietzscheDB é um projeto existente, com repositório e releases. Seu README o apresenta como banco de grafos multi-manifold para AGI, escrito em Rust, com perspectivas geométricas Poincaré, Klein, Minkowski e Riemann, busca vetorial, mecanismos cognitivos, evolução de parâmetros, visualização e ciclos de memória. É o irmão mais velho em ambição e o mais distante em temperamento. Onde o HeraclitusDB pergunta pelo registro, o NietzscheDB pergunta pela relação.
 
-“Minkowski Spacetime em Bancos de Dados”, “Galáxias Semânticas Hiperbólicas” e “HeraclitusDB e as Distâncias Unitárias de Erdős” foram o laboratório de geometria antes do código.
-
-“NietzscheDB — O Banco de Dados que Dobrou o Espaço para Pensar Melhor” e “Generalização Multi-Manifold” foram o laboratório onde geometria deixou de ser metáfora para mim.
+“Minkowski Spacetime em Bancos de Dados”, “Galáxias Semânticas Hiperbólicas”, “HeraclitusDB e as Distâncias Unitárias de Erdős”, “NietzscheDB — O Banco de Dados que Dobrou o Espaço para Pensar Melhor” e “Generalização Multi-Manifold” foram o laboratório onde geometria deixou de ser metáfora para mim, antes de virar código.
 
 NietzscheDB pergunta: como representar, relacionar e explorar conhecimento? Como permitir que uma memória semântica encontre padrões, organize abstrações e proponha novas relações? São perguntas legítimas e difíceis. Um sistema que só preserva eventos, sem nunca propor o que eles significam juntos, entrega ao usuário uma história íntegra e muda. Um sistema que só propõe significados, sem preservar de onde eles vieram, entrega uma interpretação fluente e órfã. A família de projetos existe porque nenhuma das duas metades, sozinha, basta — e porque misturá-las sem fronteira produz o pior dos dois mundos: hipótese com aparência de fato.
 

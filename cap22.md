@@ -3,8 +3,6 @@
 > “De tudo o que se escreve, amo apenas o que se escreve com sangue.”
 > — Friedrich Nietzsche, *Assim Falou Zaratustra* (1883–1885), primeira parte, “Do ler e escrever”
 
-![O caminho deste capítulo](imagens/cap22-fluxo.png)
-
 
 *Carimbo de versão: descrição de CarolinaDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 

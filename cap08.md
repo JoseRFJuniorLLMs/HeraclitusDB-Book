@@ -3,6 +3,8 @@
 > “Não persigas um inimigo que simula fuga.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 7 (“Manobras”)
 
+![Diagnóstico antes de qualquer reparo](imagens/cap08-fluxo.png)
+
 Uma escrita interrompida na cauda do segmento ativo não é igual a corrupção no interior de um segmento selado. O sistema precisa distinguir os casos.
 
 > — E se a gente tentar seguir mesmo assim? — perguntou EVA.
@@ -30,7 +32,7 @@ Um teste de regressão (teste que impede defeito corrigido de voltar em silênci
 
 Diante de corrupção selada, o diagnóstico vem antes do reparo: proteger o arquivo, conservar representação sob procedimento controlado, calcular identidades, registrar localização, erros e estado do catálogo. Restauração registra qual geração foi usada e quais registros ficaram indisponíveis — a recuperação merece o seu próprio histórico operacional. E reabrir tem critérios por camada: log verificado para qual recorte, projeção aplicada até onde, escrita disponível sob qual política, busca ainda a reconstruir? Medir abertura do processo não mede reconstrução de índice. Cinquenta milissegundos de uma tarefa não são cinquenta milissegundos da outra.
 
-A regra generalizou-se com os artefatos derivados em disco da v4: segmentos do índice de atributos com CRC próprio são recusados se inválidos e o índice reconstrói por replay; checkpoint de view corrompido é detectado antes de descodificar. Derivado recusa e reconstrói; canônico para e preserva. Com Linux-only, fsync e semântica de rename são contratos nomeáveis, não abstrações portáveis — e é sobre eles que a recuperação apoia o pé.
+A regra generalizou-se com os artefatos derivados em disco da v4: segmentos do índice de atributos com CRC próprio são recusados se inválidos e o índice reconstrói por replay; checkpoint de view corrompido é detectado antes de decodificar. Derivado recusa e reconstrói; canônico para e preserva. Com Linux-only, fsync e semântica de rename são contratos nomeáveis, não abstrações portáveis — e é sobre eles que a recuperação apoia o pé.
 
 > — Parar também é uma função — disse EVA.
 > — É a função que separa o sistema que avisa do sistema que inventa.
@@ -44,7 +46,7 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 
 ### Cauda rasgada ou corrupção: o primeiro veto
 
- A classificação do rasgo começa por uma pergunta física: o frame que falhou declara um fim além do fim do ficheiro? Se o registro cabe inteiro no ficheiro mas falha o CRC, ele foi escrito por inteiro e danificado depois — bit rot, história no meio do ficheiro — e a recuperação devolve corrupção em vez de truncar. Só o que pode ter sido cortado por um crash é candidato a cauda truncável, e ainda assim passa pelos vetos seguintes (registro íntegro posterior e footer válido).
+ A classificação do rasgo começa por uma pergunta física: o frame que falhou declara um fim além do fim do arquivo? Se o registro cabe inteiro no arquivo mas falha o CRC, ele foi escrito por inteiro e danificado depois — bit rot, história no meio do arquivo — e a recuperação devolve corrupção em vez de truncar. Só o que pode ter sido cortado por um crash é candidato a cauda truncável, e ainda assim passa pelos vetos seguintes (registro íntegro posterior e footer válido).
 
 ```rust
 pub(crate) fn classificar(resto: &[u8], esperado: Lsn, fmt: &Formato<'_>) -> Rasgo {

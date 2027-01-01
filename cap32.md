@@ -3,9 +3,6 @@
 > “Este cosmos [...] sempre foi, é e será fogo sempre vivo, acendendo-se em medidas e apagando-se em medidas.”
 > — Heráclito, fragmento DK 30
 
-![O caminho deste capítulo](imagens/cap28-fluxo.png)
-
-
 
 Portugal foi o começo. Santa Maria foi um trecho de medição e escolha. Búzios foi parte do caminho de consolidação. Eirunepé foi o lugar onde a versão 6 foi sendo concluída. Depois vieram a arquitetura v4, os quarenta e um membros, o Carontes atravessando a fronteira com a sua fila persistente, a carga que empacou nos sete milhões e a correção que a levou aos vinte, a auditoria que reproduziu antes de corrigir e a issue pública com o que ainda falta. O rio, a essa altura, já não é só metáfora de origem. É também o nome do que o sistema faz com o passado: não o congela, não o reescreve — conserva a ordem em que as águas passaram, para que qualquer estado possa ser reconstruído e qualquer afirmação possa ser conferida.
 

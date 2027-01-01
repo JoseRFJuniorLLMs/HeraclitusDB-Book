@@ -3,7 +3,8 @@
 > “Não se pode entrar duas vezes no mesmo rio.”
 > — Heráclito, na formulação transmitida por Platão, *Crátilo*, 402a (cf. fragmento DK 91)
 
-![O caminho deste capítulo](imagens/cap02-fluxo.png)
+![Retificar sem substituir a origem](imagens/cap03-fluxo.png)
+
 
 A arquitetura começou a se orientar em torno de um log append-only (só se acrescenta no fim; correção é um novo registro, não uma reescrita silenciosa do antigo): novos acontecimentos são acrescentados, e o sistema evita tratar a história como um conjunto de linhas que podem ser reescritas sem deixar vestígios.
 

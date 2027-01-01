@@ -3,12 +3,13 @@
 > “O universo (que outros chamam a Biblioteca) compõe-se de um número indefinido, e talvez infinito, de galerias hexagonais.”
 > — Jorge Luis Borges, “A Biblioteca de Babel”, em *Ficções* (1944)
 
+![Inclusão da aprovação em uma raiz confiável](imagens/cap09-fluxo.png)
+
 Hashes e árvores de Merkle ajudam a verificar integridade e inclusão. Assinaturas podem associar declarações a chaves. Carimbos de tempo (imagine levar a impressão digital de um documento a um cartório de tempo: a autoridade de carimbo, a TSA, assina “vi este hash neste instante” sem precisar ver o documento, e a RFC 3161 é a regra pública desse protocolo; prova que o compromisso foi apresentado àquela autoridade naquele instante, não que o conteúdo era verdadeiro) podem acrescentar evidência temporal. Mas nenhum mecanismo isolado resolve a verdade do mundo.
 
 > — Então está provado — disse EVA.
 > — Está provado que estes bytes são estes bytes. O resto continua sendo trabalho de gente.
 
-![Log e Merkle](imagens/arq-log-hrkl.png)
 
 Um hash não prova autoria. Uma prova de inclusão não prova completude (nada relevante faltando; integridade dos entregues não garante completude). Uma assinatura não prova que o conteúdo assinado é verdadeiro. Um carimbo de tempo depende de protocolo, autoridade e validação.
 
@@ -21,6 +22,8 @@ Um hash não prova autoria. Uma prova de inclusão não prova completude (nada r
 A palavra “prova” precisa vir acompanhada da pergunta que responde, das premissas, da raiz de confiança e do procedimento de verificação.
 
 Recalcular um hash e encontrar o mesmo valor prova pouco se a referência veio do mesmo pacote que se quer questionar. Quem troca o arquivo pode trocar o pacote. A árvore de Merkle organiza identidades de muitos registros e produz provas de inclusão pequenas; a raiz, porém, precisa vir de uma referência confiável — outro sistema, uma assinatura, um procedimento de publicação com premissas conhecidas. Se o mesmo adversário substituir conjunto e raiz, entrega outro conjunto perfeitamente consistente. A conta confere; a pergunta histórica continua aberta.
+
+Antes das regras, os dois hashes, porque confundi-los é o erro fácil: o **BLAKE3** é o hash canônico de cada registro e fecha a raiz Merkle de cada segmento selado, dentro do log. O **SHA-256** é o hash da árvore de histórico e de prova, no padrão RFC 6962/9162: a folha dela é o hash canônico do registro tal como foi persistido, e folha e nó levam prefixos de domínio diferentes. BLAKE3 identifica o registro; SHA-256 organiza a prova sobre o conjunto. Um não substitui o outro, e trocar um pelo outro na verificação produz uma raiz que não confere — como deve ser.
 
 No HRKL v6 as regras são explícitas e não são as de um exemplo genérico: domínios distintos para folha, nó e raiz; folha derivada do hash canônico do registro; nó combinando esquerdo e direito com o seu prefixo; raiz final incorporando a contagem de folhas. O último nó de um nível ímpar é **promovido**, não duplicado. Um verificador que duplica a última folha não confere a mesma árvore, mesmo usando o mesmo algoritmo de hash: algoritmo igual não compensa regras diferentes, e a diferença pequena no desenho vira diferença completa no resultado. O acumulador processa em fluxo, sem manter todas as folhas em memória — o que não gera automaticamente qualquer pacote de evidências ou política de exportação.
 

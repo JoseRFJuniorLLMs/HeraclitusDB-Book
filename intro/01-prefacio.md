@@ -22,7 +22,7 @@ O HeraclitusDB nasceu dessa irritação: um banco de dados que só acrescenta, n
 
 — Então é um banco que não esquece — disse EVA.
 
-— É um banco que se recusa a fingir que esqueceu. Esquecer, você faz por mim.
+— Um banco que se recusa a fingir que esqueceu, isso sim. Esquecer, você faz por mim.
 
 Este livro conta como ele foi construído: Portugal, Santa Maria, Búzios, Eirunepé; C, depois Rust; um índice que sufocou a própria máquina com vinte milhões de registros e precisou aprender a morar em disco; um barqueiro chamado Carontes atravessando dados do PostgreSQL sem deixar ninguém cair no rio; uma auditoria que reproduziu dezenas de defeitos antes de corrigir qualquer um. Tem diagrama, tem código de verdade, tem os ensaios que viraram arquitetura e tem as perguntas que continuam abertas — porque livro técnico que só conta vitória é propaganda com sumário.
 

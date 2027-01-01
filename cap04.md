@@ -3,9 +3,10 @@
 > “Assim como a água não tem forma constante, na guerra não há condições constantes.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 6 (“Pontos fracos e fortes”)
 
-![O caminho deste capítulo](imagens/cap04-fluxo.png)
+![Escolha de hardware orientada por medidas](imagens/cap10-fluxo.png)
 
-*Parte Ii — Santa Maria: Aprender A Escolher*
+
+<div class="parte-divisoria">Parte II — Santa Maria: aprender a escolher</div>
 
 Depois de Portugal, continuei o trabalho em Santa Maria, no Distrito Federal. O projeto já não era apenas uma ideia de log. Precisava enfrentar escolhas de desempenho, estruturas de armazenamento e compromissos de implementação.
 
@@ -36,7 +37,7 @@ Benchmark reproduzível identifica commit, hardware, sistema, compilador, corpus
 
 O mesmo período registrou uma investigação de desempenho no append do log. O commit `ae746962`, de 17 de agosto, identifica comportamento quadrático por segmento (pedaço delimitado do log em arquivo próprio). Em 18 de agosto, o commit `da134ef9` registra a redução do tamanho máximo do segmento de 256 MiB para 8 MiB, associada a uma carga descrita de um milhão de registros. Um append que fica mais lento à medida que o segmento cresce é uma promessa quebrada em câmera lenta: o log é a porta de entrada de tudo, e porta que estreita com o uso transforma história longa em castigo. Reduzir o segmento não era elegância; era devolver ao append um custo que não dependesse do tamanho do passado.
 
-A lição de Santa Maria foi estratégica: não lutar contra o benchmark. Se a medição contradiz a intuição, a intuição precisa voltar para a mesa. Anos depois, essa lição cobraria seu preço mais alto — uma carga de vinte milhões de registros que parou por volta de 7,34 milhões porque os índices viviam em RAM — e também pagaria seu dividendo: corrigidos os índices para disco, a mesma carga terminou com memória do servidor entre 0,87 e 1,20 GB. O número pertence à Parte V; o método que o tornou possível nasceu aqui, quando uma GPU cinco vezes mais lenta me ensinou a acreditar na régua.
+A lição de Santa Maria foi estratégica: não lutar contra o benchmark. Se a medição contradiz a intuição, a intuição precisa voltar para a mesa. Anos depois, essa lição cobraria seu preço mais alto — uma carga de vinte milhões de registros que morreu por falta de memória por volta de 5,3 milhões na escrita — e, ao religar, batia num platô de boot em 7.341.000 registros, porque os índices viviam em RAM e eram reconstruídos na abertura — e também pagaria seu dividendo: corrigidos os índices para disco, a mesma carga terminou com memória do servidor entre 0,87 e 1,20 GB. O número pertence à Parte V; o método que o tornou possível nasceu aqui, quando uma GPU cinco vezes mais lenta me ensinou a acreditar na régua.
 
 > — Otimizamos tudo? — perguntou EVA.
 > — Otimizamos o que foi medido. O resto é decoração com gráfico.

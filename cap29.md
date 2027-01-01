@@ -18,7 +18,7 @@ responde a um tipo de pergunta e nenhuma é a verdade:
 | Geometria | Pergunta que responde | Estrutura (crate) | Superfície | Edição |
 |---|---|---|---|---|
 | Tabular / atributos | "quais registros têm `fornecedor = X` e valor > Y?" | índice `(campo, valor) → [LSN]`, segmentos selados em disco (`heraclitus-index-attr`) | `MATCH … WHERE …` | núcleo |
-| Tempo (bi-temporal) | "o que valia no dia 10? o que se sabia no dia 10?" | `valid_from/valid_to` + LSN/HLC no próprio log | `HISTORY`, `VALID AT`, `AS OF` | núcleo |
+| Tempo (bi-temporal) | "o que valia no dia 10? o que se sabia no dia 10?" | `valid_from/valid_to` + LSN/HLC no próprio log | `HISTORY`, `VALID AT`,<br>`AS OF` | núcleo |
 | Texto (BM25) | "quais documentos falam de *dispensa de licitação*?" | índice invertido BM25, postings comprimidos (`heraclitus-index-text`) | canal do `RECALL` (não há operador BM25 isolado) | módulo `search` |
 | Vetor / similaridade | "o que é parecido com isto, mesmo com outras palavras?" | HNSW próprio sobre variedade produto H⊗S⊗E (`heraclitus-index-vector` + `heraclitus-manifold`) | `NEAREST`, `DIST_HYP/SPH/EUC/PRODUCT` | módulo `search` |
 | Grafo causal | "o que levou a esta decisão?" | adjacência de `parents` (`heraclitus-index-graph`) | `WHY`, `PROVENANCE` | núcleo |
@@ -29,8 +29,7 @@ responde a um tipo de pergunta e nenhuma é a verdade:
 | Colunar / analítica | "some os valores por fornecedor, por mês" | Arrow/DataFusion sobre a tabela `events`; Parquet/Iceberg/Delta no tier frio | SQL (`POST /sql`), Arrow Flight | features `analytics`/`tier`, compiladas à parte |
 | Consolidação | "que fatos estáveis emergem de muitas observações?" | clustering no manifold → eventos `FactDerived` (`heraclitus-distill`) | nenhuma consulta: roda por política/configuração | feature `distill`, à parte |
 
-Três distinções operacionais que o livro deve manter visíveis (o cap13 já as
-faz): **existe no workspace ≠ compilado neste build ≠ ligado na configuração**.
+Três distinções operacionais ficam visíveis o tempo todo — o capítulo 14, o das views, já as fez: **existe no workspace ≠ compilado neste build ≠ ligado na configuração**.
 A edição de núcleo (`default = []`) grava, consulta por atributo/tempo/causa e
 prova. A edição completa (`--features full`) traz o código dos módulos
 `search`, `graph`, `soc`, `agent` e a replicação, mas eles só ligam com
@@ -38,7 +37,6 @@ prova. A edição completa (`--features full`) traz o código dos módulos
 `distill` e `gpu` compilam à parte. Um módulo ligado depois constrói seus
 índices a partir do histórico — a geometria é derivada, o log é a fonte.
 
-![Busca híbrida](imagens/arq-busca-hibrida.png)
 
 “BM25”, “Pinecone Vector Store — Hybrid Search” e “ACT-R” — três ensaios, três geometrias. Este capítulo mostra o que elas viraram quando entraram no mesmo banco.
 
@@ -147,7 +145,6 @@ correta, só mais lenta. E não há `JOIN`, `GROUP BY` nem agregação nesta
 linguagem: somar por fornecedor é trabalho da geometria colunar (§10).
 
 
-
 ## 2. Tempo — as duas datas (HISTORY / VALID AT / AS OF)
 
 > “O tempo se bifurca perpetuamente para inumeráveis futuros.”
@@ -186,8 +183,7 @@ MATCH (n:Contrato) AS OF LSN 3 RETURN n
 MATCH (n:Contrato) VALID AT "2026-03-15" AS OF TIMESTAMP "2026-09-30" RETURN n
 ```
 
-`AS OF LSN n` observa apenas LSN **menor que** `n` — detalhe que o livro deve
-dizer uma vez, com todas as letras, porque é onde o leitor erra a conta.
+`AS OF LSN n` observa apenas LSN **menor que** `n`. Dito uma vez, com todas as letras, porque é onde o leitor erra a conta: o corte é exclusivo.
 Datas aceitam `2026-03`, `2026-03-15`, `2026-03-15T14:30`,
 `2026-03-15T14:30:00-03:00`; sem fuso, vale o `default_utc_offset` da
 configuração.
@@ -198,9 +194,7 @@ outras geometrias — `RECALL`, `NEAREST`, `NEIGHBORS`, `TRAVERSE`, `FUSE`,
 `RESOLVE`, `HYPOTHESES`, `COMMUNITY`, `METRICS`, `WHY`, `DECIDE`, `ADAPT`
 aceitam `AS OF`. Nos índices de busca o corte é hoje pós-filtro por LSN com
 over-fetch crescente; índice versionado para viagem no tempo é o upgrade
-**planejado** (comentário no motor, audit #10) — e o cap13 já explica por que
-filtrar no fim não reproduz o ranking antigo.
-
+**planejado** (comentário no motor, audit #10). E filtrar no fim não reproduz o ranking antigo, como o capítulo 14 mostrou: o ranking de ontem foi calculado sobre o corpus de ontem.
 
 
 ## 3. Texto / BM25 — a pergunta pelas palavras
@@ -239,7 +233,6 @@ ressalva do §2 sobre ranking antigo. Pela API, o mesmo gesto existe como
 no gRPC.
 
 
-
 ## 4. Vetor / similaridade — a pergunta pelo parecido
 
 > “O sofrimento e a dor são sempre inevitáveis para uma consciência ampla e um coração profundo.” — *Crime e castigo*
@@ -249,8 +242,7 @@ no gRPC.
 a palavra limpeza." É o caso do ct-2026-003 ("asseio e conservação"): texto
 diferente, embedding vizinho (`hyp=[0.12, 0.04]` contra `[0.10, 0.05]` do
 ct-2026-002 — no brinquedo, vizinhança é o que o autor do embedding declarou;
-em produção, quem declara é o modelo, numa versão, e o livro deve cobrar essa
-procedência).
+em produção, quem declara é o modelo, numa versão — e essa procedência precisa ser cobrada de quem grava).
 
 A geometria não é euclidiana plana: o embedding é um ponto da **variedade
 produto** `H^a × S^b × E^c` — componente hiperbólica (bola de Poincaré,
@@ -282,9 +274,7 @@ nunca é "o mais próximo" por acidente.
 `hyp`/`sph`/`euc` (SDK/gRPC) — o servidor MCP de exemplo embute com
 bge-small via fastembed, fora do motor. O primeiro embedding fixa o layout do
 corpus; misturar modelos/dimensões é recusado na gravação. Similaridade é
-candidatura a leitura, não parentesco administrativo (frase do cap13 que o
-exemplo deve ilustrar, não repetir).
-
+candidatura a leitura, não parentesco administrativo — a frase do capítulo 14, aqui com o exemplo na frente.
 
 
 ## 5. Grafo — duas perguntas diferentes com a mesma palavra
@@ -351,7 +341,6 @@ ausência). Tipos conhecidos têm polaridade: `socio_de`, `pagou`,
 vira `Custom` — nada é rejeitado, o log manda.
 
 
-
 ## 6. Identidade — RESOLVE / CLUSTER
 
 > “A beleza salvará o mundo.”
@@ -384,7 +373,6 @@ entidades separadas, porque cada atribuição é um intervalo
 `[valid_from_lsn, valid_to_lsn)`. `CLUSTER` lista as chaves do grupo. A
 identidade, como tudo, é derivada do log: desfazer é gravar um `split`, não
 editar cadastro.
-
 
 
 ## 7. Crença, comunidade e decisão — o grafo que opina e o que age
@@ -453,7 +441,6 @@ maximizando F1 de forma determinística e reproduzível por replay. São
 escritas disfarçadas de consulta: exigem papel de escrita, como o `CREATE`.
 
 
-
 ## 8. Ativação (ACT-R) — a geometria do uso
 
 > “Amor é fogo que arde sem se ver.”
@@ -474,7 +461,6 @@ ser só o mais polêmico. E "esquecer" aqui é sair do topo do ranking; o
 registro canônico não sai do log.
 
 
-
 ## 9. Híbrida — RRF no RECALL, soma ponderada no FUSE
 
 > “Erros meus, má fortuna, amor ardente / em minha perdição se conjuraram.”
@@ -489,7 +475,7 @@ Cada canal (BM25, memtable, ativação — e vetor, quando há embedding da
 pergunta, o que no `RECALL` de texto cru não há) devolve seu ranking. O RRF
 soma, por documento, `1/(60 + posição)` em cada lista em que ele aparece —
 posição, não pontuação, porque somar BM25 com distância vetorial é somar
-quilômetros com nota de restaurante (cap13). Exemplo trabalhado, com as
+quilômetros com nota de restaurante, como o capítulo 14 avisou. Exemplo trabalhado, com as
 contas à mostra:
 
 - Contrato A: 1º no BM25, ausente nos outros → 1/61 ≈ 0,01639.
@@ -522,7 +508,6 @@ canal (`graph_score`, `vector_score`, `text_score`, `score`) — é a fusão que
 se explica linha a linha, e o candidato de consenso (forte nos três, topo em
 nenhum) é quem ela foi feita para revelar. Mesmos insumos + mesmos pesos +
 mesma versão = mesmo ranking, sempre.
-
 
 
 ## 10. Colunar / analítica — a pergunta de somar
@@ -560,7 +545,6 @@ carga de 31/12/2026), e com `analytics` há ainda Arrow Flight para mover a
 tabela. Nada disso substitui o log: é espelho analítico, reconstruível.
 
 
-
 ## 11. Consolidação (distill) — fatos derivados, sem consulta
 
 > “O universo é transformação; a vida, opinião.”
@@ -579,14 +563,18 @@ MATCH (n:FactDerived) RETURN n ORDER BY n.lsn DESC LIMIT 5
 ```
 
 
-
-
 ---
 
 ## As linguagens e os termos próprios
 
 > “Não ajas como se fosses viver dez mil anos.”
 > — Marco Aurélio
+
+Geometria é a pergunta; linguagem é a boca que faz a pergunta. O HeraclitusDB tem uma linguagem própria, a GQL, e várias superfícies emprestadas — SQL para análise, HTTP e gRPC para integração, SDK para quem programa, MCP para agentes, Sigma para detecção. Cada superfície enxerga o mesmo log por uma janela diferente, e nenhuma janela é a casa inteira: quem consulta por SQL não prova inclusão; quem prova inclusão não agrega; quem agrega não decide. Os termos próprios seguem a mesma regra do livro inteiro: aparecem explicados onde são usados, porque termo sem explicação é senha de clube, e este banco foi feito para ser auditado por quem não estava na sala quando ele nasceu.
+
+— Então é um banco poliglota — disse EVA.
+
+— Poliglota com uma língua materna. As outras são tradução, e tradução se confere contra o original.
 
 ## Mapa das superfícies reais
 
@@ -599,7 +587,7 @@ MATCH (n:FactDerived) RETURN n ORDER BY n.lsn DESC LIMIT 5
 | **SQL** (DataFusion) | SQL analítico somente leitura sobre a tabela `events` | Agregação, BI | feature `analytics` |
 | **HTTP/JSON** | `POST /v1/events`, `POST /v1/query` (`{"gql": …}`), `POST /v1/prove`, `GET /v1/state`, `POST /sql`, `/stats`, `/metrics`, painel | Integração simples, curl | núcleo |
 | **gRPC/Protobuf** | `Append`, `AppendBatch`, `Query`, `Prove`, `SignedState`, `Recall`, `Subscribe`, `Snapshot`, `Admin` | Integração tipada, streaming | núcleo |
-| **SDK Python** | `append`, `append_many`, `query`, `history`, `why`, `provenance`, `recall`, `subscribe`, `prove`, `shred`… | Aplicações e os exemplos deste material | núcleo |
+| **SDK Python** | `append`, `append_many`, `query`, `history`, `why`, `provenance`, `recall`, `subscribe`, `prove`, `shred`… | Aplicações e os exemplos deste capítulo | núcleo |
 | **MCP** | Servidor stdio com `remember`, `recall`, `query`, `why`, `provenance`, `stats` | Memória de agentes de IA | à parte (`mcp/`) |
 | **Sigma** | Regras de detecção YAML do Sentinel | SOC: detecção sobre eventos de segurança | módulo `soc` |
 
@@ -705,12 +693,12 @@ credenciais — sem eles o servidor nem inicia.
 **SDK Python** embrulha o gRPC com os verbos do domínio (`history`, `why`,
 `recall`, `shred` para o apagamento LGPD por destruição de chave) e traduz
 datas Python para o formato do fio. É a superfície dos exemplos deste
-material porque é a que um leitor reproduz em cinco minutos.
+capítulo porque é a que um leitor reproduz em cinco minutos.
 
 **MCP** expõe o banco como memória de agente (`remember` grava e embute,
 `recall` busca por significado fundindo vetor com o canal lexical/ativação,
 `query` roda qualquer GQL). O embedding mora no servidor MCP (fastembed),
-não no motor — distinção que o cap25 deve manter.
+não no motor. Quem confunde os dois atribui ao banco uma inteligência que mora no cliente.
 
 **Sigma** é a linguagem de regras de detecção do módulo `soc` (Sentinel L1):
 YAML aberto de mercado, compilado pelo `heraclitus-sentinel`, não uma

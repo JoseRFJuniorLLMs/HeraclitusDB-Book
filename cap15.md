@@ -3,6 +3,8 @@
 > “O que é grande no homem é ser ele uma ponte e não um fim.”
 > — Friedrich Nietzsche, *Assim Falou Zaratustra* (1883–1885), Prólogo, § 4
 
+![Destinos da observação](imagens/cap19-fluxo.png)
+
 ## O nome do barqueiro
 
 > “Deus está morto.” — *A gaia ciência*

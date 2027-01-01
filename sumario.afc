@@ -2,32 +2,42 @@
 <h1>Sumário</h1>
 <ul>
 <li>O mapa do sistema</li>
+<li><strong>Parte I — Portugal: a pergunta</strong></li>
 <li>O problema antes do nome</li>
 <li>O rio não é uma tabela</li>
 <li>De C para Rust: a mudança que mudou o método</li>
+<li><strong>Parte II — Santa Maria: aprender a escolher</strong></li>
 <li>O código muda com o terreno</li>
 <li>O índice não pode mandar no passado</li>
+<li><strong>Parte III — Búzios: a versão 6 e a forma da memória</strong></li>
 <li>Búzios, o mar e o formato</li>
 <li>HRKL v6: o passado ganha contrato</li>
 <li>A recuperação tem que saber parar</li>
 <li>A árvore que prova apenas o que promete</li>
+<li><strong>Parte IV — Eirunepé: terminar não é encerrar</strong></li>
 <li>O Amazonas no mapa do código</li>
 <li>O que a v6 não pode fingir</li>
+<li><strong>Parte V — A arquitetura v4: o rio ganha uma cidade</strong></li>
 <li>Quarenta e um membros, uma única fonte de verdade</li>
 <li>As views: lembrar sem tomar o lugar da história</li>
 <li>A fronteira entre cálculo, segurança e serviço</li>
 <li>Carontes: a ponte que não toma o lugar do destino</li>
 <li>A engenharia não termina no manifesto</li>
+<li><strong>Parte VI — EVA: a IA que já existe</strong></li>
 <li>EVA não nasceu nesta conversa</li>
 <li>A discussão como método de engenharia</li>
+<li><strong>Parte VII — O navegador: NeuralIA</strong></li>
 <li>Cansado de navegar como todo mundo</li>
+<li><strong>Parte VIII — Os irmãos e os projetos que ainda vêm</strong></li>
 <li>NietzscheDB, o irmão que pensa em outra direção</li>
 <li>MachiavelliDB: o futuro hostil</li>
 <li>CarolinaDB: um nome, uma homenagem e uma arquitetura própria</li>
 <li>Os projetos futuros não são promessas concluídas</li>
+<li><strong>Parte IX — A guerra contra o autoengano</strong></li>
 <li>O benchmark que diz não, a auditoria que não pede licença</li>
 <li>O agente precisa provar o que fez</li>
 <li>Confiança institucional, um caso simulado e a qualificação</li>
+<li><strong>Parte X — O memorial, as geometrias e a construção</strong></li>
 <li>Memorial dos ensaios — artigos que viraram código</li>
 <li>As geometrias e as linguagens — exemplos que dá para seguir com o dedo</li>
 <li>Como o banco foi construído — e por que cada peça é do jeito que é</li>
@@ -40,32 +50,42 @@
 <div class="infoSection-texto">
 <ul>
 <li>O mapa do sistema</li>
+<li><strong>Parte I — Portugal: a pergunta</strong></li>
 <li>O problema antes do nome</li>
 <li>O rio não é uma tabela</li>
 <li>De C para Rust: a mudança que mudou o método</li>
+<li><strong>Parte II — Santa Maria: aprender a escolher</strong></li>
 <li>O código muda com o terreno</li>
 <li>O índice não pode mandar no passado</li>
+<li><strong>Parte III — Búzios: a versão 6 e a forma da memória</strong></li>
 <li>Búzios, o mar e o formato</li>
 <li>HRKL v6: o passado ganha contrato</li>
 <li>A recuperação tem que saber parar</li>
 <li>A árvore que prova apenas o que promete</li>
+<li><strong>Parte IV — Eirunepé: terminar não é encerrar</strong></li>
 <li>O Amazonas no mapa do código</li>
 <li>O que a v6 não pode fingir</li>
+<li><strong>Parte V — A arquitetura v4: o rio ganha uma cidade</strong></li>
 <li>Quarenta e um membros, uma única fonte de verdade</li>
 <li>As views: lembrar sem tomar o lugar da história</li>
 <li>A fronteira entre cálculo, segurança e serviço</li>
 <li>Carontes: a ponte que não toma o lugar do destino</li>
 <li>A engenharia não termina no manifesto</li>
+<li><strong>Parte VI — EVA: a IA que já existe</strong></li>
 <li>EVA não nasceu nesta conversa</li>
 <li>A discussão como método de engenharia</li>
+<li><strong>Parte VII — O navegador: NeuralIA</strong></li>
 <li>Cansado de navegar como todo mundo</li>
+<li><strong>Parte VIII — Os irmãos e os projetos que ainda vêm</strong></li>
 <li>NietzscheDB, o irmão que pensa em outra direção</li>
 <li>MachiavelliDB: o futuro hostil</li>
 <li>CarolinaDB: um nome, uma homenagem e uma arquitetura própria</li>
 <li>Os projetos futuros não são promessas concluídas</li>
+<li><strong>Parte IX — A guerra contra o autoengano</strong></li>
 <li>O benchmark que diz não, a auditoria que não pede licença</li>
 <li>O agente precisa provar o que fez</li>
 <li>Confiança institucional, um caso simulado e a qualificação</li>
+<li><strong>Parte X — O memorial, as geometrias e a construção</strong></li>
 <li>Memorial dos ensaios — artigos que viraram código</li>
 <li>As geometrias e as linguagens — exemplos que dá para seguir com o dedo</li>
 <li>Como o banco foi construído — e por que cada peça é do jeito que é</li>

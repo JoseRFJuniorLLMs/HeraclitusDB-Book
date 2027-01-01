@@ -7,7 +7,6 @@ Antes da história, o mapa. Este é o HeraclitusDB inteiro num desenho só: as f
 
 ![A arquitetura inteira num desenho só](imagens/arq-mestre.png)
 
-![Arquitetura geral](imagens/arq-geral.png)
 
 Guarde três frases e o resto do livro vira detalhe: **o log é a fonte da verdade** — só acrescenta, nunca reescreve; **índices e views são derivados** — se caírem, renascem do log; **prova não é declaração** — recibo assinado, árvore de Merkle e auditor independente conferem sem confiar na palavra do servidor.
 

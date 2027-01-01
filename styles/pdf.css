@@ -1,2 +1,7 @@
 tr { break-inside: avoid !important; }
 td, th { overflow: visible !important; hyphens: manual; }
+
+.parte-divisoria { page-break-before: always; text-align: center; font-size: 1.6em; font-weight: bold; margin: 3em 0 2em 0; line-height: 1.4; }
+pre, code { white-space: pre-wrap !important; word-break: break-word; overflow-wrap: anywhere; }
+table { table-layout: auto; }
+td, th { word-break: break-word; overflow-wrap: anywhere; }

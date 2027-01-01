@@ -3,7 +3,8 @@
 > “A guerra é de vital importância para o Estado; é o domínio da vida ou da morte, o caminho para a sobrevivência ou a perda do Império.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 1
 
-![O caminho deste capítulo](imagens/cap30-fluxo.png)
+![Do evento à visão e à prova](imagens/cap31-fluxo.png)
+
 
 “Semantic Kernel (SK)”, “MCP (Multi-Client Protocol): Da Complexidade à Modularidade” e “Blueprints em Machine Learning” foram a caixa de ferramentas antes da caixa de ferramentas.
 
@@ -17,7 +18,7 @@ Começou em C, como quase tudo que precisa ser rápido e teimoso. C ensinou o m�
 
 **Lean** entrou só para provar, nunca para rodar. São arquivos de prova formal sobre as propriedades do núcleo — log, relógio HLC, árvore de Merkle — que não consomem um byte do servidor em produção. Provar no papel o que o código promete é diferente de testar: teste mostra exemplos, prova cobre o espaço inteiro das possibilidades daquela propriedade.
 
-**BLAKE3** é a impressão digital de cada registro porque é rápido o bastante para não virar gargalo e forte o bastante para a corrente de hashes significar alguma coisa. **CRC** mora nos segmentos porque detectar rasgo de escrita precisa ser barato e imediato. **Linux-only** foi decisão de foco: tribunal roda servidor Linux, e cada plataforma a mais é uma família de bugs a mais — o Windows saiu da v4 e o projeto ficou mais leve no mesmo dia.
+**BLAKE3** é a impressão digital de cada registro porque é rápido o bastante para não virar gargalo e forte o bastante para a corrente de hashes significar alguma coisa; o **SHA-256** fica com a árvore de prova RFC 9162, porque prova que o mundo lá fora confere precisa falar o dialeto que o mundo lá fora já fala. **CRC** mora nos segmentos porque detectar rasgo de escrita precisa ser barato e imediato. **Linux-only** foi decisão de foco: tribunal roda servidor Linux, e cada plataforma a mais é uma família de bugs a mais — o Windows saiu da v4 e o projeto ficou mais leve no mesmo dia.
 
 **Arrow e Parquet** entraram pela porta do lago de dados: Arrow é o contrato colunar para mover dados sem traduzir tudo para JSON, Parquet é o arquivo que o analista abre com qualquer ferramenta. **Raft** entrou porque três cópias que concordam valem mais que uma cópia com backup torcendo. E o **PostgreSQL** ficou — a provocação do ensaio antigo perdeu para a realidade: ele é a fonte transacional dos órgãos, e o Carontes atravessa o que ele escreve.
 
@@ -46,7 +47,7 @@ Ao lado da GQL moram as outras superfícies: SQL analítico para somar e agrupar
 > “Chego aos campos e vastos palácios da memória, onde estão os tesouros de inumeráveis imagens.”
 > — Santo Agostinho
 
-A v3 consolidou o núcleo e o formato. A v4 cortou o Windows, ganhou o Carontes, os recibos e o auditor — e quase morreu sufocada pelo próprio índice em RAM, no platô dos 7,34 milhões de registros. A v4.1.0 é a versão que aprendeu a lição: índices em disco, vinte milhões de registros com cerca de um gigabyte de memória, dezenas de defeitos de auditoria reproduzidos e corrigidos, e quatro grandes problemas nomeados esperando a próxima versão. Cada versão é um capítulo deste livro porque cada uma foi uma briga diferente com a realidade.
+A v3 consolidou o núcleo e o formato. A v4 cortou o Windows, ganhou o Carontes, os recibos e o auditor — e quase morreu sufocada pelo próprio índice em RAM, morrendo por falta de memória por volta de 5,3 milhões de registros na escrita e batendo no platô de boot de 7.341.000. A v4.1.0 é a versão que aprendeu a lição: índices em disco, vinte milhões de registros com cerca de um gigabyte de memória, dezenas de defeitos de auditoria reproduzidos e corrigidos, e quatro grandes problemas nomeados esperando a próxima versão. Cada versão é um capítulo deste livro porque cada uma foi uma briga diferente com a realidade.
 
 — E a próxima? — perguntou EVA.
 

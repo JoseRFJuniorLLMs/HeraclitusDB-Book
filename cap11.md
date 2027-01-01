@@ -3,7 +3,8 @@
 > “Toda guerra se baseia no engano.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 1 (“Avaliações”)
 
-![O caminho deste capítulo](imagens/cap11-fluxo.png)
+![Qualificar afirmações com evidência](imagens/cap30-fluxo.png)
+
 
 Concluir uma versão não significa que todas as promessas do projeto estejam demonstradas. A existência de módulos não equivale à qualificação integral. Uma especificação não é implementação. Um teste escrito não é um teste executado. Um build verde não prova semântica correta.
 
