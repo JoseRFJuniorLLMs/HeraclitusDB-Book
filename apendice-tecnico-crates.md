@@ -145,6 +145,8 @@ O catálogo registra a responsabilidade que pode ser sustentada pelo manifesto e
 
 **`heraclitus-ingestor` — ingestão.** É uma ferramenta em `tools/` para entrada de dados. O livro deve documentar as fontes aceitas, normalização, deduplicação, backpressure e garantias de entrega conforme o código disponível.
 
+**`heraclitus-carontes` — integração de Carontes.** O nome foi atualizado conforme a decisão do autor: Carontes passa a ser a identidade do componente. O crate deve ser documentado como uma fronteira de integração entre PostgreSQL e HeraclitusDB somente na medida em que o código confirmar esse contrato. A responsabilidade exata — extração inicial, CDC/WAL, replicação contínua, conversão de tipos, preservação de esquema, checkpoint, retomada, tratamento de deletes e garantias de consistência — ainda precisa ser verificada no repositório do crate. Não se deve afirmar que Carontes entrega todas essas capacidades apenas pelo nome ou pela intenção.
+
 **`heraclitus-qualifier` — qualificação.** É uma ferramenta em `tools/` voltada a qualificar o sistema. O capítulo deverá mostrar quais gates executa, que evidências produz e o que fica fora do seu alcance. Um qualificador não substitui auditoria independente.
 
 **`hume-kernel` — kernel de execução HUME.** É um membro do workspace descrito no manifesto como infraestrutura primitiva de execução. Sua relação com a execução principal do banco deve ser demonstrada por consumidores e chamadas reais.
