@@ -116,6 +116,18 @@ Uma decisão técnica de habilitar JIT deve combinar equivalência, custo de com
 
 Fred motinha corrige o slide: agora mostra a expressão, os tipos suportados, o custo de compilação e o percurso realmente usado. Hume continua interessante como conjunto de mecanismos estudáveis e integráveis, e suas fronteiras ficaram compreensíveis. SSA organiza dependências; kernels colunares executam partes do trabalho; integração e medição mostram seu alcance no serviço. Kleber Giordani consegue avaliar a proposta sem precisar aceitar que um filtro resolveu, sozinho, todo o desempenho da auditoria.
 
+## O workspace v4.1.0 e a posição real do HUME
+
+A leitura do workspace mudou a escala da pergunta. Na linha `v4/linux-only`, o manifesto da raiz declara **41 membros**: 38 crates em `crates/`, mais o simulador `sim/heraclitus-sim` e as ferramentas `tools/heraclitus-ingestor` e `tools/heraclitus-qualifier`. Não são 41 bibliotecas equivalentes. Há bibliotecas, executáveis, ferramentas de qualificação e um simulador, cada qual com um papel e um modo de compilação.
+
+O trio HUME também precisa ser lido sem atalhos. `hume-kernel` é infraestrutura de execução e aparece como dependência de componentes do workspace. `hume-ir` representa expressões em forma intermédia SSA e contém mecanismos de verificação e execução especializada. `hume-sketches` reúne estruturas probabilísticas de resumo. Mas o comentário do próprio manifesto é explícito: `hume-ir` e `hume-sketches` não tinham consumidor declarado naquele snapshot. Estarem implementados e compilarem não significa que o servidor invoque automaticamente cada mecanismo.
+
+— Então temos três perguntas diferentes — diz EVA na reconstrução: o que existe, quem depende disso e quem realmente chama o código. — Se juntarmos as três, transformamos uma possibilidade arquitetural numa capacidade que o produto talvez ainda não use.
+
+A regra vale também para as features. O workspace usa features opcionais; por exemplo, o servidor declara `default = []`, e capacidades como pesquisa, grafo, agente, replicação, GPU, analytics e tier dependem de combinações específicas. Uma descrição honesta deve nomear o comando de build e as features usadas. “Está no repositório” não é sinónimo de “está ativo no binário”.
+
+O catálogo técnico no apêndice segue essa distinção: membro do workspace, dependência declarada, integração chamada e teste executado são evidências diferentes. O livro não atribui ao HUME uma aceleração geral nem apresenta a presença de um módulo como prova de uso em produção.
+
 ## Fontes e limites da implementação
 
 A [IR e seu verificador](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/hume-ir/src/lib.rs), `crates/hume-ir/src/jit.rs`, `passes.rs` e `crates/hume-kernel/src/lib.rs` foram consultados na revisão `e354a99c0651438981722600ddb5a0801a5c530d`. O módulo JIT sustenta a descrição do filtro opcional; sua presença não demonstra adoção universal pelo servidor. Não foram compiladas features nem executados experimentos; integração e desempenho permanecem questões a verificar no ambiente.

@@ -501,4 +501,6 @@
 </ul>
 </li>
 </ul>
+<h2>Apêndice técnico — Arquitetura e crates do HeraclitusDB</h2>
+<p><a href="apendice-tecnico-crates.md">Catálogo técnico dos crates do workspace</a></p>
 </div>
