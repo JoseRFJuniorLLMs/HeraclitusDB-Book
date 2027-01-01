@@ -22,8 +22,8 @@ responde a um tipo de pergunta e nenhuma é a verdade:
 | Texto (BM25) | "quais documentos falam de *dispensa de licitação*?" | índice invertido BM25, postings comprimidos (`heraclitus-index-text`) | canal do `RECALL` (não há operador BM25 isolado) | módulo `search` |
 | Vetor / similaridade | "o que é parecido com isto, mesmo com outras palavras?" | HNSW próprio sobre variedade produto H⊗S⊗E (`heraclitus-index-vector` + `heraclitus-manifold`) | `NEAREST`, `DIST_HYP/SPH/EUC/PRODUCT` | módulo `search` |
 | Grafo causal | "o que levou a esta decisão?" | adjacência de `parents` (`heraclitus-index-graph`) | `WHY`, `PROVENANCE` | núcleo |
-| Grafo de relações | "quem é sócio de quem, e desde quando?" | grafo temporal probabilístico (arestas assert/retract, crença log-odds) | `NEIGHBORS`, `TRAVERSE`, `MATCH (a)-[r]->(b)`, `HYPOTHESES`, `COMMUNITY`, `METRICS`, `SIMULATE` | módulo `graph` |
-| Identidade | "estes três cadastros são a mesma empresa?" | resolução de entidades temporal (`entity.rs`) | `RESOLVE`, `CLUSTER` | módulo `graph` |
+| Grafo de relações | "quem é sócio de quem, e desde quando?" | grafo temporal probabilístico (arestas assert/retract, crença log-odds) | `NEIGHBORS`, `TRAVERSE`, `MATCH (a)-[r]->(b)`, `HYPOTHESES`, `COMMUNITY`, `METRICS`, `SIMULATE` | feature `graph` + módulo ligado |
+| Identidade | "estes três cadastros são a mesma empresa?" | resolução de entidades temporal (`entity.rs`) | `RESOLVE`, `CLUSTER` | feature `graph` + módulo ligado |
 | Ativação (memória) | "o que foi muito usado e há pouco tempo?" | ACT-R, `B = ln Σ t^(−d)` (`heraclitus-activation`) | canal do `RECALL` (sem operador próprio) | módulo `search` |
 | Híbrida | "junte texto + vetor + grafo + recência num ranking só" | RRF (k=60) + reranker linear no `RECALL`; soma ponderada normalizada no `FUSE` | `RECALL`, `FUSE` | módulo `search` (+ `graph` p/ o canal de grafo do `FUSE`) |
 | Colunar / analítica | "some os valores por fornecedor, por mês" | Arrow/DataFusion sobre a tabela `events`; Parquet/Iceberg/Delta no tier frio | SQL (`POST /sql`), Arrow Flight | features `analytics`/`tier`, compiladas à parte |
@@ -36,6 +36,11 @@ prova. A edição completa (`--features full`) traz o código dos módulos
 `modules = ["search", "graph"]` na configuração. `analytics`, `tier`,
 `distill` e `gpu` compilam à parte. Um módulo ligado depois constrói seus
 índices a partir do histórico — a geometria é derivada, o log é a fonte.
+O grafo é o caso que ensina a distinção: o crate é dependência obrigatória
+do servidor, mas a feature `graph` é vazia de dependências — ela é só o
+interruptor que compila os operadores do grafo temporal; sem ela, e sem o
+módulo ligado na configuração, `NEIGHBORS` e companhia recusam dizendo por
+quê. Crate presente não é operador ligado.
 
 
 “BM25”, “Pinecone Vector Store — Hybrid Search” e “ACT-R” — três ensaios, três geometrias. Este capítulo mostra o que elas viraram quando entraram no mesmo banco.
@@ -306,7 +311,7 @@ nomeada (menor caminho no DAG de pais). É dependência *declarada*: prova o
 que foi registrado como antecedente, não causa física — e `parents` vazio
 pode ser início, fonte externa ou integração que não capturou a relação.
 
-### 5b. Grafo de relações (temporal e probabilístico) — módulo `graph`
+### 5b. Grafo de relações (temporal e probabilístico) — feature `graph`, módulo ligado
 
 Aqui os nós são entidades nomeadas ("LimpaBem Serviços", "Maria Sócia") e as
 arestas são eventos com atributos convencionados: `edge_from`, `edge_to`,

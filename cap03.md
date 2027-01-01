@@ -6,8 +6,8 @@
 
 A passagem de C para Rust foi uma decisão de engenharia, não uma troca de moda. C permite controle direto e exige disciplina rigorosa com memória, ponteiros, concorrência e ciclo de vida. Rust oferece ownership (cada valor tem um dono, com posse e empréstimos verificados pelo compilador), borrowing (usar um valor emprestado, sem virar dono, sob regras verificadas pelo compilador), lifetimes e verificações em compilação que tornam certas classes de erro mais difíceis de introduzir.
 
-> — O compilador recusou de novo — disse EVA.
-> — Ele não recusa por implicância. Recusa porque eu tentei emprestar a mesma memória a dois donos e chamar isso de arquitetura.
+— O compilador recusou de novo — disse EVA.
+— Ele não recusa por implicância. Recusa porque eu tentei emprestar a mesma memória a dois donos e chamar isso de arquitetura.
 
 — Rust resolve tudo, então? — perguntou EVA.
 
@@ -27,5 +27,5 @@ Há uma consequência menos visível dessa escolha que só apareceria anos depoi
 
 — Não. É parte do método. Prova continua sendo teste, medição e reprodução. Rust só torna mais difícil mentir para mim mesmo sobre memória e concorrência. O resto continua sendo meu trabalho.
 
-> — Rust eliminou os bugs? — perguntou EVA.
+— Rust eliminou os bugs? — perguntou EVA.
 > — Eliminou uma família inteira deles e me apresentou, com nome e sobrenome, os que sobraram.

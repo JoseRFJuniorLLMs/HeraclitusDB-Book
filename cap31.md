@@ -13,7 +13,7 @@ Quarenta e um membros moram no workspace da v4.1.0. Nem todos entram no servidor
 
 — É o cadastro contado como história. Quem só quer o mapa volta ao capítulo dos quarenta e um; quem quer saber o que cada peça faz, fica.
 
-O servidor declara `default = []`: a edição de núcleo grava, consulta, prova e responde cortes temporais sem módulos opcionais. Catorze membros estão ativos no servidor default, incluindo o próprio servidor; um é ativo transitivo; dezesseis vivem atrás de feature opcional; oito são ferramentas ou bibliotecas externas; dois não têm consumidor. São cerca de 219 mil linhas em `src/` e 2.505 testes contados no código — contagem de teste existente, não promessa de suíte verde.
+A contabilidade é a do capítulo 13 e fecha: 41 membros, cerca de 219 mil linhas, 2.505 testes contados — inventário, não promessa de suíte verde. Aqui cada ficha diz onde o membro mora nessa conta.
 
 
 ## 1. Núcleo, persistência e consultas
@@ -179,8 +179,10 @@ LSN de entrada), mapa denso EventId→u32 (`dense_map`), e módulos `temporal`,
 **removido** (issue #49): duplicava o `index-attr`, ninguém chamava o `filter_eq`
 daqui, e os índices em RAM custavam ~880 B/registro na carga de 20M (OOM). Filtro
 por atributo é do `index-attr`; descrever este crate como índice de propriedades
-está errado na v4.1.0. Nem todo módulo (`decision`, `adaptive`, Leiden) tem
-consumidor de runtime comprovado neste capítulo.
+está errado na v4.1.0. Os módulos `decision`, `adaptive` e Leiden têm consumidor de runtime
+comprovado: o backend de consulta os chama para `DECIDE`, `ADAPT` e
+`COMMUNITY ... LEIDEN` — operadores que só ligam com a feature `graph`
+compilada e o módulo ligado na configuração.
 
 **Como funciona, no cotidiano:** É a árvore genealógica dos fatos: quem veio de quem, quem depende de quem.
 

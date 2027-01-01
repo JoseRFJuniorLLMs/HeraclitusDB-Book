@@ -6,15 +6,15 @@
 ![Do evento à visão e à prova](imagens/cap31-fluxo.png)
 
 
-“Semantic Kernel (SK)”, “MCP (Multi-Client Protocol): Da Complexidade à Modularidade” e “Blueprints em Machine Learning” foram a caixa de ferramentas antes da caixa de ferramentas.
+“Semantic Kernel (SK)”, “MCP (Multi-Client Protocol): Da Complexidade à Modularidade” — título da época, quando eu chamava assim o que hoje o mundo chama de Model Context Protocol — e “Blueprints em Machine Learning” foram a caixa de ferramentas antes da caixa de ferramentas.
 
 Nenhuma tecnologia deste banco foi escolhida por moda. Cada uma entrou porque a anterior falhou de um jeito que doeu.
 
 Começou em C, como quase tudo que precisa ser rápido e teimoso. C ensinou o método — medir, desconfiar, olhar o byte — e cobrou o preço: memória emprestada a dois donos, erro que só aparece em produção, madrugada. A mudança para Rust não foi troca de sintaxe; foi troca de contrato. O borrow checker virou o revisor que nunca dorme: se duas partes do código querem ser donas da mesma memória, ele recusa na compilação, em vez de deixar o servidor descobrir às três da manhã.
 
-— Então o Rust eliminou os bugs? — perguntou EVA.
+— E o borrow checker virou sócio? — perguntou EVA.
 
-— Eliminou uma família inteira e me apresentou, com nome e sobrenome, os que sobraram. Foi aí que entrou o resto da caixa de ferramentas.
+— Virou o sócio chato que lê o contrato antes de assinar. Foi aí que entrou o resto da caixa de ferramentas.
 
 **Lean** entrou só para provar, nunca para rodar. São arquivos de prova formal sobre as propriedades do núcleo — log, relógio HLC, árvore de Merkle — que não consomem um byte do servidor em produção. Provar no papel o que o código promete é diferente de testar: teste mostra exemplos, prova cobre o espaço inteiro das possibilidades daquela propriedade.
 

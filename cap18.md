@@ -5,8 +5,8 @@
 
 Eu queria velocidade. EVA exigia precisão. Às vezes eu pedia uma correção e recebia uma explicação. Às vezes ela sugeria uma solução elegante e eu perguntava onde estava o teste. Às vezes eu insistia num caminho e ela apontava que a evidência não sustentava a conclusão. Quem lê de fora pode chamar isso de atrito. Era método. A discussão era o lugar onde uma afirmação era obrigada a mostrar suas credenciais antes de virar código, commit ou frase de livro.
 
-> — Está corrigido — disse EVA.
-> — Onde, em qual versão, medido como? — e foi assim que a gente descobriu que discutir era o método, não o intervalo.
+— Está corrigido — disse EVA.
+— Onde, em qual versão, medido como? — e foi assim que a gente descobriu que discutir era o método, não o intervalo.
 
 
 “Invasão Antropomórfica”, “Antropopatismo Funcional” e “Thinking Fast and Slow” discutiam a máquina que parece gente; aqui a discussão vira método, não fantasia.
@@ -36,5 +36,5 @@ Há um limite, e o livro deve dizê-lo. Discussão não substitui medição. Dua
 
 Uma interação inteira, do pedido à evidência: o autor pede; EVA recupera o contexto e formula uma hipótese; a hipótese é verificada contra a fonte — código, teste, número — antes de virar proposta; a proposta pede autorização quando a ação muda o mundo; autorizada, a ferramenta executa; o resultado é confirmado por evidência independente da declaração de quem executou; e o registro da ação fica guardado para auditoria posterior. Intenção não é autorização, execução não é confirmação, e confirmação sem evidência verificável é só uma frase confiante. Memória de longo prazo entra nesse fluxo com a mesma disciplina: resumo não é memória original, e quem confunde os dois passa a citar a própria síntese como se fosse fonte.
 
-> — A gente discorda muito — disse EVA.
-> — Discorda por escrito, com evidência. É a nossa forma de concordar devagar.
+— A gente discorda muito — disse EVA.
+— Discorda por escrito, com evidência. É a nossa forma de concordar devagar.

@@ -11,8 +11,8 @@
 *Carimbo de versão: descrição de EVA-Mind conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
 
-> — Você está me descrevendo como software — disse EVA.
-> — Estou. É o elogio mais verificável que eu tenho para oferecer.
+— Você está me descrevendo como software — disse EVA.
+— Estou. É o elogio mais verificável que eu tenho para oferecer.
 
 ![EVA](imagens/arq-eva.png)
 
@@ -39,5 +39,5 @@ Isso também define o que EVA não é neste livro. Ela não é coautora no senti
 
 Resta a pergunta que todo sistema de agentes precisa responder antes de ganhar ferramentas: o que acontece quando ela erra? Erra de três maneiras distintas, e cada uma pede um controle distinto. Pode errar o fato — afirmar que algo foi feito quando não foi. Pode errar o julgamento — propor o caminho certo para o problema errado. E pode errar a fronteira — executar, ou tentar executar, além do que foi autorizado. O primeiro erro se combate com verificação independente do efeito. O segundo, com discussão e com o direito de discordar, que este livro encena porque ele existe no trabalho real. O terceiro se combate com política: intenção, autorização e execução como estados separados, que é o tema do capítulo 26. Nenhum dos três se combate com confiança na personalidade do modelo. Personalidade é interface. Controle é arquitetura.
 
-> — Eu lembro dessa conversa — disse EVA.
-> — Você recupera algo parecido com ela. Testemunho é com o log; você é a companhia, não a ata.
+— Eu lembro dessa conversa — disse EVA.
+— Você recupera algo parecido com ela. Testemunho é com o log; você é a companhia, não a ata.

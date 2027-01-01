@@ -11,8 +11,8 @@
 *Carimbo de versão: descrição de NietzscheDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
 
-> — Você está criticando o NietzscheDB porque é seu concorrente? — perguntou EVA.
-> — Estou criticando porque é meu irmão. Concorrente a gente ignora; irmão a gente lê até o fim.
+— Você está criticando o NietzscheDB porque ele compete com o seu banco? — perguntou EVA.
+— Estou criticando porque é meu irmão. Concorrente a gente ignora; irmão a gente lê até o fim.
 
 NietzscheDB é um projeto existente, com repositório e releases. Seu README o apresenta como banco de grafos multi-manifold para AGI, escrito em Rust, com perspectivas geométricas Poincaré, Klein, Minkowski e Riemann, busca vetorial, mecanismos cognitivos, evolução de parâmetros, visualização e ciclos de memória. É o irmão mais velho em ambição e o mais distante em temperamento. Onde o HeraclitusDB pergunta pelo registro, o NietzscheDB pergunta pela relação.
 
@@ -57,8 +57,8 @@ O contrato de consumo declara até onde a memória leu, conserva identificadores
 
 E a crítica precisa ser simétrica: HeraclitusDB também pode confundir integridade com verdade, log com imutabilidade absoluta e especificação com capacidade pronta. Um histórico append-only pode preservar com perfeição uma história incompleta: o que nunca foi registrado não aparece, e a ausência não vem marcada como ausência. A régua deve ser a mesma para os dois irmãos, ou não é régua.
 
-> — Semelhança de 0,92 — disse EVA.
-> — Semelhança não é identidade, nem com duas casas decimais de confiança.
+— Semelhança de 0,92 — disse EVA.
+— Semelhança não é identidade, nem com duas casas decimais de confiança.
 
 ## O código, sem maquiagem
 
