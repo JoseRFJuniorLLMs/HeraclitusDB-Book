@@ -270,6 +270,18 @@ A replicação merece uma ressalva. O modo default descrito é log shipping de l
 
 ## Capítulo 15 — Carontes: a ponte que não toma o lugar do destino
 
+### O nome do barqueiro
+
+Antes de falar de filas, triggers e confirmações, é preciso entender o nome. Caronte — Charon, na tradição grega — é o barqueiro que conduz as almas dos mortos pelas águas que separam o mundo dos vivos do reino de Hades. Os rios Estige e Aqueronte aparecem associados a essa travessia. Em antigos costumes funerários, uma moeda chamada óbolo podia acompanhar o morto como pagamento simbólico ao barqueiro.
+
+Caronte não julga as almas nem escolhe o destino delas. Sua tarefa é conduzi-las de uma margem à outra. O nome da crate nasceu dessa imagem: uma ponte de transporte entre sistemas, não o lugar onde os dados passam a existir nem a autoridade que decide o que significam.
+
+No HeraclitusDB, `heraclitus-carontes` recebe eventos de fora, mantém uma fila persistente e os entrega ao banco, acompanhando a confirmação. PostgreSQL pode ser uma margem de origem; o HeraclitusDB é o destino de registro. A fila é o barco, a fronteira é o rio e os eventos são a carga que precisa chegar sem ser esquecida durante a travessia.
+
+A comparação é uma metáfora de arquitetura, não uma equivalência literal. O componente não interpreta o destino administrativo de cada evento, não substitui o banco e não transforma toda origem em fonte confiável. Sua responsabilidade é mais precisa: transportar com persistência e controle de repetição aquilo que recebeu, dentro do contrato implementado.
+
+
+
 Carontes nasceu como uma forma de levar acontecimentos de fora para dentro do HeraclitusDB. Na v4.1.0, o crate `heraclitus-carontes` declara dois binários: `heraclitus-carontes` e `heraclitus-intake`, este último para compatibilidade.
 
 A ponte tem duas entradas principais. A primeira é HTTP: recebe eventos em `POST /v1/events`, expõe health e status, e pode exigir Bearer token. Mas o ponto decisivo não é o endpoint. Antes de responder que recebeu, Carontes grava o evento numa fila JSONL persistente e faz fsync. A confirmação HTTP significa que a fila local aceitou o evento; não significa que o HeraclitusDB já o confirmou.
