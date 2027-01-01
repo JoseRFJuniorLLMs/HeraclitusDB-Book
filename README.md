@@ -4,7 +4,7 @@ Manuscrito em 31 capítulos e um laboratório complementar, com um apêndice té
 
 ## Livro completo
 
-As edições locais PDF e EPUB ainda correspondem à composição anterior e não incluem o novo apêndice técnico. A próxima edição deverá incorporar o apêndice, atualizar sumário e diagramas e passar novamente pela validação editorial. A revisão narrativa de 26 out. 2026 está nos capítulos Markdown e nessas edições locais. O manuscrito é uma edição de trabalho e não representa aprovação ou composição oficial da editora.
+As edições locais PDF e EPUB ainda correspondem à composição anterior e não incluem o novo apêndice técnico. A próxima edição deverá regenerar PDF e EPUB com o apêndice incorporado, atualizar diagramas e passar novamente pela validação editorial. A revisão narrativa de 26 out. 2026 está nos capítulos Markdown e nessas edições locais. O manuscrito é uma edição de trabalho e não representa aprovação ou composição oficial da editora.
 
 A [release v1.1.0](https://github.com/JoseRFJuniorLLMs/HeraclitusDB-Book/releases/tag/v1.1.0) é a publicação anterior e antecede esta revisão narrativa local. Os arquivos Word da release v1.0.0 também pertencem à versão anterior.
 
@@ -12,7 +12,7 @@ A divisão temática está em [Estrutura da obra](ESTRUTURA-DA-OBRA.md). Os tít
 
 ## Organização dos arquivos
 
-Os capítulos estão em `cap00.md` a `cap31.md`, em ordem de leitura. O apêndice `apendice-tecnico-crates.md` cataloga os membros do workspace e explicita os limites da inspeção inicial; não integra ainda a sequência numerada de capítulos. A pasta `intro` contém o prefácio e as informações editoriais. `imagens` contém PNGs utilizados no texto e suas fontes SVG editáveis. `exemplos` contém o laboratório independente em Python.
+Os capítulos estão em `cap00.md` a `cap31.md`, em ordem de leitura. O apêndice `apendice-tecnico-crates.md` integra a composição após o laboratório complementar. Ele cataloga os membros do workspace e explicita os limites da inspeção inicial; não altera a numeração dos capítulos. A pasta `intro` contém o prefácio e as informações editoriais. `imagens` contém PNGs utilizados no texto e suas fontes SVG editáveis. `exemplos` contém o laboratório independente em Python.
 
 A abertura está separada em `intro/00-isbn.md`, `intro/01-dedicatoria.md`, `intro/02-sobre-o-autor.md` e `intro/03-prefacio.md`. A dedicatória é para Lais Electra, Coraline Ximenes e Elizabeth Bedoya. A biografia original foi preservada integralmente. O arquivo `COMPOSICAO-EDITORIAL.json` explicita a ordem de composição e os arquivos auxiliares. O sumário contém capítulos e seções.
 
