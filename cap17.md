@@ -109,6 +109,18 @@ O aceite de uma fonte deve incluir amostras que representam sucesso, falha, trun
 
 Gotardo volta a acompanhar a fonte depois da homologação. Um aumento de observações desconhecidas pode indicar mudança de formato ou falha; a quarentena ajuda a percebê-lo e a guardar amostras protegidas para investigação. A ingestão confiável exige continuar verificando interpretação e confirmação em cada fronteira. Fred motinha finalmente guarda o cabo de rede: sacudi-lo não explicava qual linha foi capturada, qual fato foi persistido nem qual evento o servidor aceitou.
 
+## Duas pontes, duas fronteiras: Forge e Carontes
+
+A arquitetura v4 acrescenta uma distinção importante à história da ingestão. O Heraclitus-Forge e Carontes não são dois nomes para o mesmo coletor. O Forge descrito neste capítulo observa fontes de borda — arquivos, sensores e aplicações próximas da origem —, interpreta seus formatos e conserva uma história local antes de encaminhá-la. Carontes é um membro separado do workspace HeraclitusDB: uma ponte de entrada que recebe eventos por HTTP ou captura alterações de PostgreSQL por uma transactional outbox.
+
+A diferença aparece no contrato. No caminho Forge, a pergunta começa na observação: qual arquivo, sensor, envelope e fato foram reconhecidos? No caminho Carontes, a pergunta começa na entrada: qual evento foi aceito pela fila, qual origem o produziu e quando o servidor confirmou sua gravação? Os dois caminhos podem convergir no cliente e no protocolo do HeraclitusDB, mas não compartilham automaticamente o mesmo checkpoint, a mesma identidade de origem ou a mesma semântica de captura.
+
+— Uma ponte não herda a prova da outra — observa EVA. — Precisamos saber qual componente viu o acontecimento e qual componente apenas recebeu uma declaração.
+
+Carontes também não transforma PostgreSQL em fonte canônica do HeraclitusDB. O trigger registra alterações numa tabela outbox dentro da transação de origem; um processo separado lê a outbox, envia os eventos e só remove as linhas depois da confirmação. Isso oferece uma fronteira explícita de integração, mas não é leitura direta do WAL nem replicação lógica nativa. A captura por trigger depende de instalação correta, permissões, chaves de linha e política de retenção da outbox.
+
+A arquitetura v4, portanto, não elimina a necessidade de homologar a fonte. Ela oferece mais de um adaptador e torna mais importante identificar qual percurso está em uso. Uma retificação capturada por trigger não deve ser descrita como observação de borda; uma linha coletada pelo Forge não deve ser tratada como transação PostgreSQL sem evidência correspondente.
+
 ## Fontes e limites da implementação
 
 Foram consultados localmente `D:/DEV/Heraclitus-Forge/INTEGRATION_CONTRACT.md`, `README.md`, `rust/src/bin/ingest.rs`, `rust/src/hfb2.rs` e `bridge.py`. Não foi fixado um hash Git do Forge nesta revisão editorial. O [repositório HeraclitusDB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/tree/e354a99c0651438981722600ddb5a0801a5c530d) foi usado como referência da fronteira central. A descrição não afirma que uma assinatura prova a veracidade do mundo observado nem que qualquer coletor concorrente carece de controles de integridade.
