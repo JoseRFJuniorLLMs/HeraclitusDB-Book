@@ -1,9 +1,9 @@
 # Informações editoriais
 
-Autor — Jose R F Junior.
+Autor — José Ribamar Ferreira Junior.
 
-Título — HeraclitusDB — O banco que não esquece.
+Título — HeraclitusDB — O homem, a máquina e o rio que não esquece.
 
-Manuscrito em revisão, organizado conforme as orientações fornecidas da Casa do Código. A editora atribuirá os dados catalográficos e os ISBNs na etapa editorial correspondente.
+ISBN impresso e digital: atribuição formal pela Casa do Código. Ficha catalográfica reservada à editora. Erratas pelo repositório do livro.
 
-Esta edição de trabalho utiliza exemplos sintéticos. Referências a órgãos públicos não indicam endosso ou implantação institucional. Os exemplos didáticos e a implementação do produto têm contratos distintos, identificados no texto.
+Esta edição utiliza exemplos sintéticos onde indicado. Referências a órgãos públicos não indicam endosso ou implantação institucional.
