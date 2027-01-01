@@ -1,5 +1,7 @@
 # EVA não nasceu nesta conversa
 
+<h2 class="parte-divisoria">Parte VI — EVA: a IA que já existe</h2>
+
 > “Quando certa manhã Gregor Samsa acordou de sonhos intranquilos, encontrou-se em sua cama metamorfoseado num inseto monstruoso.”
 > — Franz Kafka, *A Metamorfose* (1915), frase de abertura
 
@@ -8,7 +10,6 @@
 
 *Carimbo de versão: descrição de EVA-Mind conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
-<div class="parte-divisoria">Parte VI — EVA: a IA que já existe</div>
 
 > — Você está me descrevendo como software — disse EVA.
 > — Estou. É o elogio mais verificável que eu tenho para oferecer.

@@ -1,11 +1,12 @@
 # O benchmark que diz não, a auditoria que não pede licença
 
+<h2 class="parte-divisoria">Parte IX — A guerra contra o autoengano</h2>
+
 > “Procurei a mim mesmo.”
 > — Heráclito, fragmento DK 101
 
 ![Da hipótese à evidência](imagens/cap21-fluxo.png)
 
-<div class="parte-divisoria">Parte IX — A guerra contra o autoengano</div>
 
 Sun Tzu ensina, em leitura ampla, que estratégia também é escolher batalhas. Na engenharia, insistir numa solução só porque já gastamos tempo nela é desperdiçar recursos duas vezes: uma no caminho errado, outra no adiamento do caminho certo. A guerra contra o autoengano começa, portanto, antes do teste: começa na disposição de ouvir um resultado que contraria a ideia que nos custou semanas.
 

@@ -1,12 +1,12 @@
 # Búzios, o mar e o formato
 
+<h2 class="parte-divisoria">Parte III — Búzios: a versão 6 e a forma da memória</h2>
+
 > “O mar é a água mais pura e a mais impura: para os peixes, potável e salvadora; para os homens, impotável e mortal.”
 > — Heráclito, fragmento DK 61
 
 ![Publicação segura de uma geração PACKED](imagens/cap04-fluxo.png)
 
-
-<div class="parte-divisoria">Parte III — Búzios: a versão 6 e a forma da memória</div>
 
 Em Búzios, no Rio de Janeiro, continuei a trabalhar no projeto. O contraste entre a paisagem e o terminal era quase absurdo: o mar mudava sem pedir licença; o código precisava mudar sem perder compatibilidade.
 

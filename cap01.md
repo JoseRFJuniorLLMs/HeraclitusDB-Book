@@ -1,11 +1,12 @@
 # O problema antes do nome
 
+<h2 class="parte-divisoria">Parte I — Portugal: a pergunta</h2>
+
 > “Embora o Logos seja comum, a maioria vive como se tivesse um entendimento particular.”
 > — Heráclito, fragmento DK 2
 
 ![CRUD e histórico preservado](imagens/cap28-fluxo.png)
 
-<div class="parte-divisoria">Parte I — Portugal: a pergunta</div>
 
 Em Portugal, comecei a organizar a ideia que viria a se tornar HeraclitusDB. O problema não era simplesmente guardar dados. Bancos tradicionais são excelentes em muitas tarefas, mas uma aplicação que precisa explicar uma decisão histórica enfrenta outra exigência: preservar os acontecimentos, reconstruir estados (como algo está num recorte; foto do presente, não o caminho até ele) derivados e tornar verificável a sequência que levou ao resultado.
 

@@ -1,10 +1,10 @@
 # O Amazonas no mapa do código
 
+<h2 class="parte-divisoria">Parte IV — Eirunepé: terminar não é encerrar</h2>
+
 > “Sobre aqueles que entram nos mesmos rios, outras e outras águas fluem.”
 > — Heráclito, fragmento DK 12
 
-
-<div class="parte-divisoria">Parte IV — Eirunepé: terminar não é encerrar</div>
 
 Depois de Portugal, Santa Maria e Búzios, cheguei a Eirunepé, no Amazonas. Foi ali que a versão 6 foi sendo concluída. A geografia da jornada não é uma decoração: ela marca uma sequência de fases em que a arquitetura amadureceu, foi confrontada e precisou ser reorganizada.
 

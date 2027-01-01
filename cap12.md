@@ -1,9 +1,10 @@
 # Quarenta e um membros, uma única fonte de verdade
 
+<h2 class="parte-divisoria">Parte V — A arquitetura v4: o rio ganha uma cidade</h2>
+
 > “Ouvindo não a mim, mas ao Logos, é sábio concordar que todas as coisas são um.”
 > — Heráclito, fragmento DK 50
 
-<div class="parte-divisoria">Parte V — A arquitetura v4: o rio ganha uma cidade</div>
 
 A versão 4 não é simplesmente a versão 3 com mais módulos. Na referência desta edição — versão **4.1.0**, `main` no commit `1d03d62` (merge da linha `v4/linux-only`, head `983eba5` com a tag `v4.1.0`; PR #52 foi o veículo dos índices em disco e da auditoria) — o workspace declara 41 membros. O número importa menos que a divisão de responsabilidades: o log guarda a história; as views e índices organizam leituras; os serviços expõem contratos; as ferramentas qualificam e transportam dados.
 

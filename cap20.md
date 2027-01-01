@@ -1,5 +1,7 @@
 # NietzscheDB, o irmão que pensa em outra direção
 
+<h2 class="parte-divisoria">Parte VIII — Os irmãos e os projetos que ainda vêm</h2>
+
 > “É preciso ainda ter caos dentro de si para dar à luz uma estrela dançante.”
 > — Friedrich Nietzsche, *Assim Falou Zaratustra* (1883–1885), Prólogo, § 5
 
@@ -8,7 +10,6 @@
 
 *Carimbo de versão: descrição de NietzscheDB conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
-<div class="parte-divisoria">Parte VIII — Os irmãos e os projetos que ainda vêm</div>
 
 > — Você está criticando o NietzscheDB porque é seu concorrente? — perguntou EVA.
 > — Estou criticando porque é meu irmão. Concorrente a gente ignora; irmão a gente lê até o fim.

@@ -1,12 +1,13 @@
 # Cansado de navegar como todo mundo
 
+<h2 class="parte-divisoria">Parte VII — O navegador: NeuralIA</h2>
+
 > “Por mares nunca de antes navegados.”
 > — Luís de Camões, *Os Lusíadas* (1572), Canto I, estrofe 1
 
 
 *Carimbo de versão: descrição de NeuralIA conforme o estado conhecido em 1º de janeiro de 2027; projetos de ecossistema mudam mais rápido que este livro.*
 
-<div class="parte-divisoria">Parte VII — O navegador: NeuralIA</div>
 
 > — Mais uma aba? — perguntou EVA.
 > — Era a quadragésima. O navegador virou depósito, e eu virei o almoxarife.

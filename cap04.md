@@ -1,12 +1,12 @@
 # O código muda com o terreno
 
+<h2 class="parte-divisoria">Parte II — Santa Maria: aprender a escolher</h2>
+
 > “Assim como a água não tem forma constante, na guerra não há condições constantes.”
 > — Sun Tzu, *A Arte da Guerra*, capítulo 6 (“Pontos fracos e fortes”)
 
 ![Escolha de hardware orientada por medidas](imagens/cap10-fluxo.png)
 
-
-<div class="parte-divisoria">Parte II — Santa Maria: aprender a escolher</div>
 
 Depois de Portugal, continuei o trabalho em Santa Maria, no Distrito Federal. O projeto já não era apenas uma ideia de log. Precisava enfrentar escolhas de desempenho, estruturas de armazenamento e compromissos de implementação.
 
