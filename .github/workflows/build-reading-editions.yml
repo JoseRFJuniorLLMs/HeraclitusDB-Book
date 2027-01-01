@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - reescrita-narrativa-2027
     paths:
       - 'intro/**'
@@ -23,7 +24,7 @@ jobs:
       - name: Checkout manuscript
         uses: actions/checkout@v4
         with:
-          ref: reescrita-narrativa-2027
+          ref: ${{ github.ref_name }}
 
       - name: Install publishing tools
         run: |
@@ -76,4 +77,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add book.pdf book.epub SHA256SUMS.txt
           git commit -m "build: regenerate PDF and EPUB with technical appendix" || echo "No generated changes"
-          git push origin HEAD:reescrita-narrativa-2027
+          git push origin HEAD:${GITHUB_REF_NAME}
