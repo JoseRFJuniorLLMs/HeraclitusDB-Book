@@ -64,7 +64,6 @@ jobs:
             --metadata author="Jose R F Junior" \
             --resource-path=.:imagens \
             --epub-cover-image=capa.png \
-            --css=epub.css \
             -o book.epub
 
       - name: Record checksums
