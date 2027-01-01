@@ -1,134 +1,36 @@
-# Compare bancos pelo contrato que precisam cumprir
+# O problema antes do nome
 
-Fred motinha chegou com três alternativas no mesmo slide: PostgreSQL, MongoDB e HeraclitusDB. Havia setas, cores e uma palavra “modernização” que ocupava quase um quarto da tela. Velho Satanico perguntou qual era o defeito. Fred motinha respondeu que o futuro era orientado a documentos. Gotardo ergueu a pasta de `P-2026-001`:
-
-— O meu problema de ontem continua orientado à pergunta da Kleber Giordani.
-
-Era preciso consultar a situação depressa, guardar as versões, comprovar integridade ou fazer as três coisas? Enquanto ninguém separasse essas necessidades, a comparação só escolheria qual logotipo ficava maior no slide.
-
-Esmyke escreveu o percurso no quadro: protocolo com Pessoa A, identificada como Pessoa A; retificação para Pessoa B, Pessoa B; aprovação de uma versão; recomendação do agente. A ferramenta deve responder ao contrato desse percurso. Mostrar a beneficiária atual é uma tarefa. Explicar as entradas da aprovação anterior é outra. Exportar uma prova verificável acrescenta representação, referência de confiança e procedimento de conferência. As três podem conviver, mas precisam ser pedidas pelo nome.
-
-Este capítulo examina as diferenças sem atribuir intenções a produtos. PostgreSQL e MongoDB não prometem que qualquer aplicação, com qualquer configuração, preservará toda a história. HeraclitusDB também não torna uma declaração verdadeira apenas por armazená-la. Cada sistema oferece mecanismos. A arquitetura da aplicação determina como esses mecanismos cumprem um contrato de negócio, e a operação determina se o contrato permanece válido durante falhas.
+*Parte I — Portugal: A Pergunta*
 
 
-## Codd e a separação entre dados e armazenamento
+Em Portugal, comecei a organizar a ideia que viria a se tornar HeraclitusDB. O problema não era simplesmente guardar dados. Bancos tradicionais são excelentes em muitas tarefas, mas uma aplicação que precisa explicar uma decisão histórica enfrenta outra exigência: preservar os acontecimentos, reconstruir estados derivados e tornar verificável a sequência que levou ao resultado.
 
-Edgar Frank Codd foi um matemático e pesquisador da IBM que publicou, em 1970, uma formulação fundamental do modelo relacional. Sua contribuição permitiu pensar dados em relações e formular operações sem exigir que cada aplicação conhecesse a organização física dos arquivos. Essa independência ajudou a transformar a maneira de projetar bancos de dados. [Artigo de Codd — A Relational Model of Data for Large Shared Data Banks](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks), acesso em 1 out. 2026.
+Uma linha atualizada responde: “qual é o valor agora?”. Um histórico de eventos pode responder: “quais mudanças foram registradas para chegarmos aqui?”. A segunda pergunta é mais cara, mas em auditoria, investigação e sistemas de agentes pode ser decisiva.
 
-Se Codd pudesse ser convocado por uma tabela, o problema já estaria resolvido; infelizmente, tabelas não convocam seus autores. A contribuição útil está na separação entre modelo e armazenamento. Uma relação pode guardar estado atual ou registros históricos conforme esquema e regras. No nosso processo, uma tabela de atos pode conservar retificações e aprovações enquanto outra representação serve à consulta rápida. O modelo relacional não exige que o passado desapareça. A equipe continua responsável pelos contratos de admissão, reconstrução e prova.
+— Você quer um banco de dados ou uma máquina do tempo? — perguntou EVA.
 
-## Entenda as palavras usadas na comparação
+— Uma máquina do tempo não. Quero uma trilha que não invente o passado.
 
-Uma **transação** delimita operações que o sistema trata conforme garantias declaradas. A sigla **ACID** reúne atomicidade, consistência, isolamento e durabilidade. Atomicidade trata da aplicação conjunta ou da não aplicação das operações; consistência diz respeito às regras preservadas; isolamento controla interferências entre transações concorrentes; durabilidade delimita a preservação de resultados confirmados perante falhas. A garantia concreta exige especificar configuração e modelo de falha.
+A primeira distinção foi entre **fonte canônica** e **projeção**. O log seria a referência histórica. Índices, views e estruturas de consulta seriam derivados para acelerar leitura. Se uma projeção falhasse, deveria ser reconstruível. Se a fonte canônica estivesse corrompida, o sistema deveria reconhecer a falha, não fabricar uma resposta limpa.
 
-Um **modelo documental** organiza dados em documentos com campos e estruturas; um **grafo** destaca entidades e relações. Uma **chave** permite identificar ou localizar dados. Um **índice** oferece um caminho auxiliar de acesso. Modelo, índice e contrato de durabilidade respondem a perguntas diferentes. Procurar a aprovação por um índice rápido não demonstra que o ato foi preservado com a política de confirmação exigida.
+Antes de falar de formatos, convém fixar o vocabulário, porque metade dos incidentes nasce de palavras usadas sem fronteira. **Estado** é a representação de algo num recorte: a beneficiária conhecida agora, num exemplo didático que este livro usará mais de uma vez — um processo, uma retificação, uma aprovação. **Evento** é um acontecimento admitido pelo sistema: o recebimento da retificação. **Log** é a sequência que conserva entradas numa ordem definida. **Projeção** é o cálculo que, a partir dessas entradas, produz uma leitura útil. E **canônico** é o adjetivo que marca qual fonte o contrato escolhe como referência de reconstrução. Canônico não significa que tudo o que lá está seja verdade no mundo; significa que, se duas leituras discordarem, sabemos a qual sequência recorrer para reconstruir.
 
-## Comece pela transação que não pode ficar pela metade
+— Então o log é a verdade? — perguntou EVA.
 
-Gotardo pede que a retificação mude a beneficiária e registre o ato de revisão. Esmyke desenha uma tesoura entre os dois passos: e se o processo cair exatamente ali? Teríamos Pessoa B na tela sem documento justificativo, ou um documento que não mudou nada. **Atomicidade** exige tratar as alterações como uma unidade: confirmar o conjunto ou não confirmar nenhuma delas. Registrar eventos não aposenta essa necessidade. Só muda onde precisamos fazer a unidade funcionar.
+— O log é a referência. Integridade do registro não é verdade do mundo. Ele pode demonstrar o que foi registrado; não pode garantir que o evento original aconteceu exatamente como foi descrito.
 
-A **consistência** do ACID preserva restrições e invariantes, as regras que precisam continuar verdadeiras após a transação. Um identificador obrigatório não pode ficar vazio; uma referência precisa satisfazer a regra prevista. Mas o banco não sabe, por conta própria, quem é a beneficiária correta. Se o nome errado satisfizer todas as restrições, a transação poderá confirmá-lo. “Então passou no banco e estava errado?”, pergunta Fred motinha. Exatamente: foi validada a regra que escrevemos, não uma regra que esperávamos que o software adivinhasse.
+Há uma segunda distinção que economiza muitos incidentes: **comando** pede uma ação e pode ser recusado; **evento** registra algo admitido como ocorrido no sistema. Receber um pedido de aprovação não é aprovar. Quem confunde as duas frases faz o processo avançar pelo poder do vocabulário. A mesma confusão reaparece em agentes: proposta não é autorização, autorização não é execução, execução iniciada não é resultado confirmado. O banco nasceu, em parte, para impedir que essas frases fossem tratadas como sinônimas.
 
-Isolamento trata a interferência entre operações concorrentes. Duas autoridades podem analisar o mesmo processo enquanto uma retificação chega. O nível de isolamento e a estratégia da aplicação determinam quais estados cada transação observa. Durabilidade trata a sobrevivência das operações confirmadas conforme o mecanismo e a configuração utilizados. Hardware, sincronização e replicação participam dessa garantia. A palavra ACID não dispensa ler o contrato operacional.
+No código que viria a existir, a unidade é o `Episode` de `heraclitus-core`: identificador, relógio lógico híbrido, agente, sessão, tipo, conteúdo, embedding opcional, atributos, pais e validade. Índices e views são derivados dele. Uma projeção pode mudar porque a regra de apresentação mudou; os episódios continuam disponíveis para reconstruir. Mas essa possibilidade tem condições: histórico completo, esquemas interpretáveis e dependências preservadas. Interface bonita não faz arqueologia de dado que nunca foi guardado.
 
-Para mostrar a unidade desejada, o exemplo seguinte agrupa atualização e registro de auditoria numa transação SQL didática. Ele não recomenda uma política completa de auditoria e não é uma interface do HeraclitusDB.
+Confirmar uma escrita também precisa de fronteira declarada. Receber dados, escrever em memória, entregar ao cache do sistema operacional e sincronizar em disco são etapas diferentes; replicar acrescenta outra. Receber, replicar, confirmar e projetar são quatro verbos. Uma entrada pode ter chegado, ter sido copiada, ter obtido confirmação e ainda não estar aplicada na projeção da tela. Chamar tudo de “gravação” economiza palavras na reunião e cobra juros no plantão. Ausência de resposta, por sua vez, é resultado desconhecido para o cliente, não ausência do acontecimento — e a retomada faz-se por identidade da operação ou por idempotência, nunca por clique repetido com identidade nova.
 
-```sql
-BEGIN;
-UPDATE processos
-SET beneficiario = 'Pessoa B'
-WHERE processo_id = 'P-2026-001';
-INSERT INTO atos (processo_id, tipo)
-VALUES ('P-2026-001', 'retificacao');
-COMMIT;
-```
+Comparar bancos, então, não é comparar logótipos. A comparação útil começa pelo contrato: mostrar a beneficiária atual é uma tarefa; explicar as entradas da aprovação anterior é outra; exportar uma prova verificável é uma terceira. As três podem conviver, mas precisam ser pedidas pelo nome. Codd separou modelo de armazenamento, e essa separação continua a ensinar: uma relação pode guardar estado atual ou registros históricos, conforme o esquema e as regras. O modelo relacional não exige que o passado desapareça — nem o preserva sozinho. Transação é unidade com garantias declaradas: atomicidade junta ou não junta; consistência preserva as regras que escrevemos, não as que esperávamos que o software adivinhasse; isolamento governa interferência entre concorrentes; durabilidade delimita o que sobrevive a qual falha, em qual configuração. A palavra ACID não dispensa ler o contrato operacional.
 
-Velho Satanico aprova o pequeno SQL e pede que ninguém o venda como solução pronta. Ele demonstra uma unidade útil: atualizar e registrar dentro da transação. Ainda faltam, conforme o requisito, valor anterior, autor, documento, versão e motivo. Se a equipe adotar eventos, terá de conservar esse cuidado com unidade e invariantes. Trocar a arquitetura e esquecer a metade do contrato seria modernizar a tesoura.
+Duas siglas merecem desmonte já neste capítulo, porque voltarão quando falarmos da ponte de entrada. **MVCC** mantém versões para concorrência; as versões internas servem às transações e o espaço é reutilizado quando deixam de ser necessárias. Isso não é retenção histórica com contexto de domínio — mas também não autoriza dizer que um banco relacional impede auditoria: tabelas históricas, eventos e trilhas são desenho da aplicação. E o **WAL** apoia recuperação; preservá-lo não converte operações físicas em acontecimentos administrativos inteligíveis. Motivo da retificação e versão da política não aparecem só porque uma página mudou. Documentos flexíveis pedem o mesmo rigor por outra porta: flexibilidade sem versão de esquema produz formatos divergentes que nenhuma consulta histórica uniformiza depois, e converter na leitura não pode transformar uma ausência antiga numa confirmação que nunca existiu.
 
-## Diferencie MVCC de uma política de retenção histórica
+O ponto onde arquiteturas com dois sistemas costumam falhar não é nenhum dos dois bancos: é o espaço entre eles. Confirmar no operacional e publicar no log em dois passos sem contrato produz tela à frente da história. A resposta clássica é a caixa de saída transacional — registrar a intenção de publicação na mesma transação — com identidade estável e entrega repetível. No HeraclitusDB esse desenho ganharia nome e código: o Carontes, que captura alterações do PostgreSQL por outbox e trigger, na mesma transação da tabela de origem, e só remove a outbox depois da confirmação do destino. Não é leitura de WAL. Essa frase precisará estar no livro mais de uma vez, porque muda operação, privilégios e garantias.
 
-Fred motinha encontrou uma sigla que parecia resolver tudo: **MVCC**, _Multiversion Concurrency Control_, ou controle de concorrência por múltiplas versões. Se havia versões, pensou, havia história. Velho Satanico explicou a diferença com a agenda da sala: reservar horários permite que pessoas trabalhem sem se atropelar; não transforma a agenda em ata de cada conversa. No PostgreSQL, versões de linhas permitem leituras compatíveis com as transações. Quando deixam de ser necessárias a esse mecanismo, o espaço pode ser reutilizado por manutenção. MVCC cuida de concorrência e eficiência; a retenção permanente com contexto de negócio precisa de projeto próprio.
+A comparação honesta termina numa tabela de responsabilidades — alteração indivisível pede transação e invariantes; estado anterior explicável pede histórico com contexto; repetição segura pede identidade e deduplicação; consulta rápida pede projeção e índices; integridade verificável pede identidade canônica e referência confiável — e numa folha de custos: tempo de reconstrução, espaço por episódio, conteúdo sensível, comportamento da fila quando a captura falha. O HeraclitusDB entra ao lado dos sistemas existentes, sem substituir nenhum. Quem promete substituir tudo deve mais explicações, não menos.
 
-Essa distinção não autoriza dizer que PostgreSQL elimina obrigatoriamente qualquer possibilidade de auditoria. Uma aplicação pode manter tabelas históricas, registros de eventos, trilhas de acesso e arquivos de recuperação. Pode aplicar controles de privilégio e replicar informações para um repositório de evidências. Cada mecanismo responde a um problema diferente. O que não devemos fazer é presumir que as versões internas do MVCC equivalem a esse conjunto deliberado.
-
-No nosso processo, uma tabela de eventos pode guardar a retificação em uma transação junto ao estado atual. A aplicação evita assim a lacuna entre atualizar e auditar. Se a captura acontece fora da transação, precisa explicar o que ocorre quando a atualização confirma e a auditoria falha. Uma arquitetura de captura de mudanças pode recuperar alterações, mas interpretar a intenção ainda exige informação de domínio.
-
-O **WAL**, _Write-Ahead Log_, ou log de escrita antecipada, também tem finalidade própria. Ele apoia recuperação e outras funcionalidades do banco. Preservar seus arquivos pode ajudar a reconstruir estados sob condições específicas, mas não converte automaticamente operações físicas em acontecimentos administrativos inteligíveis. Motivo da retificação e versão da política não aparecem só porque uma página mudou. A aplicação ou sua integração precisam registrar esse contexto.
-
-## Examine documentos flexíveis com regras explícitas
-
-MongoDB representa documentos com estruturas flexíveis. Flexibilidade pode ser útil quando o protocolo contém anexos e metadados variados. Isso não significa que o produto proíba validação ou impeça transações e controle de acesso. O erro de projeto seria deixar formatos divergirem sem contrato e depois esperar consultas históricas uniformes. O mesmo erro pode acontecer em colunas JSON de um banco relacional.
-
-Esmyke monta um pequeno desencontro de integração. Um conector escreve `beneficiario` como texto. Outro o escreve como objeto com identificador e nome. Gotardo reconhece o conteúdo; a consulta que espera texto, porém, não tem essa generosidade interpretativa. Precisamos de versão de esquema e regras de adaptação. **Esquema**, tradução de _schema_, é o contrato da forma e dos tipos do dado. Quando a representação participa de assinatura ou identidade canônica, suas regras também precisam ser estáveis e explícitas.
-
-O pequeno documento seguinte é um contrato didático que explicita versão e tipo do acontecimento. Não corresponde a um esquema nativo obrigatório de MongoDB ou HeraclitusDB.
-
-```json
-{
-  "esquema": "retificacao/1",
-  "processo": "P-2026-001",
-  "beneficiario_anterior": "Pessoa A",
-  "beneficiario_novo": "Pessoa B",
-  "motivo": "documento complementar"
-}
-```
-
-Uma política pode rejeitar documentos sem versão ou com tipos inválidos. Outra pode aceitar versões antigas e convertê-las na leitura. A decisão deve preservar a interpretação original. Converter não pode transformar uma ausência antiga em uma confirmação que nunca existiu. Por isso, contratos documentais e contratos relacionais compartilham a necessidade de evolução explícita, embora ofereçam ferramentas diferentes.
-
-Também precisamos separar confirmação de escrita e configuração de durabilidade. Um cliente pode escolher níveis diferentes de reconhecimento. Não é correto atribuir universalmente a MongoDB um modo sem confirmação como se fosse o único comportamento possível. Comparações de desempenho só são válidas quando descrevem as configurações dos dois sistemas e a garantia efetivamente medida. Nenhum número de desempenho será inferido desta discussão.
-
-## Posicione o log canônico entre essas responsabilidades
-
-O diferencial de arquitetura estudado no HeraclitusDB é preservar episódios no log e construir consultas derivadas. `Episode`, definido no código real, contém informações de evento e relações explícitas. A organização do HRKL v6 separa registro lógico, codificação física, catálogo e estruturas auxiliares. Esse desenho oferece uma base para reconstrução e verificação. Não resolve sozinho a qualidade dos acontecimentos enviados pela aplicação.
-
-A figura relaciona três contratos que frequentemente aparecem misturados em uma discussão de tecnologia. Ela mostra responsabilidades complementares, sem estabelecer um vencedor universal.
-
-![A transação confirma uma operação, o histórico preserva acontecimentos e a prova permite verificar integridade sob uma referência de confiança. {w=90%}](imagens/cap01-fluxo.png)
-
-Kleber Giordani acompanha as setas e marca o ponto incômodo: a alteração do processo e a publicação do evento podem divergir? Se o banco operacional continuar como fonte inicial, teremos de lidar com lacunas, retransmissões e ordenação na integração. Se o log virar a fonte principal, teremos de enfrentar atraso, reconstrução e disponibilidade das projeções. O trabalho não some porque a seta atravessou outro retângulo. Ele só ganhou outro endereço.
-
-Uma migração gradual pode preservar PostgreSQL para telas operacionais e enviar acontecimentos ao HeraclitusDB. Isso evita supor que todo sistema precisa ser substituído. Entretanto, cria um contrato entre dois armazenamentos. A equipe deve definir o identificador da operação de origem, o modo de repetição e o ponto em que uma alteração fica auditavelmente registrada. Sem essa definição, uma arquitetura com dois produtos pode ser menos compreensível do que uma solução simples bem especificada.
-
-## Construa uma comparação que não esconda custos
-
-A reunião melhora quando Kleber Giordani troca “qual é mais moderno?” por perguntas que alguém consegue demonstrar. Dá para reconstruir a beneficiária conhecida na aprovação? A retificação conserva valor anterior e justificativa? A decisão identifica entradas? A projeção informa até qual posição do log foi aplicada? O verificador recebe o necessário para conferir a prova? Fred motinha começa a anotar. Seu slide finalmente ganha frases que podem ser respondidas sem usar o adjetivo “robusto”.
-
-Fred motinha acrescenta uma folha de custos à comparação: tempo de reconstrução, espaço por episódio, conteúdo sensível, comportamento da fila quando a captura falha. Pergunta também como detectar faltantes e o que acontece se um documento externo for removido. A conversa ganha um analista outra vez, com perguntas que ajudam a escolher. Preservar história exige tanto critérios de auditoria quanto capacidade de operação.
-
-Uma tabela breve organiza o raciocínio. Ela compara responsabilidades de desenho, não listas completas de funcionalidades de produtos.
-
-| Necessidade | Mecanismo que deve ser projetado |
-|---|---|
-| Alteração indivisível | Transação e invariantes |
-| Estado anterior explicável | Histórico com contexto de domínio |
-| Repetição segura | Identidade e deduplicação |
-| Consulta rápida | Projeção e índices |
-| Integridade verificável | Identidade canônica e referência confiável |
-
-Um sistema pode combinar todos esses mecanismos. A escolha depende do escopo, da carga e da maturidade operacional. O HeraclitusDB será estudado em detalhe porque torna o log canônico e a verificação elementos centrais de sua organização. Isso não autoriza atribuir garantias a módulos que não foram examinados nem apresentar propostas como funcionalidades disponíveis.
-
-## Investigação de uma falha de dupla escrita
-
-No incidente fictício da dupla escrita, a aplicação confirma Pessoa B no banco operacional e tenta publicar a retificação no log. A rede cai entre os dois. Gotardo vê Pessoa B na tela; Kleber Giordani encontra Pessoa A no histórico. O agente lê a tela e recomenda aprovação. Velho Satanico resume o susto: “Os dois bancos fizeram o que receberam. O espaço entre eles é que não recebeu um contrato.” A alteração ficou sem representação correspondente na história usada para auditoria.
-
-Esmyke propõe uma **_outbox_**, literalmente caixa de saída: registrar a intenção de publicação dentro da mesma transação operacional. Um publicador lê a caixa e entrega os eventos com identidade estável. A comparação com o correio ajuda, desde que não esconda o serviço: precisamos acompanhar a fila e suportar repetição de entrega. Descrevemos um padrão de integração, não um módulo cuja implementação esteja aqui comprovada para qualquer sistema.
-
-Mesmo com uma caixa de saída, a tela pode ficar à frente do repositório de evidências durante algum tempo. A equipe precisa decidir se o agente pode agir nesse intervalo. Talvez ele espere a publicação confirmada. Talvez aceite o atraso e registre a condição. O requisito de negócio escolhe a política. O armazenamento fornece os mecanismos necessários para tornar o resultado explícito.
-
-Se uma operação histórica não puder ser recuperada, a investigação deve registrar a lacuna. Não devemos preencher o passado com o estado atual e chamá-lo de evento original. Uma reconstrução aproximada pode ser útil, mas precisa ser identificada como reconstrução e citar sua fonte. Essa honestidade mantém a diferença entre dados observados e dados inferidos.
-
-## Exercício de seleção de arquitetura
-
-Fred motinha reescreve sua proposta: a tela de `P-2026-001` precisa responder depressa, as retificações precisam permanecer e a equipe precisa exportar evidências. PostgreSQL já é operado com segurança, e o agente deve usar a versão exata aprovada. Mesmo assim, o slide recomenda substituir tudo porque MVCC não é histórico permanente. Você está na mesa com a equipe: essa conclusão é necessária? Descreva uma alternativa e os riscos que ela terá de enfrentar.
-
-**Resposta comentada.** A ausência de retenção histórica pelo MVCC, isoladamente, não exige substituição completa. Uma alternativa é manter o sistema operacional, registrar acontecimentos de domínio de modo transacional e publicá-los para uma camada de preservação. A decisão do agente deve citar os registros efetivamente consumidos. Os riscos incluem atraso de publicação, duplicação e divergência de identificadores. Se a equipe não consegue controlar essa fronteira, tornar o log a fonte principal pode ser uma escolha melhor, mas exige refazer consultas e regras de consistência.
-
-A resposta deve incluir critérios de verificação. Podemos pedir uma demonstração com protocolo, aprovação e retificação concorrentes. Podemos inspecionar os recibos e as entradas do agente. Podemos simular indisponibilidade do publicador e observar se a situação é comunicada. Esses são ensaios propostos para a arquitetura, não testes executados nesta revisão. Eles ajudam a transformar uma preferência por ferramenta em uma decisão justificável.
-
-## Referências e escopo verificável
-
-A consulta local de 1 de outubro de 2026 usou o commit `e354a99c0651438981722600ddb5a0801a5c530d`. A descrição da fonte canônica e das estruturas derivadas utiliza [crates/heraclitus-log/src/v6/mod.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-log/src/v6/mod.rs) e [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/event.rs).
-
-As explicações sobre transações, MVCC e contratos documentais são fundamentos conceituais. Elas não constituem uma avaliação de versões específicas de PostgreSQL ou MongoDB. Uma implantação real precisa consultar a documentação da versão adotada e suas configurações. O [README do HeraclitusDB](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/README.md) explicita seu posicionamento independente. Não há benchmark comparativo nem certificação de produtos neste capítulo.
-
-A explicação de controle de concorrência pode ser aprofundada na [documentação oficial de MVCC do PostgreSQL](https://www.postgresql.org/docs/current/mvcc.html), que distingue versões observadas por transações do histórico de domínio mantido pela aplicação.
+Por fim, a lição que volta em todo o livro: não basta registrar o que escrevemos; é preciso registrar o que lemos antes de decidir. Uma projeção atrasada pode fazer um agente recomendar com a beneficiária antiga e, depois de alcançar o log, a tela passa a contar a conversa como se sempre tivesse estado em dia. Nenhum byte foi adulterado e, mesmo assim, a conclusão histórica está errada. Fronteira de leitura e identificadores das entradas consumidas fazem parte da evidência da decisão. Preservar também tem custo — espaço, dados sensíveis, interpretação futura — e a arquitetura precisaria de uma exceção desenhada para apagar conteúdo sem apagar o registro. Ela viria com o crypto-shredding: destrói-se a chave, não a história. Mas isso é assunto da Parte V. Em Portugal, o que existia era a pergunta, e a pergunta já era exigente o bastante.

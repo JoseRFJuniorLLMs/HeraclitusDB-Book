@@ -1,0 +1,16 @@
+pipeline {
+  agent any
+  stages {
+    stage('Gerando livros') {
+      steps {
+        sh 'chmod +x .jenkins/*.sh'
+        sh '.jenkins/build.sh'
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'artifacts/**/*', fingerprint: true
+    }
+  }
+}

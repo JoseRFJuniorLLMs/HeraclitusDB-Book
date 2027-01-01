@@ -1,131 +1,36 @@
-# Registre dependências sem confundir declaração e causa
-
-Fred motinha desenhou tantas setas no quadro que `P-2026-001` parecia ligado até ao pedido de manutenção do projetor. Kleber Giordani escolheu uma delas:
-
-— Esta seta quer dizer o quê?
-
-— Que tem relação.
-
-— Qual relação?
-
-O agente havia recomendado continuidade. Protocolo, retificação e aprovação estavam no histórico, mas quais deles haviam alimentado a recomendação? “Tem relação” não respondia. Dois acontecimentos podiam estar próximos no tempo; um documento antigo podia ter sido decisivo; uma entrada podia ter sido lida sem aparecer na resposta final. Esmyke apagou uma seta e começou pela legenda.
-
-A recomendação pode referenciar os episódios declarados como entradas. No HeraclitusDB, `Episode` oferece o vetor `parents`, literalmente “pais”, e o índice de grafo deriva adjacências dessas referências. Isso permite percorrer uma história de proveniência. Gotardo não deixa o parentesco enganar a leitura: são vínculos técnicos declarados por uma integração. Precisamos de controles adicionais para avaliar se estão corretos e completos.
-
-Este capítulo evita a frase causalidade provada pelo grafo. O grafo registra relações cuja semântica precisa ser definida. Elas podem representar entrada usada, resposta a mensagem, correção ou autorização. Um mesmo campo de pais pode carregar dependências diferentes conforme o contrato. Para interpretar corretamente uma cadeia, precisamos conhecer esse contrato e as condições em que as referências foram capturadas.
+# HRKL v6: o passado ganha contrato
 
 
-## Hume e o cuidado ao falar em causa
+Em 25 de agosto de 2026, o histórico registra a adoção do HRKL v6 como formato padrão, no commit `f5728cc7`, acompanhado do trabalho de migração de formatos anteriores, incluindo `9f80e4e5`.
 
-David Hume, que viveu de 1711 a 1776, foi um filósofo e historiador escocês associado ao empirismo, tradição que enfatiza a experiência no conhecimento. Sua importância para este tema está na investigação da inferência causal e do problema da indução: observar regularidades não fornece, por si só, uma demonstração de que elas continuarão ou de que uma conexão necessária foi estabelecida. [Referência histórica — Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/hume/), acesso em 1 out. 2026.
+A versão 6 não deve ser narrada como um número mágico. Ela representa uma evolução de contratos de persistência: o sistema precisa definir como reconhece registros, segmentos, manifestos, representações físicas, integridade e compatibilidade.
 
-Hume não precisa receber um login para nos ajudar a desconfiar de uma conclusão apressada. Ver aprovação antes de recomendação não demonstra que uma foi entrada da outra. O vínculo explícito registra a dependência declarada pelo executor; depois precisamos confrontá-la com o caminho efetivamente executado. A pergunta filosófica evita o salto. Rastros e contratos fornecem a evidência técnica.
+RAW e PACKED são formas de representação. A compactação pode reduzir espaço; não pode mudar o significado do acontecimento.
 
-## Arestas, DAG e dependência declarada
+— Se o arquivo ficou menor, vencemos? — perguntou EVA.
 
-Esmyke reduz o desenho a **nós**, os acontecimentos ou entidades, e **arestas**, suas relações com significado definido. Se as relações têm direção e não formam um caminho que volta ao ponto inicial seguindo essa direção, temos um **DAG**, _Directed Acyclic Graph_, ou grafo dirigido acíclico. Um pai é uma referência antecedente conforme o modelo, não um atestado de causa material. O desenho fica menos parecido com uma teia e mais parecido com uma pergunta que alguém pode responder.
+— Não. Vencemos se ficou menor e continuamos capazes de provar que a história lógica é a mesma.
 
-Uma aresta entre recomendação e aprovação pode significar recebeu como entrada, citou no texto ou foi registrado depois. São três relações diferentes. Escolher uma legenda clara e preservar a identidade das entradas permite examinar a primeira. O desenho de uma seta, sozinho, não decide qual relação existiu.
+O formato passou a exigir atenção a: identidade lógica dos registros; ordenação e LSN; limites de segmentos; detecção de corrupção; recuperação após escrita parcial; migração de formatos anteriores; replay determinístico; compatibilidade entre versões.
 
-## Diferencie proximidade, similaridade e dependência
+No RAW v6, cada registro tem cabeçalho de 24 bytes — tamanho do conteúdo, CRC-32C do registro, LSN e relógio lógico híbrido, em little-endian explícito, sem copiar a memória de uma struct Rust para o disco — seguido do conteúdo. O CRC cobre tamanho, LSN, relógio e conteúdo, saltando o próprio campo: se protegesse só o conteúdo, mudanças de tamanho ou posição escapariam daquela verificação. E o limite precisa ser dito na mesma frase: quem altera bytes pode recalcular CRC. CRC detecta inconsistência; não autentica autor. O ficheiro abre com um cabeçalho de 64 bytes — versão, disposição física, codec canônico, segmento, primeiro LSN, época do escritor, namespace — para que transplantes silenciosos entre bases e interpretações incompatíveis sejam recusados antes de os bytes virarem registros.
 
-Proximidade temporal diz que dois acontecimentos têm horários próximos ou posições próximas. Similaridade diz que seus conteúdos parecem relacionados sob uma métrica. Dependência declarada diz que um produtor registrou uma referência entre eles. Essas três relações podem coincidir, mas uma não implica automaticamente a outra. Um documento semelhante pode ajudar uma busca sem ter sido usado na decisão concreta.
+O **digest físico** muda quando a compressão muda os bytes; a **raiz lógica** resume a sequência canônica de registros, sem depender da divisão em blocos. RAW e PACKED equivalentes conservam a raiz lógica e diferem no digest — é exatamente essa diferença que a verificação demonstra, recalculando identidades canônicas e comparando conteúdo, ordem e contagem. Aproveitar o empacotamento para “tirar os eventos repetidos” já não é mudar representação: é mudar a história, e um resumo que seleciona registros tem identidade própria e não pode apresentar-se como a mesma história por ocupar menos espaço.
 
-Gotardo coloca o protocolo com Pessoa A de um lado e a retificação para Pessoa B de outro. Os dois compartilham o processo; a aprovação pode ter usado só o protocolo original; a recomendação posterior pode ter usado ambas as entradas. O log localiza a sequência de admissão. As referências explicam a estrutura declarada da decisão. Já um documento parecido, encontrado em outro processo, pode ajudar na busca sem virar ancestral administrativo do nosso. Ser vizinho no índice não dá direito a entrar na família do grafo.
+Empacotar é uma transação de publicação, não um botão “pronto”: proteger a origem contra coleta, escrever geração temporária, verificar registros, sincronizar, reconferir a raiz lógica, e só então publicar e atualizar o manifesto. Arquivo novo na estante não é pasta oficial até o manifesto dizer que é. A coleta de gerações fecha o ciclo com um invariante: nunca remover a última geração verificada capaz de reconstruir o segmento. Leitores ativos fixam a geração que estão a ler, e um verificador separado confere o plano contra o manifesto antes de apagar. E permissões de somente leitura não são WORM físico: administrador privilegiado altera permissões. Integridade detectável e disponibilidade são compromissos diferentes — um arquivo perfeitamente identificado, mas indisponível, também impede reconstruir a história. A publicação e a coleta assentam em fsync e rename do Linux; com a linha v4 Linux-only, o livro pode dizer isso sem rodeio em vez de falar de “sistema operacional” em abstrato.
 
-Essa separação também protege investigações de conclusões indevidas. Um acesso administrativo seguido de um vazamento não prova que o acesso causou o vazamento. Uma referência explícita melhora a evidência sobre o caminho informado pelo sistema, mas pode estar incompleta ou incorreta. O investigador precisa comparar identidades, registros de execução, políticas e fontes. O armazenamento preserva o material; a análise determina o alcance das conclusões.
+Ordenar, dentro desse formato, também ganhou contrato. “Qual aconteceu primeiro?” é uma pergunta incompleta. Produzido na fonte, recebido pelo conector, admitido no log ou usado como entrada de outro ato são quatro respostas diferentes, e sem o complemento todos podem responder certo e discordar a tarde inteira. Lamport formalizou em 1978 a precedência sem relógios perfeitos; o HeraclitusDB precisa da mesma disciplina em três números que não são intercambiáveis.
 
-Podemos ilustrar a diferença com três descrições curtas. O exemplo é notação didática, sem afirmar uma sintaxe de consulta do HeraclitusDB.
+O **LSN** identifica posição naquele log — e só naquele: LSN 20 de um serviço não é posterior ao LSN 19 de outro, porque são filas diferentes. Ele diz o que uma projeção já consumiu e em que ordem as entradas foram admitidas; não revela ocorrência no mundo nem transforma vizinhos em causa e efeito. O **relógio de parede** é informação com origem: data declarada pela fonte, horário de recepção do conector e carimbo do servidor são três fontes, e guardá-las sem origem cria falsa uniformidade. A **validade** descreve o intervalo que o domínio atribui ao acontecimento. E os **pais** registram dependências declaradas. Uma retificação pode chegar depois e declarar validade anterior; dois LSNs vizinhos podem ser independentes. Os campos são úteis porque preservam as diferenças, não porque um número apague o significado dos demais.
 
-```text
-proximo_no_tempo(Aprovacao, Retificacao)
-semelhante_a(DocumentoAtual, DocumentoDeOutroProcesso)
-entrada_de(Retificacao, DecisaoDoAgente)
-```
+O **HLC**, o relógio lógico híbrido realmente implementado, é um inteiro de 64 bits: milissegundos físicos deslocados de 16 bits, contador lógico nos bits inferiores. Subtrair HLCs brutos e chamar o resultado de milissegundos ignora os bits lógicos — olhar os bits antes de abrir a calculadora é uma forma econômica de precisão. O método que produz o próximo valor tenta ficar acima do anterior mesmo se o relógio físico parar ou recuar; o que incorpora valor remoto usa o máximo, deliberadamente sem teto de desvio, porque um carimbo já persistido precisa ser respeitado pela ordenação das consultas temporais. A consequência fica visível: um carimbo remoto muito adiantado empurra o relógio lógico para a frente da parede. Por isso existe uma métrica operacional de desvio, e por isso o livro não deve afirmar que o HLC rejeita desvios acima de algum limiar. O modelo assume participantes não bizantinos; HLC organiza tempo sob premissas, não é serviço universal de hora confiável.
 
-A terceira descrição diz que a retificação foi entrada da decisão. É a relação que queremos investigar, mas sua força depende de como foi capturada. Kleber Giordani pergunta se o agente podia buscar documentos por uma ferramenta fora do caminho instrumentado. Se podia, o grafo talvez não registre tudo. Precisamos controlar esses canais ou declarar o limite da coleta. Setas explícitas são úteis; setas completas exigem um trabalho adicional.
+— Então “antes” está proibido? — perguntou EVA.
 
-## Defina a direção das relações
+— “Antes” sem eixo está. Conhecido até a posição 21 é uma pergunta; válido naquele dia com conhecimento atual é outra. O nome da consulta tem de comunicar o recorte.
 
-O vetor de pais do filho contém identificadores dos eventos que ele referencia como antecedentes. Assim, a recomendação aponta para a retificação e para a aprovação. O índice pode manter mapas em ambas as direções para facilitar consulta. Em `GraphIndex`, uma estrutura representa pai para filhos e outra filho para pais. As direções precisam ser mantidas claras em texto, figura e código.
+O mesmo cuidado vale para cortes: posição pode significar último aplicado ou próximo a aplicar, e misturar as convenções duplica ou omite registros. Um checkpoint conserva a convenção junto ao estado — salvar progresso antes do estado pode pular uma atualização; salvar estado antes do progresso pode repeti-la. Repetir definir a beneficiária parece inofensivo; repetir um incremento ou uma publicação externa não é. Convenção de corte não é detalhe de documentação: participa da correção do sistema. Na superfície de consulta da v4, isso aparece sem disfarce: `AS OF LSN n` observa registros com LSN menor que `n`, fronteira exclusiva; `VALID AT` filtra validade. O 104 é a cerca, não o terreno inteiro — com a retificação em 104, o corte 104 ainda a deixa de fora.
 
-Kleber Giordani parte da decisão para os pais: quer explicar quais entradas a sustentaram. Gotardo parte da retificação para os filhos: quer saber quais atos podem ser afetados pela correção. A primeira consulta percorre **ancestrais**; a segunda, **descendentes**. Fred motinha havia invertido as setas para “ficar mais bonito”. Esmyke as devolve à direção correta antes que o relatório apresente uma consequência como se fosse sua própria entrada.
+## Um registro, do início ao fim
 
-O exemplo seguinte apresenta pais de uma decisão em um contrato didático. Os rótulos simplificados substituem IDs reais apenas para facilitar a leitura.
-
-```json
-{
-  "evento": "decisao-agente-01",
-  "parents": ["retificacao-01", "aprovacao-01"]
-}
-```
-
-Esse campo informa referências, mas não mostra a função de cada entrada. A retificação pode ser um dado de conteúdo, enquanto a aprovação pode ser uma condição de autorização. Se essa distinção for relevante, o contrato de domínio precisa descrevê-la. Uma aplicação pode manter atributos específicos ou um acontecimento complementar. Não devemos supor que a lista genérica de pais contenha toda a semântica.
-
-O agente entrega `parents` vazio. Fred motinha interpreta como decisão independente. Kleber Giordani oferece outras hipóteses: a integração não capturou relações; a fonte era externa; o acontecimento é inicial e não tem antecedentes conhecidos. O mesmo vazio pode esconder casos diferentes. Quando a completude importa, o contrato precisa distingui-los. Ausência de referências registradas não comprova ausência de entradas.
-
-## Percorra o grafo com limites conhecidos
-
-O método `ancestors` do índice consultado recebe um identificador e uma profundidade. Ele percorre referências, mantém controle de visitados e retorna ancestrais encontrados dentro do limite. Essa profundidade é uma fronteira da consulta. Uma resposta curta pode resultar do limite, não da inexistência de outras dependências. O relatório precisa informar qual recorte foi produzido.
-
-A figura usa o processo sintético para mostrar como uma decisão pode depender de mais de uma entrada. As setas indicam a relação declarada de uso no exemplo, e não uma prova independente de causa física.
-
-![A decisão do agente referencia a retificação e a aprovação, que mantêm suas próprias relações com o protocolo. {w=90%}](imagens/cap07-fluxo.png)
-
-A bifurcação interessa a Gotardo: o processo nunca foi uma fila de uma folha só. Uma decisão pode combinar documento, política e autorização. O log mantém uma ordem de admissão, e o grafo preserva múltiplos antecedentes declarados. Essa combinação torna a história mais expressiva. Também deixa visível o trabalho de conferir se os antecedentes existem, estão disponíveis e foram capturados corretamente. O desenho não faz essa conferência em nosso lugar.
-
-Uma cadeia mínima pode ser útil para apresentação, mas pode omitir entradas secundárias importantes. Um relatório completo pode ser extenso. A aplicação deve escolher o recorte conforme a pergunta e indicar os critérios. Se busca apenas o caminho de uma retificação até a recomendação, não deve apresentar o resultado como o universo de informações consumidas pelo agente.
-
-## Valide referências sem inventar mecanismos
-
-Para tratar um grafo como acíclico, precisamos de regras que evitem ciclos ou de validação apropriada. Referências a eventos anteriores já admitidos podem ajudar nesse objetivo dentro de um histórico, mas o contrato real precisa ser examinado. Importações, referências pendentes e múltiplas bases acrescentam condições. A presença de `parents` em um tipo não prova que qualquer entrada do servidor tenha validação global completa de um DAG.
-
-A presença do campo de pais não demonstra um mecanismo global de rejeição de ciclos ou de todo paradoxo possível. Requisitos de admissão são úteis, mas devem aparecer como propostas quando seu caminho real não foi localizado. A propriedade desejada do modelo precisa ser distinguida da verificação que o servidor efetivamente aplica. Um nome convincente de erro também não substitui esse exame.
-
-Uma política útil examina se o alvo existe, se pertence ao contexto autorizado e se a referência é coerente com o domínio. Outra permite alvo externo com identidade e origem explícitas. Outra admite uma referência pendente e impede certas decisões até sua resolução. As escolhas dependem do sistema. O importante é não apresentar uma referência não resolvida com a mesma certeza de uma referência conferida.
-
-Fred motinha acha suspeita uma referência de meses atrás. Gotardo reconhece o documento: processos longos usam atos antigos o tempo todo. Um limite temporal pode orientar triagem, mas não prova ataque. Precisamos considerar tipo de relação, motivo e contexto. Rejeitar toda dependência distante apagaria da operação justamente a memória de que ela precisa.
-
-## Registre a fronteira real de leitura do agente
-
-O agente pode receber uma lista de documentos selecionada por recuperação. Registrar apenas a pergunta e a resposta deixa a investigação incompleta. Registrar os IDs dos documentos ajuda, mas ainda precisamos das versões exatas. Registrar uma fronteira de projeção ajuda a saber o que estava disponível. Registrar a seleção ajuda a saber o que foi consumido. São informações complementares.
-
-Esmyke descobre que o agente recebeu um resumo do documento, não o texto integral. Referenciar só o original faria o relatório parecer mais completo do que a leitura real. O resumo pode ter omitido o trecho decisivo. Quando isso importa para explicar a decisão, preservamos a versão da transformação ou o conteúdo apresentado ao modelo. Kleber Giordani quer saber o que chegou ao agente, não o que poderia ter chegado num mundo com mais contexto disponível.
-
-O mesmo vale para uma política. A aprovação pode ter sido permitida pela versão dois de uma regra. Depois, a organização publica a versão três. A decisão histórica deve continuar ligada à regra efetivamente aplicada. Reexecutar a versão atual e obter resultado diferente não prova adulteração do passado. Demonstra que a política mudou, o que pode ser esperado e precisa ser registrado.
-
-Em um fluxo sensível, uma fronteira de execução pode impedir que o agente utilize canais sem instrumentação. Essa é uma opção arquitetural. Não afirmamos que ela exista universalmente em cada integração do projeto. Para avaliar sua implementação, seria necessário examinar interfaces de ferramenta, credenciais, política e registros de execução. O grafo sozinho não demonstra a ausência de canais laterais.
-
-## Analise completude como um requisito próprio
-
-Fred motinha organiza três registros íntegros e anuncia uma história completa. Kleber Giordani tira da pasta uma folha que não entrou na seleção. Todos os arquivos entregues podem estar corretos e ainda faltar uma parte relevante. **Integridade** confere a representação em relação à referência; **completude** pergunta se o universo esperado foi coberto. Uma prova de inclusão da retificação não demonstra que todas as entradas da decisão foram capturadas. São perguntas diferentes, mesmo quando aparecem no mesmo relatório.
-
-Fred motinha sugere comparar posições da origem para detectar lacunas e acompanhar contagens, recibos e referências não resolvidas. São mecanismos úteis de cobertura, desde que saibamos o universo esperado: qual fonte e qual intervalo estão sob análise? Não podemos dizer “nada falta” sem definir o conjunto do qual algo poderia estar faltando. Essa definição dá trabalho e torna o relatório verificável.
-
-Para `P-2026-001`, o universo pode ser todos os atos administrativos registrados pelo sistema de origem entre protocolo e decisão. Outra investigação pode incluir acessos e documentos externos. Os dois escopos têm custos diferentes. O relatório deve indicar qual foi capturado. Um diagrama com aparência completa não deve ocultar que certos canais ficaram fora da coleta.
-
-Essa disciplina permite expressar resultados honestamente. Podemos afirmar que a decisão referencia dois episódios presentes e verificados. Podemos afirmar que a integração declarou não haver entradas externas. Podemos afirmar que não houve evidência suficiente para conferir essa declaração. Essas frases têm força diferente. Escolher a mais precisa torna o histórico mais útil do que usar uma garantia vaga de causalidade inviolável.
-
-## Caso de falha com um pai ausente
-
-Na falha do pai ausente, o evento aponta para a retificação e para um documento complementar de outra base. A identidade do documento foi copiada sem contexto. O índice local não encontra o alvo, mas a interface desenha uma seta firme, com um nome convincente. Fred motinha apresenta o quadro; Kleber Giordani pede para abrir o documento. A demonstração para ali. A seta representou uma referência declarada como se fosse uma dependência integralmente verificada.
-
-O erro está na apresentação e no contrato da referência. A seta deveria distinguir alvo resolvido e alvo pendente ou externo. O relatório deveria informar que a identidade não foi encontrada no recorte local. A investigação pode buscar a origem externa e conferir sua representação. Até lá, não deve afirmar que a dependência foi completamente comprovada.
-
-Gotardo pede que a referência continue visível, com seu estado correto: externa, pendente ou não resolvida conforme o caso. Apagá-la para deixar o grafo limpo eliminaria uma informação importante sobre o limite da reconstrução. Mais tarde podemos registrar a resolução, corrigir o identificador ou declarar indisponibilidade. A história deve explicar o problema e seu tratamento, não apenas oferecer um desenho mais agradável.
-
-Um segundo caso ocorre quando um pai existe, mas pertence a outro processo. A existência do ID não garante pertinência. A validação precisa considerar o domínio e as permissões. Um agente pode ter selecionado documento semelhante, porém inadequado. O grafo ajuda a localizar a escolha, mas a avaliação de pertinência exige regra e conteúdo.
-
-## Exercício de conclusões proporcionais
-
-No exercício, Kleber Giordani pede ancestrais da decisão com profundidade um. A consulta encontra aprovação e retificação. O protocolo é pai da retificação e fica fora desse recorte. Há hashes preservados para os três registros. Fred motinha prepara a frase “o protocolo não participou”. Antes que ele a envie, explique o que a consulta demonstra e quais informações devem acompanhar o relatório.
-
-**Resposta comentada.** A consulta mostra os pais diretos declarados da decisão dentro do limite escolhido. A ausência do protocolo não significa ausência de relação; ele está além da profundidade consultada. Os hashes ajudam a conferir identidades sob referências confiáveis, mas não provam que as relações sejam completas ou que a decisão esteja correta. O relatório deve indicar profundidade, escopo, referências não resolvidas e semântica das relações.
-
-Se o objetivo é verificar a entrada do protocolo, a consulta precisa ampliar o recorte ou seguir a retificação explicitamente. Se o objetivo é avaliar o agente, também precisamos do conteúdo apresentado e da política aplicada. O exercício mostra como a pergunta orienta a travessia. Não basta imprimir um grafo e chamar toda análise subsequente de automática.
-
-## Referências e limites da leitura
-
-Consulta local em 1 de outubro de 2026 ao commit `e354a99c0651438981722600ddb5a0801a5c530d`. `parents` pertence a [crates/heraclitus-core/src/event.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-core/src/event.rs). A derivação das adjacências, mapas de direção e travessia limitada estão em [crates/heraclitus-index-graph/src/lib.rs](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/crates/heraclitus-index-graph/src/lib.rs).
-
-As políticas de completude e admissão apresentadas são requisitos didáticos, sem atribuição automática ao produto. Não executamos travessias nem auditamos todos os caminhos do servidor. A advertência em [docs/md/SPEC-new/STATUS.md](https://github.com/JoseRFJuniorLLMs/HeraclitusDB/blob/e354a99c0651438981722600ddb5a0801a5c530d/docs/md/SPEC-new/STATUS.md) sustenta a necessidade de verificar propostas contra implementação. O próximo capítulo examina como preservar e diagnosticar o histórico durante interrupções e corrupção.
+Acompanhe um registro qualquer pelo contrato: ele nasce como episódio lógico — identificador, relógio lógico híbrido, agente, sessão, tipo, conteúdo, atributos. Ao ser admitido, recebe um LSN, a posição que o ordena no log. Serializado, ganha cabeçalho de registro de 24 bytes e entra num segmento com cabeçalho de arquivo de 64 bytes; o CRC-32C cobre os bytes para detectar corrupção acidental, e o digest BLAKE3 identifica o conteúdo para a árvore de Merkle. Na leitura, o caminho inverte: confere-se o CRC antes de confiar nos campos, recalcula-se o digest e compara-se com a referência, e só então o episódio volta a ser episódio. Se o CRC falha na cauda ativa, a recuperação pode truncar o ponto incompleto preservando o prefixo aceito; se falha dentro de segmento selado, o sistema recusa abrir em vez de cortar história até parecer boa. CRC, hash, assinatura e timestamp são mecanismos diferentes com garantias diferentes — este livro não os mistura, e o registro acima mostra por quê: cada um responde a uma pergunta, e nenhum responde a todas.

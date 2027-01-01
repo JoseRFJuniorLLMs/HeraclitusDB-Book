@@ -1,0 +1,2 @@
+tr { break-inside: avoid !important; }
+td, th { overflow: visible !important; hyphens: manual; }

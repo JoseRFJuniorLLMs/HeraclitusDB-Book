@@ -1,0 +1,8 @@
+.build/
+artifacts/
+*.pdf
+*.epub
+full_book.md
+tubaina2.sh
+epubcheck-*/
+extras_env/
