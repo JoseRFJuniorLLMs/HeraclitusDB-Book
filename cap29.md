@@ -74,10 +74,13 @@ aditivo = db.append("Aditivo",
     parents=[v1["event_id"]],          # o aditivo declara de onde veio
     valid_from="2026-08-01", return_metadata=True)
 
-# Outros contratos, com embedding de brinquedo (2 dimensões hiperbólicas).
-# Em produção o embedding vem de um modelo; aqui os números são escolhidos
+# Outros contratos, com embedding de brinquedo (2 dimensões
+# hiperbólicas).
+# Em produção o embedding vem de um modelo; aqui os números são
+# escolhidos
 # à mão para o leitor poder conferir as distâncias. O primeiro embedding
-# gravado fixa o layout do corpus (H2⊗S0⊗E0); um layout diferente é recusado.
+# gravado fixa o layout do corpus (H2⊗S0⊗E0); um layout diferente é
+# recusado.
 db.append("Contrato", "Contrato 002/2026: vigilância patrimonial armada.",
     agent_id="protocolo",
     attrs={"doc_id": "ct-2026-002", "fornecedor": "GuardaFirme Vigilância",

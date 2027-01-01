@@ -73,7 +73,8 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
  O vocabulário da evidência é uma enumeração fechada, e a ordem das variantes é parte do formato porque a tag entra no hash canônico: corrida iniciada e terminada, modelo invocado, ferramenta pedida, autorizada, negada, invocada, terminada, aprovação humana pedida, concedida, negada, política avaliada — e, separada de todas, efeito externo observado. Intenção não é autorização, autorização não é execução, execução iniciada não é resultado: cada uma é um evento distinto, e só o efeito observado no destino fecha a cadeia.
 
 ```rust
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash,
+#Serialize, Deserialize)]
 pub enum AgentEvidenceKindV1 {
     RunStarted,
     RunFinished,

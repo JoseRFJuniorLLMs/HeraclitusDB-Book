@@ -60,15 +60,19 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 
 ```rust
 impl ProductMetric {
-    /// Product-manifold distance: sqrt of weighted squared component distances.
+    /// Product-manifold distance: sqrt of weighted squared component
+    /// distances.
     pub fn dist(&self, a: &ProductPoint, b: &ProductPoint) -> f64 {
         let c1 = -self.sig.k1; // store curvature as k1 < 0
         let dh = dist_hyp(&a.hyp, &b.hyp, c1);
         let ds = dist_sph(&a.sph, &b.sph, self.sig.k2);
         let de = dist_euc(&a.euc, &b.euc);
-        // Auditoria 2026-09-05 (A03): propagar o nao-finito ANTES de aplicar os
-        // pesos. Com um peso a 0.0, `0.0 * inf` daria NaN e o candidato recusado
-        // voltava a ordenar como plausivel — exactamente o defeito que a recusa
+        // Auditoria 2026-09-05 (A03): propagar o nao-finito ANTES de
+        // aplicar os
+        // pesos. Com um peso a 0.0, `0.0 * inf` daria NaN e o candidato
+        // recusado
+        // voltava a ordenar como plausivel — exactamente o defeito que
+        // a recusa
         // por dimensao existe para fechar.
         if !dh.is_finite() || !ds.is_finite() || !de.is_finite() {
             return f64::INFINITY;
@@ -86,7 +90,8 @@ impl ProductMetric {
 /// Abre um envelope v2 autenticando `ctx`. Dados v1 exigem a política
 /// persistida de [`KeyStore::open_record`]; o magic sozinho não concede
 /// permissão de compatibilidade. Devolve `None` se o blob não for um
-/// envelope, a chave estiver errada, ou a tag falhar (adulteração, corrupção,
+/// envelope, a chave estiver errada, ou a tag falhar (adulteração,
+/// corrupção,
 /// ou blob v2 de outro evento/finalidade).
 pub fn open_record(
     key: &[u8; 32],

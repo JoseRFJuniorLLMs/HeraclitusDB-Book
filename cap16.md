@@ -84,10 +84,14 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 //! Segmentos selados do índice de atributos em disco (issue #49).
 //!
 //! Antes desta correção, o `AttrIndex` mantinha TODOS os postings e o
-//! dicionário inteiro em RAM (~623 B/registro medidos numa carga de 20M;
-//! platô por OOM em 7,34M numa VM de 7,8 GB, e o boot morria a reconstruir
-//! os índices). Agora o snapshot residente é só o segmento ATIVO, com teto
-//! em bytes: ao passar do teto, ele é selado num ficheiro imutável ordenado
+//! dicionário inteiro em RAM (~623 B/registro medidos numa carga de
+//! 20M;
+//! platô por OOM em 7,34M numa VM de 7,8 GB, e o boot morria a
+//! reconstruir
+//! os índices). Agora o snapshot residente é só o segmento ATIVO, com
+//! teto
+//! em bytes: ao passar do teto, ele é selado num ficheiro imutável
+//! ordenado
 //! e a RAM é libertada. Consultas fazem fan-out ativo + segmentos.
 ```
 
@@ -98,9 +102,11 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 ```rust
 ///
 /// 1. **Definição única + numeração densa:** `insts[i].result == i`.
-/// 2. **Dominância causal:** cada operando é um valor com id `< i` (definido
+/// 2. **Dominância causal:** cada operando é um valor com id `< i`
+/// (definido
 ///    antes na linha linear).
-/// 3. **Boa-tipagem:** aritmética entre numéricos do mesmo tipo; comparações
+/// 3. **Boa-tipagem:** aritmética entre numéricos do mesmo tipo;
+/// comparações
 ///    numéricas → `Bool`; lógicas sobre `Bool`.
 pub fn verify(f: &Function) -> Result<Vec<Ty>, IrError> {
     let mut types: Vec<Ty> = Vec::with_capacity(f.insts.len());

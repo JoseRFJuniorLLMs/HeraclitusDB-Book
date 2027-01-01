@@ -48,14 +48,16 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 
 ```rust
         if segmento_ilegivel {
-            // Sem o conjunto completo não há watermark seguro: descarta os
+            // Sem o conjunto completo não há watermark seguro: descarta
+            // os
             // segmentos (o próximo save apaga os ficheiros órfãos) e o
             // chamador reconstrói por replay desde o LSN 0.
             segmentos.clear();
         }
         // Segmentos sem checkpoint não são um índice completo: a cauda
         // ativa vivia no checkpoint. Sem ele, o conjunto tem um buraco
-        // silencioso — ilegível, replay desde 0 (auditoria 2027-01-01 #1).
+        // silencioso — ilegível, replay desde 0 (auditoria 2027-01-01
+        // #1).
         let segmentos_sem_checkpoint = !segmentos.is_empty()
             && matches!(&lido, Err(e) if e.kind() == std::io::ErrorKind::NotFound);
         if segmentos_sem_checkpoint {

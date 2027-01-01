@@ -76,10 +76,14 @@ pub(crate) fn classificar(resto: &[u8], esperado: Lsn, fmt: &Formato<'_>) -> Ras
 ```rust
     /// `Ok(None)` = sem checkpoint OU checkpoint ilegível (formato
     /// desconhecido / corrompido / CRC errado) — a view nasce vazia e o
-    /// registry força replay desde 0. Um snapshot ilegível NUNCA pode impedir o
-    /// boot: o estado é derivado e o log é a verdade; degradar para rebuild é
-    /// correto por construção. Um ficheiro que EXISTE e é recusado deixa um
-    /// aviso — trocar um arranque de cauda por um rebuild integral não pode
+    /// registry força replay desde 0. Um snapshot ilegível NUNCA pode
+    /// impedir o
+    /// boot: o estado é derivado e o log é a verdade; degradar para
+    /// rebuild é
+    /// correto por construção. Um ficheiro que EXISTE e é recusado
+    /// deixa um
+    /// aviso — trocar um arranque de cauda por um rebuild integral não
+    /// pode
     /// ser silencioso.
     pub fn load<T: serde::de::DeserializeOwned>(
         dir: &Path,

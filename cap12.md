@@ -58,10 +58,14 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
 
 ```toml
 [features]
-# A edição de núcleo, o default, não leva módulos opcionais: grava, consulta,
-# prova, responde a WHY e AS OF. `full` é a edição completa: leva o código dos
-# módulos, que a lista `modules` da configuração (vazia por omissão) liga, e a
-# replicação entre servidores, que `[replication]` liga. O que arrasta muito
+# A edição de núcleo, o default, não leva módulos opcionais: grava,
+# consulta,
+# prova, responde a WHY e AS OF. `full` é a edição completa: leva o
+# código dos
+# módulos, que a lista `modules` da configuração (vazia por omissão)
+# liga, e a
+# replicação entre servidores, que `[replication]` liga. O que arrasta
+# muito
 # peso (analytics, tier, distill, gpu) pede-se à parte.
 default = []
 full = ["search", "graph", "soc", "agent", "replication"]
@@ -80,7 +84,8 @@ search = [
  «A unidade de verdade» é uma struct, não uma metáfora: identificador, relógio lógico híbrido, agente, sessão, tipo, conteúdo, vetor opcional, atributos e pais causais. Os episódios são acrescentados ao log e nunca mutados; tudo o resto da cidade — índices, views, grafo, busca — é projeção derivada desta unidade. É por isso que a verdade está no log e não nos índices: os índices podem ser reconstruídos a partir daqui.
 
 ```rust
-/// The unit of truth. Episodes are appended to the log and never mutated.
+/// The unit of truth. Episodes are appended to the log and never
+/// mutated.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Episode {
     pub id: EventId,
@@ -94,7 +99,8 @@ pub struct Episode {
     pub attrs: BTreeMap<String, String>,
     /// Causal parents (explicit provenance edges between episodes).
     pub parents: Vec<EventId>,
-    /// Bi-temporalidade NATIVA (FORMAT v4, SQL:2011/XTDB): desde quando o
+    /// Bi-temporalidade NATIVA (FORMAT v4, SQL:2011/XTDB): desde quando
+    /// o
     /// facto é válido NO MUNDO (valid time), distinto do `ts_hlc`/LSN
     /// (transaction time — quando foi gravado). `None` = desde sempre.
     /// Intervalo meio-aberto `[valid_from, valid_to)`.

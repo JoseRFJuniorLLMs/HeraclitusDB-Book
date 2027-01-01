@@ -118,8 +118,10 @@ $$;
  A consulta que planeja a captura ordena as transações pela última linha de cada uma, não pela primeira — porque quem muda uma linha que outra transação mudou só o consegue depois de ela confirmar, e recebe um número acima de todos os dela. Transação que continua para lá da janela espera; transação com linha em erro fica marcada na própria consulta. Não há um «último número lido» que uma confirmação tardia possa furar: ela aparece na volta seguinte, por mais baixo que seja o número dela.
 
 ```rust
-/// As transações que acabam dentro da janela, pela ordem da última linha. Uma que
-/// continue para lá dela espera: à frente pode haver outras que têm de ir primeiro.
+/// As transações que acabam dentro da janela, pela ordem da última
+/// linha. Uma que
+/// continue para lá dela espera: à frente pode haver outras que têm de
+/// ir primeiro.
 const PLANO: &str = "\
     with janela as materialized ( \
         select id, tx, coalesce(pg_column_size(new), 0) + coalesce(pg_column_size(old), 0) as peso \

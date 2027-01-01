@@ -78,11 +78,15 @@ pub trait View: Send + Sync {
     fn checkpoint(&self, _dir: &Path) -> Result<(), HeraclitusError> {
         Ok(())
     }
-    /// Restaura o estado derivado persistido por [`checkpoint`](View::checkpoint).
-    /// Devolve `true` se restaurou (o watermark persistido passa a ser válido) ou
-    /// `false` (default) se a view nasce vazia — nesse caso o registry FORÇA o
+    /// Restaura o estado derivado persistido por
+    /// [`checkpoint`](View::checkpoint).
+    /// Devolve `true` se restaurou (o watermark persistido passa a ser
+    /// válido) ou
+    /// `false` (default) se a view nasce vazia — nesse caso o registry
+    /// FORÇA o
     /// replay desde 0 para não perder `(0, watermark]`. Sem este par
-    /// checkpoint+restore, confiar no watermark persistido esvazia a view no restart.
+    /// checkpoint+restore, confiar no watermark persistido esvazia a
+    /// view no restart.
     fn restore(&mut self, _dir: &Path) -> Result<bool, HeraclitusError> {
         Ok(false)
     }
@@ -94,11 +98,16 @@ pub trait View: Send + Sync {
 
 ```rust
         // Um `watermarks.json` ilegível NÃO pode matar o arranque. As
-        // watermarks são estado derivado — dizem só até onde as views já foram
-        // materializadas — e perdê-las custa um rebuild, que é lento mas
-        // correcto. A assimetria era o defeito: o ficheiro ausente dava mapa
-        // vazio e arrancava, um checkpoint corrompido degradava para rebuild,
-        // mas um JSON malformado propagava o erro e o servidor não abria de
+        // watermarks são estado derivado — dizem só até onde as views
+        // já foram
+        // materializadas — e perdê-las custa um rebuild, que é lento
+        // mas
+        // correcto. A assimetria era o defeito: o ficheiro ausente dava
+        // mapa
+        // vazio e arrancava, um checkpoint corrompido degradava para
+        // rebuild,
+        // mas um JSON malformado propagava o erro e o servidor não
+        // abria de
         // todo, exigindo intervenção manual para apagar um ficheiro
         // reconstruível.
         let watermarks = match std::fs::read_to_string(&wm_path) {

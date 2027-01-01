@@ -93,7 +93,8 @@ pub struct Signature {
 ```rust
     /// Causal parents (explicit provenance edges between episodes).
     pub parents: Vec<EventId>,
-    /// Bi-temporalidade NATIVA (FORMAT v4, SQL:2011/XTDB): desde quando o
+    /// Bi-temporalidade NATIVA (FORMAT v4, SQL:2011/XTDB): desde quando
+    /// o
     /// facto é válido NO MUNDO (valid time), distinto do `ts_hlc`/LSN
     /// (transaction time — quando foi gravado). `None` = desde sempre.
     /// Intervalo meio-aberto `[valid_from, valid_to)`.

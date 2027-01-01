@@ -141,10 +141,12 @@ Trechos reais do HeraclitusDB v4.1.0, copiados do repositório — o leitor pode
  O harness de benchmark do índice vetorial declara a régua no comentário da função: constrói o índice sobre um conjunto hierárquico sintético e mede QPS contra recall@10 tendo a força bruta exata como verdade de referência. A régua é escolhida antes do número e não se move depois dele: se o recall cair, o resultado é o recall que caiu. É a forma pequena e quotidiana da disciplina que, na carga de 20 milhões, custou um platô e uma correção de índice.
 
 ```rust
-/// The M7 harness core: build the index over a hierarchical dataset, then
+/// The M7 harness core: build the index over a hierarchical dataset,
+/// then
 /// measure QPS × recall@10 against exact brute-force ground truth.
 pub fn bench_recall(n: usize, dim: usize, queries: usize) -> BenchReport {
-    // `--n 0` dava resto-por-zero em `(q * 37) % n`; dim=0 daria distâncias
+    // `--n 0` dava resto-por-zero em `(q * 37) % n`; dim=0 daria
+    // distâncias
     // triviais. Clamp com o mínimo útil em vez de panicar.
     let n = n.max(1);
     let dim = dim.max(1);
@@ -156,15 +158,20 @@ pub fn bench_recall(n: usize, dim: usize, queries: usize) -> BenchReport {
  A hipótese da verdade temporal virou código no auditor externo: o estado local confiado não tinha marca de água, e repor uma cópia antiga do arquivo — backup, rollback de máquina virtual, mão alheia — fazia o auditor voltar a confiar num passado e aceitar como crescimento o que já tinha visto, incluindo uma reescrita posterior. A marca de água vive num arquivo ao lado, e estado atrás dela é recusado com o motivo escrito. Checksum confere integridade interna; atualidade exige referência externa do avanço já visto.
 
 ```rust
-        // Auditoria 2027-01-01: o estado local não tinha MAC nem marca de
-        // água — repor uma cópia antiga do ficheiro (backup, rollback de
-        // VM, mão alheia) fazia o auditor voltar a confiar num passado e
+        // Auditoria 2027-01-01: o estado local não tinha MAC nem marca
+        // de
+        // água — repor uma cópia antiga do ficheiro (backup, rollback
+        // de
+        // VM, mão alheia) fazia o auditor voltar a confiar num passado
+        // e
         // aceitar como crescimento o que já tinha visto, incluindo uma
         // reescrita posterior a esse ponto. A marca de água vive num
         // ficheiro ao lado: repor só o estado principal é detectado.
         // Repor os DOIS continua a ser possível para quem escreve na
-        // pasta — sem um segredo/HSM não há MAC que o impeça, e fingir o
-        // contrário seria pior. Quem precisa disso guarda a pasta noutra
+        // pasta — sem um segredo/HSM não há MAC que o impeça, e fingir
+        // o
+        // contrário seria pior. Quem precisa disso guarda a pasta
+        // noutra
         // máquina/dono, como o cabeçalho deste crate já manda.
         if let Some(hwm) = Self::ler_hwm(caminho)? {
             let (tamanho, raiz) = confiado
