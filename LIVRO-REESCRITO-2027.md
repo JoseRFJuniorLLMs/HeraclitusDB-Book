@@ -218,6 +218,92 @@ Essa disciplina vale também para o livro. Não vou descrever como certificaçã
 
 ---
 
+# PARTE V — A ARQUITETURA V4: O RIO GANHA UMA CIDADE
+
+## Capítulo 12 — Quarenta e um membros, uma única fonte de verdade
+
+A versão 4 não é simplesmente a versão 3 com mais módulos. No snapshot `v4/linux-only`, commit `983eba5b1c39d26116f35ee6bb8cdcc3afe34b9e`, tag `v4.1.0`, o workspace declara 41 membros. O número importa menos que a divisão de responsabilidades: o log guarda a história; as views e índices organizam leituras; os serviços expõem contratos; as ferramentas qualificam e transportam dados.
+
+— Quarenta e um componentes? — perguntou EVA.
+
+— Quarenta e um membros declarados no workspace. Não significa que todos sejam bibliotecas, nem que todos estejam ligados no servidor.
+
+A distinção é importante. `heraclitus-server` declara `default = []`. Recursos como busca, grafo, SOC, agentes, analytics, tier, GPU, distill e replicação dependem de features ou módulos opcionais. O que existe no repositório não está automaticamente ativo em cada binário.
+
+No centro está `heraclitus-core`: tipos, IDs, erros, configuração, HLC, contratos, capacidades, runtime e abstrações de plataforma. Ele define a linguagem comum. Não é o escritor do log.
+
+O escritor é `heraclitus-log`. Sua responsabilidade é preservar a sequência canônica de episódios. A arquitetura declara uma barreira de LSN: o LSN confirmado só avança depois de fsync bem-sucedido. O código também é honesto sobre o custo: o caminho de append não é zero-allocation. Há cópia de episódio para payload e alocação do ciphertext. É melhor conhecer o custo real do que vender uma propriedade que o código não tem.
+
+— Então a verdade está no log, não nos índices?
+
+— Exatamente. Índices podem ser reconstruídos. A história não pode depender deles para continuar existindo.
+
+## Capítulo 13 — As views: lembrar sem tomar o lugar da história
+
+O log sozinho não responde com eficiência a todas as perguntas. Por isso a v4 organiza projeções derivadas. `heraclitus-views` define o contrato de view, replay determinístico, watermark e checkpoint. Um checkpoint acelera o arranque; não se torna a fonte de verdade. Se ele faltar, a view pode ser reconstruída por replay.
+
+A memtable guarda a cauda acima do watermark para garantir read-your-own-writes. Quando um agente grava e consulta em seguida, a consulta precisa combinar a cauda em memória com os resultados já materializados, deduplicando por LSN. Essa é uma propriedade de consistência, não um detalhe cosmético de cache.
+
+Os índices têm papéis diferentes. O índice de atributos resolve campo e valor para LSNs. O índice de grafo mantém adjacência causal a partir de `Episode.parents`, proveniência e estruturas temporais. O índice textual usa BM25, postings comprimidos por delta/varint e saltos WAND. O índice vetorial implementa HNSW dentro do próprio crate, com a métrica de produto e filtros RoaringBitmap. A ativação inspirada em ACT-R acrescenta outra forma de ordenar memória.
+
+— Por que tantos índices? — perguntou EVA.
+
+— Porque as perguntas são diferentes. Mas nenhum deles ganha o direito de se chamar verdade.
+
+A própria história do índice de grafo mostra o custo de duplicar responsabilidades: o código documenta a remoção de um índice de propriedades redundante, porque o índice de atributos já respondia àquela consulta. Estruturas duplicadas consumiam memória por registo e contribuíram para uma carga que terminou em OOM. A lição não foi “adicionar mais RAM”; foi remover a duplicação e atribuir uma única responsabilidade a cada estrutura.
+
+A recuperação combina recall vetorial, BM25 e ativação; a fusão RRF ordena candidatos de canais distintos, e um reranker pode refinar a ordem. Feedback pode voltar ao log como evento. Ainda assim, relevância é uma pontuação calculada, não uma garantia de verdade.
+
+## Capítulo 14 — A fronteira entre cálculo, segurança e serviço
+
+A geometria de produto `H^a × S^b × E^c` vive em `heraclitus-manifold`. Ela fornece distâncias e projeções para os índices vetoriais. A GPU, em `heraclitus-gpu`, pode calcular distâncias em lote e produzir Top-M; a CPU continua a arbitrar. A feature GPU é opcional. Não se deve chamar aceleração universal a uma capacidade condicional que precisa ser medida no hardware e no workload certos.
+
+A camada de segurança também é separada. `heraclitus-crypto` cifra conteúdo em repouso com ChaCha20-Poly1305 e chaves por agente. O crypto-shredding destrói a chave para tornar o ciphertext ilegível, mas não apaga fisicamente os bytes do log. `heraclitus-proof` permite verificar pacotes de prova sem abrir o banco nem depender da rede. `heraclitus-compliance` organiza recibos, RFC 3161, CMS/X.509 e trust stores, mas a validade de uma âncora externa depende da autoridade e da cadeia de confiança escolhidas pelo operador. `heraclitus-forensic` empacota e verifica evidências; `heraclitus-auditor` acompanha se o histórico continua compatível com o último estado confiado.
+
+— Então a integridade do banco não é a mesma coisa que a verdade do que alguém escreveu?
+
+— Não. Integridade responde se o registo foi alterado segundo o mecanismo. Não responde se a declaração original era verdadeira.
+
+O servidor compõe gRPC com Tonic e REST com Axum. O cliente Rust comunica por gRPC. Protobuf define os contratos de transporte. O CLI inspeciona logs, segmentos, verifica dados e reconstrói views. A plataforma isola capacidades Linux, cgroups v2, memória, NUMA, SIMD e primitivas de processo. Analytics oferece SQL read-only com DataFusion e Arrow. Tiering envia segmentos para object storage com recibos. Case Management e Content Hub são domínios event-sourced: eventos no log, estados reconstruídos.
+
+A replicação merece uma ressalva. O modo default descrito é log shipping de líder único com anti-entropy catch-up; não promete failover. O consenso OpenRaft aparece atrás da feature `replication`. Dizer “tem Raft” sem mencionar a feature e o modo efetivamente construído seria esconder uma distinção operacional.
+
+## Capítulo 15 — Carontes: a ponte que não toma o lugar do destino
+
+Carontes nasceu como uma forma de levar acontecimentos de fora para dentro do HeraclitusDB. Na v4.1.0, o crate `heraclitus-carontes` declara dois binários: `heraclitus-carontes` e `heraclitus-intake`, este último para compatibilidade.
+
+A ponte tem duas entradas principais. A primeira é HTTP: recebe eventos em `POST /v1/events`, expõe health e status, e pode exigir Bearer token. Mas o ponto decisivo não é o endpoint. Antes de responder que recebeu, Carontes grava o evento numa fila JSONL persistente e faz fsync. A confirmação HTTP significa que a fila local aceitou o evento; não significa que o HeraclitusDB já o confirmou.
+
+A segunda entrada é PostgreSQL. O script de captura cria uma outbox e uma função trigger. INSERT, UPDATE e DELETE geram registos na outbox dentro da mesma transação da tabela de origem. Carontes agrupa as linhas por transação, entrega os eventos ao HeraclitusDB e só remove a outbox depois da confirmação. Falhas permanentes ficam marcadas com motivo, para que não desapareçam silenciosamente.
+
+— Então ele lê o WAL do PostgreSQL? — perguntou EVA.
+
+— Não. E o livro não vai dizer isso.
+
+A implementação observada é transactional outbox com trigger. Não é leitura direta do WAL nem replicação lógica nativa. Essa diferença muda a operação, os privilégios, a configuração e o tipo de garantia que podemos declarar.
+
+A fila persistente protege a entrada contra a indisponibilidade temporária do destino, mas introduz responsabilidades: monitorar espaço em disco, preservar a fila, proteger credenciais, configurar TLS, gerir rejeições permanentes e testar recuperação. A idempotência ajuda a evitar duplicação em reentregas; não elimina a necessidade de desenhar a identidade dos eventos corretamente.
+
+Carontes não transforma PostgreSQL em HeraclitusDB. Não promete migrar automaticamente qualquer schema nem converter todos os tipos sem decisão de domínio. Ele transporta alterações observadas para um destino cuja autoridade continua sendo o log do HeraclitusDB.
+
+O nome é apropriado: uma travessia. Mas a travessia não é o destino.
+
+## Capítulo 16 — A engenharia não termina no manifesto
+
+O workspace também contém `heraclitus-sentinel`, um plano derivado de segurança; `heraclitus-agent` e `heraclitus-agent-gateway`, que separam lógica de evidência e superfícies de rede; `heraclitus-telemetry-health`, que reconstrói saúde de sensores a partir de eventos; e `heraclitus-qualifier`, um harness para qualificação reproduzível.
+
+Há ainda ferramentas de ETL, simulador determinístico de falhas e infraestrutura HUME. Mas presença no workspace não é prova de integração. O próprio manifesto comenta que `hume-ir` e `hume-sketches` não tinham consumidor naquele snapshot, embora fossem mantidos como infraestrutura para uma especificação futura.
+
+A revisão técnica desta edição examinou os manifestos, dependências declaradas e superfícies públicas dos membros do workspace na referência v4.1.0. Identificou módulos de teste e benchmarks em diversos crates. Isso é inventário e inspeção de código, não declaração de que a matriz completa foi executada. Para afirmar que todos os testes passaram, seria necessário guardar a execução efetiva de `cargo test --workspace`, clippy e builds por feature, com ambiente e logs.
+
+— Você não quer escrever que está tudo pronto?
+
+— Quero escrever o que consigo sustentar.
+
+O salto da v3 para a arquitetura v4 não está em uma lista maior de nomes. Está na separação mais explícita entre fonte canônica, projeções, índices, serviços, ferramentas e integrações. A v4.1.0 tem mais caminhos, mais fronteiras e mais responsabilidades. Isso aumenta a capacidade do sistema — e também a obrigação de provar cada uma delas.
+
+---
+
 # PARTE V — EVA: A IA QUE JÁ EXISTE
 
 ## Capítulo 12 — EVA não nasceu nesta conversa
