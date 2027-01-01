@@ -12,6 +12,8 @@ Em Portugal, comecei a organizar a ideia que viria a se tornar HeraclitusDB. O p
 > — Então o banco guarda o passado — disse EVA.
 > — Guarda o registro. O passado, quem tinha era a gente, e olha o estado em que ele chegou.
 
+![Arquitetura geral](imagens/arq-geral.png)
+
 Uma linha atualizada responde: “qual é o valor agora?”. Um histórico de eventos pode responder: “quais mudanças foram registradas para chegarmos aqui?”. A segunda pergunta é mais cara, mas em auditoria, investigação e sistemas de agentes pode ser decisiva.
 
 ## Termos deste capítulo, sem sair do livro

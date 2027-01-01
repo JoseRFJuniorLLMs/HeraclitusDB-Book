@@ -10,6 +10,8 @@ Hashes e árvores de Merkle ajudam a verificar integridade e inclusão. Assinatu
 > — Então está provado — disse EVA.
 > — Está provado que estes bytes são estes bytes. O resto continua sendo trabalho de gente.
 
+![Log e Merkle](imagens/arq-log-hrkl.png)
+
 Um hash não prova autoria. Uma prova de inclusão não prova completude. Uma assinatura não prova que o conteúdo assinado é verdadeiro. Um carimbo de tempo depende de protocolo, autoridade e validação.
 
 ## Termos deste capítulo, sem sair do livro

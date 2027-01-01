@@ -10,6 +10,8 @@
 > — O hash confere — disse EVA.
 > — Confere com o bilhete que veio junto. Se trocaram os dois, conferem em coro.
 
+![Auditor independente](imagens/arq-auditor.png)
+
 Um documento, um hash ao lado e um bilhete dizendo "conferido, pode confiar". O hash ainda coincide com o valor guardado junto dele. E se alguém trocou os dois? A cena resume o capítulo: confiança não é uma propriedade dos bytes, é uma história verificável sobre compromissos, identidades, tempo e custódia.
 
 ## Termos deste capítulo, sem sair do livro

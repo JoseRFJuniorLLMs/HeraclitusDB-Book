@@ -10,6 +10,8 @@ Uma escrita interrompida na cauda do segmento ativo não é igual a corrupção 
 > — E se a gente tentar seguir mesmo assim? — perguntou EVA.
 > — Aí a recuperação vira o incidente. Com log bonito e tudo.
 
+![Recuperação](imagens/arq-recuperacao.png)
+
 Em outubro, a auditoria recursiva levou a correções de escrita e recuperação. O commit `88ac0054` registra reversão de escrita parcial no escritor RAW; `afcc4ade` registra que uma falha de fsync no append deveria envenenar o motor v6; `a45ade8d` reforça que a verificação do log deve falhar diante de segmento selado corrompido.
 
 ## Termos deste capítulo, sem sair do livro

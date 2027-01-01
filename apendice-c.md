@@ -27,6 +27,3 @@
 - The Rust Programming Language (livro oficial) e documentação de `cargo`/features.
 - Repositórios do autor com versão e commit citados no texto: HeraclitusDB v4.1.0 (`983eba5` na `v4/linux-only`, `1d03d62` na `main`), PR #52 e issue #53.
 
-## Ensaios e rascunhos de ideias (LinkedIn)
-
-Entre 2023 e 2026 o autor publicou cerca de 250 ensaios, de 2018 a 2026 no LinkedIn. Os que originaram perguntas arquiteturais do ecossistema — HeraclitusDB, compactação LSM, Arrow, fusão de rankings, memória da EVA, NeuralIA, NietzscheDB e geometria, soberania digital — são narrados no capítulo memorial, como origem, não como evidência. Ensaio não é evidência de implementação nem resultado matemático provado: os textos especulativos (Riemann, Erdős, Penrose/Hameroff, driver de NPU, "morte ao Postgres" como provocação) e os fora de escopo ficam registrados como o que são. Duplicidades de publicação foram citadas uma única vez.

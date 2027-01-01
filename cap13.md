@@ -10,6 +10,8 @@ O log sozinho não responde com eficiência a todas as perguntas. Por isso a v4 
 > — O checkpoint lembra de tudo — disse EVA.
 > — Lembra do resultado. Se perguntarem como chegou lá, ele aponta para o log e sai de fininho.
 
+![Busca híbrida](imagens/arq-busca-hibrida.png)
+
 ![Views](imagens/arq-views.png)
 
 ## Termos deste capítulo, sem sair do livro

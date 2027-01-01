@@ -1,5 +1,9 @@
 # As geometrias e as linguagens — exemplos que dá para seguir com o dedo
 
+> “Tudo flui, nada permanece.”
+> — Heráclito
+
+
 ## A ideia em uma frase
 
 O HeraclitusDB não tem "um modelo de dados com índices". Tem **um log** (a
@@ -28,6 +32,8 @@ prova. A edição completa (`--features full`) traz o código dos módulos
 `modules = ["search", "graph"]` na configuração. `analytics`, `tier`,
 `distill` e `gpu` compilam à parte. Um módulo ligado depois constrói seus
 índices a partir do histórico — a geometria é derivada, o log é a fonte.
+
+![Busca híbrida](imagens/arq-busca-hibrida.png)
 
 ## O cenário único: contratos de um tribunal
 
