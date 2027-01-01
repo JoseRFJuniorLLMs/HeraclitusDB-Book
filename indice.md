@@ -426,3 +426,10 @@ A numeração apresentada corresponde à ordem de composição. Os arquivos pres
     - Execute testes que possam derrubar uma hipótese
     - Resolva três investigações sobre a mesma história
     - Fontes e continuidade do estudo
+
+
+### Apêndice técnico
+
+[Arquitetura e catálogo dos crates do HeraclitusDB](apendice-tecnico-crates.md)
+
+Mapa inicial das responsabilidades dos membros do workspace, com distinção entre implementação consultada, capacidades condicionais e pontos que exigem inspeção interna adicional.
