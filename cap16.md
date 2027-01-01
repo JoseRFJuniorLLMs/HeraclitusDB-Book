@@ -47,7 +47,7 @@ Antes da velocidade vem a verificação. O verificador confere numeração, uso 
 
 Compilar tem custo inicial. Para poucas linhas, interpretar pode ser mais barato; para uma expressão reutilizada sobre muitas linhas, o custo se amortiza. Um limiar de promoção só deve ser recomendado depois de medição com os dois caminhos partindo do mesmo ponto: mesmas colunas prontas, mesmo corte, mesma expressão, custo de compilação dentro do cronômetro e equivalência das máscaras conferida, inclusive nas fronteiras — o valor igual ao limite não é maior que o limite. Kernels e máscaras, por fim, consomem memória que hoje não tem teto global coordenado entre componentes: o orçamento global de memória da issue #53 conversa também com este capítulo.
 
-A revisão técnica desta edição examinou os manifestos, dependências declaradas e superfícies públicas dos membros do workspace na referência v4.1.0, `main` em `1d03d62`. Identificou módulos de teste e benchmarks em diversos crates: 2.505 testes contados, com extremos nomeáveis — o log com 406, o ingestor de ETL com zero, o distill com cinco, o simulador com dois. Isso é inventário e inspeção de código, não declaração de que a matriz completa foi executada. Para afirmar que todos os testes passaram, seria necessário guardar a execução efetiva da suíte do workspace, clippy e builds por feature, com ambiente e logs. Combinações de features podem ter quebras que só a compilação revela; benchmarks inventariados por nome não são medição.
+
 
 — Você não quer escrever que está tudo pronto?
 

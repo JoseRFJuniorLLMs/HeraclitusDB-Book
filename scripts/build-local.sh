@@ -9,7 +9,7 @@ WEASY=${WEASY:-weasyprint}
 JAVA=${JAVA:-java}
 EPUBCHECK=${EPUBCHECK:-epubcheck-4.2.5/epubcheck.jar}
 mkdir -p artifacts
-FILES="intro/00-isbn.md intro/01-prefacio.md intro/02-prologo.md cap00.md cap01.md cap02.md cap03.md cap04.md cap05.md cap06.md cap07.md cap08.md cap09.md cap10.md cap11.md cap12.md cap13.md cap14.md cap15.md cap16.md cap17.md cap18.md cap19.md cap20.md cap21.md cap22.md cap23.md cap24.md cap25.md cap26.md cap27.md cap29.md cap28.md apendice-a.md apendice-b.md apendice-c.md apendice-d.md apendice-e.md"
+FILES="intro/00-isbn.md intro/01-prefacio.md intro/02-prologo.md cap00.md cap01.md cap02.md cap03.md cap04.md cap05.md cap06.md cap07.md cap08.md cap09.md cap10.md cap11.md cap12.md cap13.md cap14.md cap15.md cap16.md cap17.md cap18.md cap19.md cap20.md cap21.md cap22.md cap23.md cap24.md cap25.md cap26.md cap27.md cap29.md cap30.md cap28.md apendice-a.md apendice-b.md apendice-c.md apendice-d.md apendice-e.md"
 TITLE=$(grep '^TITLE=' book.properties | cut -d'"' -f2)
 AUTHOR=$(grep '^AUTHOR=' book.properties | cut -d'"' -f2)
 $PANDOC $FILES -f gfm -t epub3 --toc --toc-depth=2 \
