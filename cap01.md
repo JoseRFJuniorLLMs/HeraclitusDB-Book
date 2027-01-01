@@ -16,6 +16,8 @@ Em Portugal, comecei a organizar a ideia que viria a se tornar HeraclitusDB. O p
 
 Uma linha atualizada responde: “qual é o valor agora?”. Um histórico de eventos pode responder: “quais mudanças foram registradas para chegarmos aqui?”. A segunda pergunta é mais cara, mas em auditoria, investigação e sistemas de agentes pode ser decisiva.
 
+Anos antes deste capítulo, eu já tinha escrito a irritação em público no ensaio “Morte ao Postgres” — título de provocação, porque o Postgres continua vivo e trabalhando neste livro como fonte do Carontes. O ensaio perguntava por que o banco guarda o estado e apaga o caminho. Este capítulo é a resposta que levou anos.
+
 ## Termos deste capítulo, sem sair do livro
 
 > **EVA / EVA-Mind** — IA interlocutora do autor; questiona e propõe, sem substituir prova nem responsabilidade.

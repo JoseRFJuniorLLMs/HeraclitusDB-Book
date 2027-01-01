@@ -14,6 +14,8 @@ O índice é um atalho. Se o atalho vira autoridade, a arquitetura fica vulnerá
 
 ## Termos deste capítulo, sem sair do livro
 
+O ensaio “Compactação LSM no HeraclitusDB” nasceu dessa mesma irritação: escrever é barato, reorganizar para reler é que custa. Na época eu ainda não sabia que o índice, e não a escrita, seria o vilão dos vinte milhões.
+
 > **replay** — Reaplicar eventos até um corte para reconstruir; sem repetir efeitos externos.
 
 > **LSN** — Posição do registro naquele log; ordem de admissão, não de ocorrência nem de causa.

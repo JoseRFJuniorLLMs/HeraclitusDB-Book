@@ -16,6 +16,8 @@ O NeuralIA nasceu de uma frustração prática: navegar na web não deveria obri
 
 O repositório descreve o NeuralIA v3.2.7 como um cliente de informação AI-first e reader-first, escrito em Rust, que usa o WebView do sistema em vez de carregar um navegador Chromium próprio. A ideia é deliberadamente diferente da corrida para construir mais um browser completo. Construir um navegador inteiro significa herdar uma superfície imensa — motor de renderização, motor JavaScript, compatibilidade com a web inteira, ciclo de segurança próprio — para resolver um problema que não era esse. O problema era fluxo de pesquisa: perguntar, comparar respostas, ler a fonte, guardar o caminho.
 
+“NeuralIA: um navegador pensado para a era das Inteligências Artificiais” é o ensaio que virou este capítulo: ler com fonte, não só com resultado.
+
 O fluxo central é simples: a pergunta vai ao comparador de Gemini, ChatGPT e Claude; a URL pode abrir no Reader; a página completa é aberta quando necessária. Comparar três modelos lado a lado não é um truque de abundância. É o reconhecimento, embutido no produto, de que uma resposta única de um modelo único é uma amostra, não um veredito — a mesma desconfiança do capítulo anterior, agora como interface. Onde os três concordam, há um sinal. Onde divergem, há exatamente o ponto que merece a leitura da fonte. O produto também descreve sessões de pesquisa com proveniência, memória semântica local, timeline de fontes e respostas, Split View, modo privado e agente web limitado por política.
 
 — Você está fazendo outro navegador? — perguntou EVA.

@@ -14,6 +14,8 @@ O log sozinho não responde com eficiência a todas as perguntas. Por isso a v4 
 
 ![Views](imagens/arq-views.png)
 
+“Fusion Optimizer”, “Reciprocal Rank Fusion (RRF)” e “Re-ranking com Cross-Encoders” foram os ensaios onde eu briguei com a ideia de um sinal só mandando na busca. As views deste capítulo são essa briga depois que ela virou arquitetura.
+
 ## Termos deste capítulo, sem sair do livro
 
 > **reducer** — Estado mais entrada produz próximo estado, evento a evento.

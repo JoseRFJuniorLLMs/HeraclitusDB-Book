@@ -16,6 +16,8 @@ NietzscheDB é um projeto existente, com repositório e releases. Seu README o a
 
 ## Termos deste capítulo, sem sair do livro
 
+“NietzscheDB — O Banco de Dados que Dobrou o Espaço para Pensar Melhor” e “Generalização Multi-Manifold” foram o laboratório onde geometria deixou de ser metáfora para mim.
+
 > **principal (identidade)** — Identidade verificada a quem a política se aplica.
 
 > **tenant** — Inquilino isolado no sistema compartilhado; isolamento se testa no caminho inteiro.

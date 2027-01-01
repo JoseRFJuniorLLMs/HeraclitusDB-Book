@@ -14,6 +14,8 @@
 
 ## Termos deste capítulo, sem sair do livro
 
+“Morte ao Postgres” de novo — e o Postgres, vivo, lendo este capítulo por cima do meu ombro. O Carontes existe porque a provocação estava errada no alvo: o problema nunca foi o Postgres guardar o presente; era ninguém guardar a história.
+
 > **entrega pelo menos uma vez** — Pode entregar repetido; a idempotência impede efeito duplicado.
 
 > **pseudonimização** — Substituto reversível do identificador; reduz exposição, não anonimiza.

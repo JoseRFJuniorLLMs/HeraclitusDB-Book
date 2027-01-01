@@ -35,6 +35,8 @@ prova. A edição completa (`--features full`) traz o código dos módulos
 
 ![Busca híbrida](imagens/arq-busca-hibrida.png)
 
+“BM25”, “Pinecone Vector Store — Hybrid Search” e “ACT-R” — três ensaios, três geometrias. Este capítulo mostra o que elas viraram quando entraram no mesmo banco.
+
 ## O cenário único: contratos de um tribunal
 
 Todos os exemplos usam o mesmo punhado de registros fictícios de um tribunal de

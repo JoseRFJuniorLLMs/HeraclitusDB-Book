@@ -14,6 +14,8 @@
 
 Um documento, um hash ao lado e um bilhete dizendo "conferido, pode confiar". O hash ainda coincide com o valor guardado junto dele. E se alguém trocou os dois? A cena resume o capítulo: confiança não é uma propriedade dos bytes, é uma história verificável sobre compromissos, identidades, tempo e custódia.
 
+“A Soberania Digital e a Nuvem na Administração Pública Federal” deu o pano de fundo deste capítulo: dado público pede prova, não confiança.
+
 ## Termos deste capítulo, sem sair do livro
 
 > **RPO / RTO** — Quanto pode perder (RPO) e quanto pode demorar a voltar (RTO).

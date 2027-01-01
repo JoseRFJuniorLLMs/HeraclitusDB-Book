@@ -16,6 +16,8 @@ Sun Tzu ensina, em leitura ampla, que estratégia também é escolher batalhas. 
 
 ## Termos deste capítulo, sem sair do livro
 
+“Lei de Benford — Detecção de Fraude Bancária”, de 2024, já era isto: desconfiar de número sem método. A auditoria deste capítulo é o Benford aplicado ao meu próprio código.
+
 > **kill -9 (encerramento forçado)** — Morte imediata do processo, sem limpeza; uma camada de falha, não todas.
 
 > **fixture** — Bancada preparada e descrita do experimento; sem ela, resultado não se interpreta.

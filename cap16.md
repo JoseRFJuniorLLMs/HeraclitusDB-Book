@@ -14,6 +14,8 @@ O workspace também contém `heraclitus-sentinel`, um plano derivado de seguran�
 
 ## Termos deste capítulo, sem sair do livro
 
+“Apache Arrow para substituir serde_json::Value no pipeline analítico” começou como comparação de formatos e terminou como fronteira de desenho: Arrow é contrato, Parquet é arquivo, JSON é conveniência com custo.
+
 > **SSA (atribuição única estática)** — Cada valor definido uma vez; dependências ficam verificáveis.
 
 > **sketch probabilístico** — Resumo compacto com erro controlado, sem guardar o fluxo inteiro.
